@@ -41,7 +41,12 @@ promptfoo)
   printf '%s\n' "$image" > "$e/container-digest.txt"
   mkdir -p "$s/npm"
   printf '%s\n' '{"name":"aap02a-trial","private":true,"dependencies":{"promptfoo":"0.126.0"}}' > "$s/npm/package.json"
-  docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$s/npm:/trial" -w /trial "$image" sh -ec 'npm install --package-lock-only --ignore-scripts --no-audit && npm ci --ignore-scripts --no-audit && npm ls --all --json > inventory.json'
+  docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$s/npm:/trial" -w /trial "$image" sh -ec 'npm install --package-lock-only --ignore-scripts --no-audit && npm ci --ignore-scripts --no-audit'
+  set +e
+  docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$s/npm:/trial" -w /trial "$image" npm ls --all --json > "$s/npm/inventory.json" 2> "$e/npm-inventory-errors.txt"
+  inventory_status=$?
+  set -e
+  printf '%s\n' "$inventory_status" > "$e/npm-inventory-exit.txt"
   cp "$s/npm/package-lock.json" "$e/npm-lock.json"
   cp "$s/npm/inventory.json" "$e/npm-inventory.json"
   set +e
@@ -64,6 +69,7 @@ promptfoo)
   cp "$s/npm/control-result.json" "$e/control-result.json"
   cp "$s/npm/target-result.json" "$e/target-result.json"
   python3 "$root/scripts/verify_native_results.py" verify "$e/current-baseline.json" "$e/control-result.json" "$e/target-result.json" | tee "$e/verified-summary.json"
+  test "$inventory_status" = 0
   ;;
 contextforge)
   fetch https://raw.githubusercontent.com/IBM/mcp-context-forge/v1.1.2/LICENSE 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 "$e/LICENSE"
