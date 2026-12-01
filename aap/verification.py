@@ -6,7 +6,9 @@ from .contracts import (
     DEFAULT_LIMITS, ErrorCode, FoundationError, Limits,
     parse_config, parse_evidence, read_regular_file,
 )
-from .domain import Inspection, InspectionStatus, PolicyContext
+from .domain import (Inspection, InspectionStatus, PolicyContext, TrustConfig,
+                     parse_identity_chain, utc, IdentityAssessment, IdentityReason)
+from .trust import verify as verify_identity
 from .policy import evaluate
 
 
@@ -58,6 +60,30 @@ def assess_file(path: Path, expected_revision: str, expected_digest: str,
         context = PolicyContext.from_bytes(read_regular_file(path, limits), expected_revision,
                                            expected_digest, limits)
         return evaluate(context), None
+    except FoundationError as exc:
+        status = (InspectionStatus.OPERATIONAL_ERROR if exc.code in OPERATIONAL_CODES
+                  else InspectionStatus.INVALID_INPUT)
+        return None, Inspection(status, exc.code)
+    except Exception:
+        return None, Inspection(InspectionStatus.OPERATIONAL_ERROR, ErrorCode.INTERNAL_ERROR)
+
+
+def assess_identity_file(path: Path, trust_path: Path, proof_path: Path, request_id: str,
+                         reference_time: str):
+    try:
+        config = TrustConfig.from_bytes(read_regular_file(trust_path, Limits(max_bytes=131_072)))
+        chain = parse_identity_chain(read_regular_file(proof_path, Limits(max_bytes=131_072)))
+        now = utc(reference_time)
+        context = PolicyContext.from_bytes(read_regular_file(path), config.policy_revision,
+                                           config.policy_digest)
+        request = next((r for r in context.requests if r.request_id == request_id), None)
+        if request is None:
+            return IdentityAssessment(IdentityReason.REQUEST_NOT_FOUND), None
+        result = verify_identity(context, request, config, chain, now)
+        if not result.identity_verified:
+            return result, None
+        decision = evaluate(context).decisions[context.requests.index(request)]
+        return IdentityAssessment(result.reason, decision.policy_match, decision.approval_required), None
     except FoundationError as exc:
         status = (InspectionStatus.OPERATIONAL_ERROR if exc.code in OPERATIONAL_CODES
                   else InspectionStatus.INVALID_INPUT)

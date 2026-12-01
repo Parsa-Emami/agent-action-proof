@@ -44,3 +44,5 @@ AAP-04: [proposed architecture](docs/engineering/architecture-v2.md), [threat mo
 AAP-05: [experimental runtime foundation](docs/engineering/runtime-foundation.md). Run `python3 -m aap inspect --input spec/aap03/examples/evidence-incomplete.json` on Linux; exit 3 means parsed but unverified, not a security verdict. Legacy CLI remains unchanged.
 
 AAP-06: [strict contracts and policy assessment](docs/engineering/policy-engine.md). Experimental claim evaluation only; no dispatch authorization.
+
+AAP-07: [experimental identity verification](docs/engineering/identity-engine.md), with a separate local trust file and Ed25519 proof chain. Identity verification requires a maintained system OpenSSL; no dispatch authorization.

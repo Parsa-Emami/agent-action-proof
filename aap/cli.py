@@ -2,8 +2,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from .reporting import diagnostic, render, render_policy
-from .verification import create_inspector, assess_file
+from .reporting import diagnostic, render, render_policy, render_identity, identity_exit
+from .verification import create_inspector, assess_file, assess_identity_file
 
 
 class CliError(Exception):
@@ -26,13 +26,26 @@ def main(argv: list[str] | None = None) -> int:
     policy.add_argument("--expected-revision", required=True)
     policy.add_argument("--expected-digest", required=True)
     policy.add_argument("--config", type=Path)
+    identity = commands.add_parser("verify-identity", help="Verify a local identity chain; no dispatch authorization")
+    identity.add_argument("--input", required=True, type=Path)
+    identity.add_argument("--trust-config", required=True, type=Path)
+    identity.add_argument("--proof", required=True, type=Path)
+    identity.add_argument("--request-id", required=True)
+    identity.add_argument("--reference-time", required=True)
     try:
         args = parser.parse_args(argv)
     except CliError:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
-    if args.command == "evaluate-policy":
+    if args.command == "verify-identity":
+        assessment, error = assess_identity_file(args.input, args.trust_config, args.proof,
+                                                 args.request_id, args.reference_time)
+        if error is None:
+            print(render_identity(assessment))
+            return identity_exit(assessment)
+        result = error
+    elif args.command == "evaluate-policy":
         assessment, error = assess_file(args.input, args.expected_revision, args.expected_digest, args.config)
         if error is None:
             print(render_policy(assessment))
