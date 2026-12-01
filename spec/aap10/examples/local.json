@@ -1,0 +1,11 @@
+{
+  "schema_version": "aap-agent-call/1",
+  "adapter": "local",
+  "adapter_version": "1",
+  "call": {
+    "name": "read-record",
+    "arguments": {
+      "target": "synthetic-record"
+    }
+  }
+}

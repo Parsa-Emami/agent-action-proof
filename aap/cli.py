@@ -1,5 +1,6 @@
 import argparse
 import sys
+import json
 from pathlib import Path
 
 from .reporting import diagnostic, render, render_policy, render_identity, identity_exit, render_approval, approval_exit
@@ -49,12 +50,24 @@ def main(argv: list[str] | None = None) -> int:
     for flag in ("input", "trust-config", "approval-trust", "proof", "approval", "store"):
         gateway.add_argument("--" + flag, required=True, type=Path)
     gateway.add_argument("--request-id", required=True)
+    commands.add_parser("list-adapters", help="List fixed synthetic adapter capabilities")
+    agent = commands.add_parser("run-agent", help="Run one synthetic agent call through the gateway")
+    agent.add_argument("--adapter", required=True, choices=("local", "mcp", "openai", "anthropic", "langchain"))
+    for flag in ("agent-call", "input", "trust-config", "approval-trust", "proof", "approval", "store"):
+        agent.add_argument("--" + flag, required=True, type=Path)
+    agent.add_argument("--request-id", required=True)
     try:
         args = parser.parse_args(argv)
     except CliError:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
+    if args.command == "list-adapters":
+        from .adapters import capabilities
+        print(json.dumps({"schema_version": "aap-adapter-registry/1", "adapters": capabilities()}, sort_keys=True))
+        return 0
+    if args.command == "run-agent":
+        return run_agent(args)
     if args.command == "mcp-stdio":
         try:
             from .gateway import Gateway, serve
@@ -102,3 +115,41 @@ def main(argv: list[str] | None = None) -> int:
     print(render(result))
     diagnostic(result, sys.stderr)
     return result.exit_code
+
+
+def run_agent(args):
+    from .adapters import normalize, CALL_LIMITS
+    from .contracts import FoundationError, read_regular_file
+    from .domain import AdapterReceipt
+    from .gateway import AgentSession, Gateway, LocalTransport, StdioTransport
+    try:
+        call = normalize(read_regular_file(args.agent_call, CALL_LIMITS), args.adapter)
+        if args.adapter == "mcp":
+            import subprocess
+            command = [sys.executable, "-E", "-s", "-B", "-m", "aap", "mcp-stdio"]
+            for flag in ("input", "trust-config", "approval-trust", "proof", "approval", "request-id", "store"):
+                value = getattr(args, flag.replace("-", "_"))
+                if flag != "request-id":
+                    value = str(value.absolute())
+                command.extend(["--" + flag, value])
+            process = subprocess.Popen(command, cwd=Path(__file__).resolve().parents[1],
+                                       env={"LANG": "C", "LC_ALL": "C"},
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       stderr=subprocess.DEVNULL, close_fds=True)
+            transport = StdioTransport(process)
+        else:
+            inputs, fingerprint = load_approval_inputs(args.input, args.trust_config, args.approval_trust,
+                                                       args.proof, args.approval)
+            transport = LocalTransport(Gateway(inputs, fingerprint, args.store, args.request_id))
+        receipt = AgentSession(transport).run(call)
+    except FoundationError as exc:
+        error = approval_error(exc)
+        receipt = AdapterReceipt(args.adapter, "invalid_input" if error.exit_code == 2 else "outcome_unconfirmed",
+                                 "input_rejected")
+    except Exception:
+        receipt = AdapterReceipt(args.adapter, "outcome_unconfirmed", "adapter_failure")
+    print(json.dumps({"schema_version": "aap-adapter-receipt/1", "adapter": receipt.adapter,
+                      "status": receipt.status, "reason": receipt.reason, "receipt": receipt.receipt,
+                      "exit_code": receipt.exit_code, "external_effects": False,
+                      "independently_verified": False}, sort_keys=True))
+    return receipt.exit_code

@@ -1,0 +1,11 @@
+{
+  "schema_version": "aap-agent-call/1",
+  "adapter": "openai",
+  "adapter_version": "1",
+  "call": {
+    "type": "function_call",
+    "call_id": "call-1",
+    "name": "read-record",
+    "arguments": "{\"target\":\"synthetic-record\"}"
+  }
+}

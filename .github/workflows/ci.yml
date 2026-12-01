@@ -33,3 +33,24 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.30.0
           "$(go env GOPATH)/bin/gitleaks" git --redact --log-opts="--all" .
+
+  adapter-format-portability:
+    name: Adapter format portability (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: python3
+          - os: windows-latest
+            python: python
+          - os: macos-latest
+            python: python3
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - run: ${{ matrix.python }} --version
+      - run: ${{ matrix.python }} -m unittest discover -s tests -p test_agent_adapters.py -k AdapterContractTests -v

@@ -447,3 +447,25 @@ class ApprovalAssessment:
     @property
     def dispatch_authorized(self):
         return False
+
+
+@dataclass(frozen=True, slots=True)
+class AgentCall:
+    adapter: str
+    tool: str
+
+    def arguments(self):
+        return {"target": "synthetic-record"}
+
+
+@dataclass(frozen=True, slots=True)
+class AdapterReceipt:
+    adapter: str
+    status: str
+    reason: str
+    receipt: str | None = None
+
+    @property
+    def exit_code(self):
+        return {"observed_synthetic_success": 0, "not_dispatched": 1,
+                "invalid_input": 2, "outcome_unconfirmed": 4}[self.status]
