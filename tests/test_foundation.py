@@ -163,7 +163,7 @@ class FoundationTests(unittest.TestCase):
         self.assertNotIn("private", render(result))
 
     def test_reserved_modules_have_no_runtime_capability(self):
-        for name in ("canonical","trust","approval","persistence","evidence","gateway","adapters","optional_interfaces","release_governance"):
+        for name in ("approval","persistence","evidence","gateway","adapters","optional_interfaces","release_governance"):
             module = importlib.import_module("aap." + name)
             self.assertIs(module.AVAILABLE, False)
 

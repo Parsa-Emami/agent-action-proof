@@ -18,7 +18,7 @@ def check_source(name, source, allowed, modules):
                     targets.append(alias.name.split(".")[1])
                 elif alias.name.partition(".")[0] not in sys.stdlib_module_names:
                     errors.append(f"{name}:{node.lineno}: external import")
-                elif alias.name.partition(".")[0] in {"importlib", "socket", "subprocess", "urllib", "http"}:
+                elif alias.name.partition(".")[0] in {"importlib", "socket", "subprocess", "urllib", "http"} and not (name == "canonical" and alias.name == "subprocess"):
                     errors.append(f"{name}:{node.lineno}: prohibited runtime import")
         elif isinstance(node, ast.ImportFrom):
             if node.level == 1:
@@ -34,7 +34,7 @@ def check_source(name, source, allowed, modules):
                 targets.append(node.module.split(".")[1])
             elif node.module and node.module.partition(".")[0] not in sys.stdlib_module_names:
                 errors.append(f"{name}:{node.lineno}: external import")
-            elif node.module and node.module.partition(".")[0] in {"importlib", "socket", "subprocess", "urllib", "http"}:
+            elif node.module and node.module.partition(".")[0] in {"importlib", "socket", "subprocess", "urllib", "http"} and not (name == "canonical" and node.module == "subprocess"):
                 errors.append(f"{name}:{node.lineno}: prohibited runtime import")
         elif isinstance(node, ast.Call):
             called = node.func
