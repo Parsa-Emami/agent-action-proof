@@ -42,3 +42,5 @@ AAP-03: [draft product requirements](docs/engineering/product-requirements.md), 
 AAP-04: [proposed architecture](docs/engineering/architecture-v2.md), [threat model](docs/engineering/architecture-threat-model.md), [ADRs](docs/engineering/architecture-decisions.md) and [acceptance gates](docs/engineering/architecture-acceptance.md). Design only; review and implementation pending.
 
 AAP-05: [experimental runtime foundation](docs/engineering/runtime-foundation.md). Run `python3 -m aap inspect --input spec/aap03/examples/evidence-incomplete.json` on Linux; exit 3 means parsed but unverified, not a security verdict. Legacy CLI remains unchanged.
+
+AAP-06: [strict contracts and policy assessment](docs/engineering/policy-engine.md). Experimental claim evaluation only; no dispatch authorization.
