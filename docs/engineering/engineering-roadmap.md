@@ -1,6 +1,6 @@
 # Engineering roadmap — AAP-01 to AAP-30
 
-The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is merged but discovery and freeze remain blocked; AAP-04 proposed architecture is under review. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
+The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is merged but discovery and freeze remain blocked; AAP-04 proposed architecture is merged but review is open; AAP-05 experimental foundation is submitted. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
 
 | Phase | Deliverable | Dependencies (AAP-) | Original mapping | Output | Acceptance |
 |---|---|---|---|---|---|
@@ -69,6 +69,10 @@ Continue the version-pinned native trials in the [comparison](competitive-analys
 
 Review the [draft PRD](product-requirements.md), [domain lifecycle](domain-lifecycle.md), [versioned contract](contract-v1.md), and [user discovery protocol](user-discovery.md). No specification freeze until three real sessions and remaining AAP-02 scope disposition. AAP-04 proposed design is available for review.
 
-## Current phase: AAP-04
+## AAP-04: proposed architecture
 
 Review [architecture](architecture-v2.md), [threat register](architecture-threat-model.md), [ADRs](architecture-decisions.md) and [acceptance gates](architecture-acceptance.md). AAP-05 foundation depends on reviewed architecture and unresolved discovery/comparative scope disposition; no runtime controls are accepted by design tests.
+
+## Current phase: AAP-05
+
+See [experimental runtime foundation](runtime-foundation.md). Package and bounded inspection are implemented without live authorization or release. Review remains open; AAP-06 full schema and policy evaluator are not implemented.
