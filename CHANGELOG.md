@@ -14,3 +14,4 @@
 - Add AAP-06 fixed-profile evidence/report validation, immutable policy claims, deterministic policy assessment, exact matching, deny precedence, conservative approval merge, version binding checks, golden/property/negative tests and all-16 legacy scenario replay; no dispatch capability.
 - Add AAP-07 experimental separate trust configuration, request-bound Ed25519 identity chains, issuer-mediated delegated scopes, local revocation and key validity, policy integration and real signature regression tests; JWT/OAuth and dispatch remain unavailable.
 - Add AAP-08 signed request-bound approval, separate human trust, durable atomic consumption, monotonic snapshot refresh, idempotency, concurrent process and fault regression tests; no dispatch.
+- Add AAP-09 pinned synthetic MCP stdio profile, fixed tool registry and argument binding, atomic dispatch claim shared with approval ledger, preliminary receipts and gateway tests; no real tools or network listener.

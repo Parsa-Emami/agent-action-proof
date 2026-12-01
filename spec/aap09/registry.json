@@ -1,0 +1,48 @@
+{
+  "tools": [
+    {
+      "version": "1",
+      "operation": "read",
+      "receipt": "synthetic_read",
+      "definition": {
+        "name": "read-record",
+        "description": "Read a synthetic record (in-memory only).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "const": "synthetic-record"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "version": "1",
+      "operation": "write",
+      "receipt": "synthetic_write",
+      "definition": {
+        "name": "write-record",
+        "description": "Increment a synthetic write counter (in-memory only).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "const": "synthetic-record"
+            }
+          },
+          "required": [
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

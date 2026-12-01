@@ -431,6 +431,7 @@ class ApprovalReason(str, Enum):
     SNAPSHOT = "store_snapshot_mismatch"
     CLOCK = "clock_rollback"
     READY = "approval_store_ready"
+    DISPATCH_CLAIMED = "synthetic_dispatch_claimed"
 
 
 @dataclass(frozen=True, slots=True)

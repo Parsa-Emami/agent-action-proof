@@ -45,12 +45,25 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--request-id", required=True)
         if name == "verify-approval":
             command.add_argument("--reference-time", required=True)
+    gateway = commands.add_parser("mcp-stdio", help="One prebound synthetic MCP session; no external tools")
+    for flag in ("input", "trust-config", "approval-trust", "proof", "approval", "store"):
+        gateway.add_argument("--" + flag, required=True, type=Path)
+    gateway.add_argument("--request-id", required=True)
     try:
         args = parser.parse_args(argv)
     except CliError:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
+    if args.command == "mcp-stdio":
+        try:
+            from .gateway import Gateway, serve
+            inputs, fingerprint = load_approval_inputs(args.input, args.trust_config, args.approval_trust,
+                                                       args.proof, args.approval)
+            return serve(Gateway(inputs, fingerprint, args.store, args.request_id), sys.stdin.fileno(), sys.stdout)
+        except Exception:
+            print("aap:gateway_failed", file=sys.stderr)
+            return 4
     if args.command in ("verify-approval", "consume-approval", "init-approval-store", "refresh-approval-store"):
         try:
             if args.command in ("init-approval-store", "refresh-approval-store"):

@@ -36,7 +36,7 @@ def _ascii_profile(value):
 
 
 def canonical_bytes(purpose: str, payload: dict) -> bytes:
-    if purpose not in {"policy", "request", "identity", "approval"}:
+    if purpose not in {"policy", "request", "identity", "approval", "arguments", "registry"}:
         raise ValueError("unsupported purpose")
     _ascii_profile(payload)
     return b"AAP/v1/" + purpose.encode("ascii") + b"\x00" + json.dumps(
