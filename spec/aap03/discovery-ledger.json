@@ -1,0 +1,14 @@
+{
+  "schema": "aap-discovery/1",
+  "status": "not_started",
+  "minimum_real_sessions": 3,
+  "completed_sessions": [],
+  "decisions": [],
+  "freeze_status": "blocked",
+  "blockers": [
+    "three_real_consenting_sessions",
+    "requirements_decision_review",
+    "remaining_aap02_scope_disposition",
+    "maintainer_specification_approval"
+  ]
+}

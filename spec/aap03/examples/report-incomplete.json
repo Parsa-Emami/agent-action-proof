@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0-draft",
+  "bundle_id": "synthetic-bundle-1",
+  "status": "incomplete",
+  "exit_code": 3,
+  "assurance": "unverified",
+  "coverage": "incomplete",
+  "findings": [],
+  "limitations": [
+    "missing_trusted_checkpoint",
+    "missing_terminal_event",
+    "unverified_placeholder_digests"
+  ],
+  "evaluated_request_ids": []
+}

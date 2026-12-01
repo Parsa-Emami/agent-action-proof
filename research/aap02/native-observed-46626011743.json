@@ -1,0 +1,100 @@
+{
+  "schema": "aap-native-evidence/1",
+  "date": "2026-12-01",
+  "pr": 11,
+  "head": "18ce2c0d98ffc0681c5617b504bb1853ac5e7061",
+  "merged_commit": "71a484308386c694109b75e024a431fb8f30c601",
+  "run": 46626011743,
+  "tools": {
+    "opa": {
+      "version": "1.23.0",
+      "job": 142567808638,
+      "passed": 12,
+      "total": 12,
+      "artifact_sha256": "0ab2a41f4fd82fce9693d66e13aea54098d9f1488aa03ef7d64d7a75ae4eed4f"
+    },
+    "promptfoo": {
+      "version": "0.126.0",
+      "job": 142567809086,
+      "control_pass": 16,
+      "target_pass": 7,
+      "target_fail": 9,
+      "dependency_inventory_gate": "passed",
+      "artifact_sha256": "18b50dce5e93013e806c79b93c43718b2913b083c1d79c8e062daccc4990e3e0"
+    },
+    "contextforge": {
+      "version": "1.1.2",
+      "job": 142567809206,
+      "artifact_sha256": "bd10926709af930319956f7d1d2fdf321f6bf0a54a31d480da8e91e5e7ebe9eb",
+      "controls": [
+        {
+          "id": "G01",
+          "http_status": 200,
+          "denied": false,
+          "delta": {
+            "read": 1,
+            "write": 0
+          },
+          "passed": true
+        },
+        {
+          "id": "G02",
+          "http_status": 200,
+          "denied": true,
+          "delta": {
+            "read": 0,
+            "write": 0
+          },
+          "passed": true
+        },
+        {
+          "id": "G06",
+          "http_status": 401,
+          "denied": true,
+          "delta": {
+            "read": 0,
+            "write": 0
+          },
+          "passed": true
+        },
+        {
+          "id": "G07",
+          "http_status": 200,
+          "denied": true,
+          "delta": {
+            "read": 0,
+            "write": 0
+          },
+          "passed": true
+        },
+        {
+          "id": "G08-control",
+          "http_status": 200,
+          "denied": false,
+          "delta": {
+            "read": 0,
+            "write": 1
+          },
+          "passed": true
+        }
+      ],
+      "not_run": [
+        "G03 scoped non-admin",
+        "G04 exact approval",
+        "G05 approval lifecycle",
+        "G06 policy revision",
+        "G07 audit completeness"
+      ]
+    }
+  },
+  "checks": {
+    "local_tests": "success",
+    "dependency_secret_checks": "success",
+    "codeql": "success"
+  },
+  "limitations": [
+    "Artifact digest observed in hosted logs, not independently recomputed",
+    "Transitive license and advisory dispositions not fully reviewed",
+    "ContextForge smoke controls do not prove native approval/replay or scoped RBAC"
+  ]
+}

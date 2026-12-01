@@ -1,0 +1,488 @@
+{
+  "schema": "aap-requirements/1",
+  "status": "draft_pending_discovery",
+  "baseline": "71a484308386c694109b75e024a431fb8f30c601",
+  "requirements": [
+    {
+      "id": "FR-01",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-05",
+        "AAP-06"
+      ],
+      "statement": "Strict versioned input; reject duplicate keys, malformed UTF-8, unknown fields and unsupported versions before evaluation",
+      "baseline_cases": [
+        "C11",
+        "C12",
+        "C16"
+      ],
+      "audit_ids": [
+        "AUD-01",
+        "AUD-02",
+        "AUD-13"
+      ],
+      "acceptance_id": "AT-01"
+    },
+    {
+      "id": "FR-02",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-06"
+      ],
+      "statement": "Deterministic policy evaluation with exact tool/action/target matching, explicit deny precedence and default deny",
+      "baseline_cases": [
+        "C01",
+        "C02",
+        "C03"
+      ],
+      "audit_ids": [
+        "AUD-02",
+        "AUD-08"
+      ],
+      "acceptance_id": "AT-02"
+    },
+    {
+      "id": "FR-03",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-07"
+      ],
+      "statement": "Verify identity, delegation, audience, expiry and scope against separately configured trust roots; never trust fixture booleans",
+      "baseline_cases": [
+        "C03",
+        "C09"
+      ],
+      "audit_ids": [
+        "AUD-03"
+      ],
+      "acceptance_id": "AT-03"
+    },
+    {
+      "id": "FR-04",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-08"
+      ],
+      "statement": "Require authenticated human approval for policy-designated actions; bind actor, request digest, policy digest and audience",
+      "baseline_cases": [
+        "C04",
+        "C05",
+        "C07"
+      ],
+      "audit_ids": [
+        "AUD-04",
+        "AUD-05"
+      ],
+      "acceptance_id": "AT-04"
+    },
+    {
+      "id": "FR-05",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-08",
+        "AAP-11"
+      ],
+      "statement": "Enforce expiry, revocation and atomic single-use approval across concurrency and restart",
+      "baseline_cases": [
+        "C06",
+        "C08",
+        "C14"
+      ],
+      "audit_ids": [
+        "AUD-06"
+      ],
+      "acceptance_id": "AT-05"
+    },
+    {
+      "id": "FR-06",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-09"
+      ],
+      "statement": "Deny-before-dispatch local synthetic gateway; no unauthorized adapter calls, fail closed on unavailable dependencies",
+      "baseline_cases": [
+        "C02",
+        "C04",
+        "C13"
+      ],
+      "audit_ids": [
+        "AUD-08"
+      ],
+      "acceptance_id": "AT-06"
+    },
+    {
+      "id": "FR-07",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-11"
+      ],
+      "statement": "Record ordered action lifecycle with correlation, policy snapshot, trusted identity, approval and effect receipt",
+      "baseline_cases": [
+        "C10",
+        "C15"
+      ],
+      "audit_ids": [
+        "AUD-07",
+        "AUD-14"
+      ],
+      "acceptance_id": "AT-07"
+    },
+    {
+      "id": "FR-08",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-11"
+      ],
+      "statement": "Detect missing events, gaps, duplicate IDs, mismatched revisions and incomplete trusted scope; distinguish incomplete from clean",
+      "baseline_cases": [
+        "C10",
+        "C15"
+      ],
+      "audit_ids": [
+        "AUD-07",
+        "AUD-14"
+      ],
+      "acceptance_id": "AT-08"
+    },
+    {
+      "id": "FR-09",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-12"
+      ],
+      "statement": "Verify signed manifests and checkpoints against configured trust; detect tamper, truncation and wrong signer",
+      "baseline_cases": [
+        "C10",
+        "C15"
+      ],
+      "audit_ids": [
+        "AUD-07"
+      ],
+      "acceptance_id": "AT-09"
+    },
+    {
+      "id": "FR-10",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-13"
+      ],
+      "statement": "Replay offline without tools or side effects; report policy/evidence mismatch and stable findings",
+      "baseline_cases": [
+        "C01",
+        "C06",
+        "C15"
+      ],
+      "audit_ids": [
+        "AUD-07"
+      ],
+      "acceptance_id": "AT-10"
+    },
+    {
+      "id": "FR-11",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-11",
+        "AAP-16",
+        "AAP-19"
+      ],
+      "statement": "Emit structured findings, coverage and assurance status, exit codes and redacted reports without raw secrets",
+      "baseline_cases": [
+        "C10",
+        "C11"
+      ],
+      "audit_ids": [
+        "AUD-07",
+        "AUD-18"
+      ],
+      "acceptance_id": "AT-11"
+    },
+    {
+      "id": "FR-12",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-10",
+        "AAP-15"
+      ],
+      "statement": "Provide one isolated reproducible adapter and synthetic security/fault scenarios; no real credentials or destructive tools",
+      "baseline_cases": [
+        "C02",
+        "C04",
+        "C13"
+      ],
+      "audit_ids": [
+        "AUD-08",
+        "AUD-09"
+      ],
+      "acceptance_id": "AT-12"
+    },
+    {
+      "id": "FR-13",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-16",
+        "AAP-25"
+      ],
+      "statement": "Installable offline CLI/SDK, version negotiation, explicit migration and documented compatibility",
+      "baseline_cases": [
+        "C01",
+        "C12"
+      ],
+      "audit_ids": [
+        "AUD-15"
+      ],
+      "acceptance_id": "AT-13"
+    },
+    {
+      "id": "FR-14",
+      "priority": "SHOULD",
+      "scope": "V1",
+      "phases": [
+        "AAP-14"
+      ],
+      "statement": "Explain risk severity using versioned rules and evidence references, not unsupported numeric confidence",
+      "baseline_cases": [
+        "C04",
+        "C09"
+      ],
+      "audit_ids": [
+        "AUD-07"
+      ],
+      "acceptance_id": "AT-14"
+    },
+    {
+      "id": "FR-15",
+      "priority": "COULD",
+      "scope": "OPTIONAL",
+      "phases": [
+        "AAP-17",
+        "AAP-18"
+      ],
+      "statement": "Local API and accessible triage dashboard only with observed user need and reviewed authorization",
+      "baseline_cases": [
+        "C10"
+      ],
+      "audit_ids": [
+        "AUD-18"
+      ],
+      "acceptance_id": "AT-15"
+    },
+    {
+      "id": "FR-16",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-19",
+        "AAP-20"
+      ],
+      "statement": "Export safe machine-readable and human-readable reports; local observability without mandatory telemetry",
+      "baseline_cases": [
+        "C10",
+        "C15"
+      ],
+      "audit_ids": [
+        "AUD-18"
+      ],
+      "acceptance_id": "AT-16"
+    },
+    {
+      "id": "NFR-01",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-05",
+        "AAP-22"
+      ],
+      "statement": "Bound input size, nesting, arrays, strings, CPU and memory; reject special files and fail closed on I/O errors",
+      "baseline_cases": [
+        "C11",
+        "C12",
+        "C16"
+      ],
+      "audit_ids": [
+        "AUD-13"
+      ],
+      "acceptance_id": "AT-17"
+    },
+    {
+      "id": "NFR-02",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-06",
+        "AAP-24"
+      ],
+      "statement": "Deterministic canonical semantics, stable ordering and no implicit wall clock in offline replay",
+      "baseline_cases": [
+        "C01",
+        "C15"
+      ],
+      "audit_ids": [
+        "AUD-09"
+      ],
+      "acceptance_id": "AT-18"
+    },
+    {
+      "id": "NFR-03",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-11",
+        "AAP-22"
+      ],
+      "statement": "Privacy by default, data minimization, explicit retention and deletion, no raw tokens or secrets in reports",
+      "baseline_cases": [
+        "C09",
+        "C10"
+      ],
+      "audit_ids": [
+        "AUD-18"
+      ],
+      "acceptance_id": "AT-19"
+    },
+    {
+      "id": "NFR-04",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-21"
+      ],
+      "statement": "Benchmark 10000 events with p50/p95, throughput and peak memory; set budgets after measured baseline",
+      "baseline_cases": [
+        "C01",
+        "C10"
+      ],
+      "audit_ids": [
+        "AUD-10"
+      ],
+      "acceptance_id": "AT-20"
+    },
+    {
+      "id": "NFR-05",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-23"
+      ],
+      "statement": "Apache-2.0 original code, locked reviewed dependencies, advisory checks, signed SBOM and provenance, no mandatory paid services",
+      "baseline_cases": [
+        "C01"
+      ],
+      "audit_ids": [
+        "AUD-11",
+        "AUD-12",
+        "AUD-16",
+        "AUD-19"
+      ],
+      "acceptance_id": "AT-21"
+    },
+    {
+      "id": "NFR-06",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-26"
+      ],
+      "statement": "Document supported OS/Python matrix; clean offline install and reproducible distribution on declared platforms",
+      "baseline_cases": [
+        "C01",
+        "C12"
+      ],
+      "audit_ids": [
+        "AUD-15"
+      ],
+      "acceptance_id": "AT-22"
+    },
+    {
+      "id": "NFR-07",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-08",
+        "AAP-11",
+        "AAP-22"
+      ],
+      "statement": "Durable atomic operations; distinguish unknown outcome after crash; never automatically retry uncertain side effects",
+      "baseline_cases": [
+        "C08",
+        "C10"
+      ],
+      "audit_ids": [
+        "AUD-06",
+        "AUD-07"
+      ],
+      "acceptance_id": "AT-23"
+    },
+    {
+      "id": "NFR-08",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-22",
+        "AAP-24",
+        "AAP-27",
+        "AAP-30"
+      ],
+      "statement": "No unresolved exploitable critical/high findings; verified independent acceptance and exact release revision",
+      "baseline_cases": [
+        "C02",
+        "C09"
+      ],
+      "audit_ids": [
+        "AUD-09",
+        "AUD-17"
+      ],
+      "acceptance_id": "AT-24"
+    },
+    {
+      "id": "NFR-09",
+      "priority": "MUST",
+      "scope": "MVP",
+      "phases": [
+        "AAP-03",
+        "AAP-25"
+      ],
+      "statement": "Document trust limitations and validate requirements with three consenting candidate users; keep PII out of public Git",
+      "baseline_cases": [
+        "C01",
+        "C10"
+      ],
+      "audit_ids": [
+        "AUD-17"
+      ],
+      "acceptance_id": "AT-25"
+    },
+    {
+      "id": "NFR-10",
+      "priority": "MUST",
+      "scope": "V1",
+      "phases": [
+        "AAP-23",
+        "AAP-28",
+        "AAP-29",
+        "AAP-30"
+      ],
+      "statement": "Beta, RC and stable release gates; verify artifact integrity, supported versions, rollback and maintenance policy",
+      "baseline_cases": [
+        "C01"
+      ],
+      "audit_ids": [
+        "AUD-12",
+        "AUD-16"
+      ],
+      "acceptance_id": "AT-26"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Engineering roadmap — AAP-01 to AAP-30
 
-The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 comparison and baseline execution are partial pending native tool trials. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
+The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is submitted but discovery and freeze remain blocked. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
 
 | Phase | Deliverable | Dependencies (AAP-) | Original mapping | Output | Acceptance |
 |---|---|---|---|---|---|
@@ -61,6 +61,10 @@ For every phase: branch from current main; identify mapped requirements, depende
 
 R17/R18 continue after V1: triage feedback, schedule dependency reviews and publish supported versions/security response policy. No stable release if independent evidence is unavailable.
 
-## Next phase: AAP-02
+## Historical phase: AAP-02
 
 Continue the version-pinned native trials in the [comparison](competitive-analysis.md) and [reference runbook](reference-runbook.md); the local 16-case baseline is recorded. Produce runnable synthetic fixtures, commands, observed outputs, comparison table, licensing notes and scope recommendation. No product dependencies are authorized merely by inclusion in the candidate list.
+
+## Current phase: AAP-03
+
+Review the [draft PRD](product-requirements.md), [domain lifecycle](domain-lifecycle.md), [versioned contract](contract-v1.md), and [user discovery protocol](user-discovery.md). No specification freeze until three real sessions and remaining AAP-02 scope disposition. AAP-04 architecture and threat modeling remains planned.

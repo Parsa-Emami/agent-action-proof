@@ -63,3 +63,7 @@ See [native execution and acceptance](native-reference-acceptance.md). Native re
 ## Observed native follow-up (AAP-02B)
 
 [Run 46623396899](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46623396899) confirmed OPA strict policy check and 12/12 native Rego tests, and Promptfoo echo control 16/16 plus target 7/16 with exactly nine expected gaps. Promptfoo dependency inventory remained invalid; ContextForge did not reach readiness and no gateway control was observed. This supersedes the initial not-run states, without implying native approval enforcement. See [blocker recovery](reference-blocker-recovery.md) and [observed evidence](../../research/aap02/native-observed-46623396899.json).
+
+## Verified recovery (AAP-03 baseline)
+
+[Native run 46626011743](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46626011743) and [PR #11](https://github.com/Parsa-Emami/agent-action-proof/pull/11) are green and merged as 71a4843. [Observed evidence](../../research/aap02/native-observed-46626011743.json) records OPA 12/12, Promptfoo control 16/16 and target 7/16 with nine gaps and passing inventory gate, and five ContextForge smoke controls with invocation deltas. Scoped non-admin, approval lifecycle, revision and audit completeness remain untested; full transitive license/advisory review remains open. No claim of comparative superiority or final acceptance.
