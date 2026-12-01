@@ -28,3 +28,7 @@ The second command deliberately exits with status 1 and reports `execution_outsi
 - [Project rules](RULES.md), [roadmap](ROADMAP.md), and [contributing](CONTRIBUTING.md)
 - [Security reporting](SECURITY.md) and [license](LICENSE)
 - [Published documentation](https://parsa-emami.github.io/agent-action-proof/)
+
+## Engineering execution
+
+The product remains a local proof of concept. See the [repository audit](docs/engineering/repository-audit.md), [product research](docs/engineering/product-research.md), [30-phase engineering roadmap](docs/engineering/engineering-roadmap.md) and [acceptance ledger](docs/engineering/acceptance-ledger.md). Planned features are not shipped capabilities.

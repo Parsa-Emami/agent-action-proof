@@ -58,3 +58,7 @@ R15 and R16 require a green hosted CI run, active rules, signed-artifact verific
 
 The bootstrap CI run and repository settings above were verified on 2026-11-25.
 The [baseline commit](https://github.com/Parsa-Emami/agent-action-proof/commit/7648d4eb7e05f4943d6beea2d0fc74512b5ab53b) contains the offline prototype.
+
+## Engineering execution plan (AAP)
+
+The [AAP-01–AAP-30 roadmap](docs/engineering/engineering-roadmap.md) refines the R01–R18 lifecycle without replacing its acceptance requirements. See the [audit](docs/engineering/repository-audit.md), [research](docs/engineering/product-research.md) and [acceptance ledger](docs/engineering/acceptance-ledger.md). AAP-01 documents the baseline; subsequent implementation, independent user testing and release gates remain open.
