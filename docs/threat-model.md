@@ -12,3 +12,7 @@
 Run with synthetic data and ordinary user permissions. The prototype assumes the local fixture directory is controlled by its operator. Inputs provide observations and can omit evidence or misstate what happened; validation results do not establish provenance of input records. Real data connectors require a separate boundary review.
 
 [R11 and the release checklist](../ROADMAP.md) track acceptance beyond these controls.
+
+## Proposed product threat model
+
+See [AAP-04 STRIDE and agentic threat register](engineering/architecture-threat-model.md). All product risks remain open until implementation and verification.
