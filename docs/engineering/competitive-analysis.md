@@ -55,3 +55,11 @@ Keep Python stdlib for the core and reference harness. OPA is a candidate option
 ## Remaining acceptance
 
 Native OPA, Promptfoo and ContextForge execution is not verified. Environment: no installed executables, no Docker, outbound GitHub DNS lookup failed; no packages fetched. Do not mark AAP-02 fully accepted until the [reference runbook](reference-runbook.md) has observed tool versions, native outputs, failure cases, artifact integrity and license/dependency review. The local baseline and comparison artifacts can land independently without changing runtime behavior.
+
+## AAP-02A follow-up
+
+See [native execution and acceptance](native-reference-acceptance.md). Native results remain pending; documented capabilities are not promoted to observed results.
+
+## Observed native follow-up (AAP-02B)
+
+[Run 46623396899](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46623396899) confirmed OPA strict policy check and 12/12 native Rego tests, and Promptfoo echo control 16/16 plus target 7/16 with exactly nine expected gaps. Promptfoo dependency inventory remained invalid; ContextForge did not reach readiness and no gateway control was observed. This supersedes the initial not-run states, without implying native approval enforcement. See [blocker recovery](reference-blocker-recovery.md) and [observed evidence](../../research/aap02/native-observed-46623396899.json).

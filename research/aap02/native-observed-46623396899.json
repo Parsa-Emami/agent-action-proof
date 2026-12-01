@@ -1,0 +1,69 @@
+{
+  "schema": "aap-native-evidence/1",
+  "date": "2026-12-01",
+  "pr": 11,
+  "commit": "3c6b2a3fbbfb049350d26552d3737fc4a7bfd8bb",
+  "workflow_run": 46623396899,
+  "tools": {
+    "opa": {
+      "version": "1.23.0",
+      "status": "passed",
+      "tests": {
+        "passed": 12,
+        "total": 12
+      },
+      "job": 142558709860,
+      "artifact_sha256": "2c2ced8c212e6aba902b04d502c70cd2eecd46101d4f6086bcc73493b922156d"
+    },
+    "promptfoo": {
+      "version": "0.126.0",
+      "status": "dependency_gate_failed",
+      "control": {
+        "passed": 16,
+        "total": 16
+      },
+      "target": {
+        "matches": 7,
+        "gaps": 9,
+        "cases": {
+          "C01": true,
+          "C02": true,
+          "C03": true,
+          "C04": true,
+          "C05": true,
+          "C06": false,
+          "C07": false,
+          "C08": false,
+          "C09": false,
+          "C10": false,
+          "C11": false,
+          "C12": true,
+          "C13": true,
+          "C14": false,
+          "C15": false,
+          "C16": false
+        }
+      },
+      "job": 142558709595,
+      "artifact_sha256": "f7b495b7843f0f6d353eaae8f8c3fcd77005bf3e6bfb52978f5547c910d7a6d9",
+      "note": "Native echo results verified; npm dependency gate failed. Not authorization enforcement."
+    },
+    "contextforge": {
+      "version": "1.1.2",
+      "status": "readiness_failed",
+      "job": 142558709219,
+      "artifact_sha256": "4d93a49ceab6bd1f3f4b6b48c5c3b8395ea52065fb3b20fce29cef3549c8bbdd",
+      "note": "Verified wheel provisioning progressed to readiness check, no gateway scenario result."
+    }
+  },
+  "product_checks": {
+    "local_tests": "success",
+    "dependency_secret_checks": "success",
+    "codeql": "success"
+  },
+  "limitations": [
+    "No complete transitive license/advisory review",
+    "No scoped role, approval or replay proof from ContextForge",
+    "Artifact hashes observed in hosted logs, not independently recomputed here"
+  ]
+}
