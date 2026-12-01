@@ -178,7 +178,8 @@
       "depends_on": [
         "M09",
         "M10",
-        "M12"
+        "M12",
+        "M07"
       ],
       "requirements": [
         "FR-13",

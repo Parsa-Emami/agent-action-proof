@@ -21,6 +21,8 @@ def verify(context, request, config, chain, reference_time):
     def deny(reason):
         return IdentityAssessment(reason)
 
+    if config.purpose != "identity":
+        return deny(IdentityReason.KEY)
     if not config.revocation_as_of <= reference_time < config.revocation_expires_at:
         return deny(IdentityReason.STALE_REVOCATION)
     if (context.policy.revision != config.policy_revision
