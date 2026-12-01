@@ -1,0 +1,81 @@
+[
+  {
+    "id": "match",
+    "request_patch": {},
+    "reason": "claimed_policy_match",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_actor",
+    "request_patch": {
+      "actor_id": "other"
+    },
+    "reason": "no_matching_allow",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "substring_actor",
+    "request_patch": {
+      "actor_id": "actor"
+    },
+    "reason": "no_matching_allow",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_tool",
+    "request_patch": {
+      "tool_id": "other"
+    },
+    "reason": "no_matching_allow",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_version",
+    "request_patch": {
+      "tool_version": "2"
+    },
+    "reason": "no_matching_allow",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_operation",
+    "request_patch": {
+      "operation": "write"
+    },
+    "reason": "no_matching_allow",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_target",
+    "request_patch": {
+      "target_id": "other"
+    },
+    "reason": "no_matching_allow",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_audience",
+    "request_patch": {
+      "audience": "other"
+    },
+    "reason": "audience_mismatch",
+    "approval_required": false,
+    "conflict": false
+  },
+  {
+    "id": "wrong_digest",
+    "request_patch": {
+      "policy_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "reason": "policy_digest_mismatch",
+    "approval_required": false,
+    "conflict": false
+  }
+]

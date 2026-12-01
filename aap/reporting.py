@@ -1,7 +1,7 @@
 import json
 from typing import TextIO
 
-from .domain import Inspection
+from .domain import Inspection, PolicyAssessment
 
 
 def render(result: Inspection) -> str:
@@ -18,3 +18,20 @@ def render(result: Inspection) -> str:
 
 def diagnostic(result: Inspection, stream: TextIO) -> None:
     stream.write("aap:" + result.code.value + "\n")
+
+
+def render_policy(assessment: PolicyAssessment) -> str:
+    return json.dumps({
+        "schema_version": "aap-policy-assessment/1",
+        "status": "evaluated_unverified",
+        "exit_code": 3,
+        "assurance": "not_evaluated",
+        "dispatch_authorized": False,
+        "missing_claimed_requests": assessment.missing_requests,
+        "decisions": [{
+            "ordinal": d.ordinal, "reason": d.reason.value,
+            "policy_match": d.policy_match, "approval_required": d.approval_required,
+            "conflict": d.conflict, "matching_rules": d.matching_rules,
+            "dispatch_authorized": False,
+        } for d in assessment.decisions],
+    }, sort_keys=True, separators=(",", ":"))
