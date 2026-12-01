@@ -1,6 +1,6 @@
 # Engineering roadmap — AAP-01 to AAP-30
 
-The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is merged but discovery and freeze remain blocked; AAP-04 proposed architecture is merged but review is open; AAP-05 experimental foundation is merged; AAP-06 experimental policy assessment is merged; AAP-07 experimental identity verification submitted. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
+The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is merged but discovery and freeze remain blocked; AAP-04 proposed architecture is merged but review is open; AAP-05 experimental foundation is merged; AAP-06 experimental policy assessment is merged; AAP-07 experimental identity verification merged; AAP-08 experimental approval submitted. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
 
 | Phase | Deliverable | Dependencies (AAP-) | Original mapping | Output | Acceptance |
 |---|---|---|---|---|---|
@@ -81,6 +81,10 @@ See [experimental runtime foundation](runtime-foundation.md). Package and bounde
 
 See [policy engine](policy-engine.md) for the fixed-profile contract validator and deterministic claim assessment. AAP-07 identity and trust proof verification remains unavailable.
 
-## Current phase: AAP-07
+## AAP-07: experimental identity verification
 
 See [identity engine](identity-engine.md) for the local trust configuration, restricted cryptographic profile and identity verification. AAP-08 approval and AAP-09 dispatch are not implemented; independent review remains open.
+
+## Current phase: AAP-08
+
+See [approval engine](approval-engine.md) for signed grant verification and atomic local consumption. AAP-09 must not treat consumption as dispatch permission; issuance, external rollback reconciliation and independent review remain open.

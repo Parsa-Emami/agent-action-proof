@@ -254,20 +254,22 @@ class TrustConfig:
     revoked_keys: frozenset[str]
     revoked_proofs: frozenset[str]
     revoked_subjects: frozenset[str]
+    purpose: str = "identity"
 
     @classmethod
-    def from_bytes(cls, raw):
+    def from_bytes(cls, raw, *, purpose="identity"):
         value = parse_object(raw, Limits(max_bytes=131_072, max_nodes=16_000))
         _fields(value, ("schema_version", "audience", "policy_revision", "policy_digest",
                         "revocation_as_of", "revocation_expires_at", "keys",
                         "revoked_keys", "revoked_proofs", "revoked_subjects"))
-        if value["schema_version"] != TRUST_VERSION:
+        versions = {"identity": TRUST_VERSION, "approval": "aap-approval-trust/1"}
+        if purpose not in versions or value["schema_version"] != versions[purpose]:
             _invalid()
         keys = []
         for row in _list(value["keys"], 32, 1):
             _fields(row, ("issuer", "key_id", "algorithm", "purpose", "public_key",
                           "not_before", "expires_at", "root_subjects", "scopes"))
-            if row["algorithm"] != "Ed25519" or row["purpose"] != "identity":
+            if row["algorithm"] != "Ed25519" or row["purpose"] != purpose:
                 _invalid()
             start, end = utc(row["not_before"]), utc(row["expires_at"])
             if start >= end:
@@ -282,7 +284,7 @@ class TrustConfig:
             _invalid()
         return cls(_id(value["audience"]), _id(value["policy_revision"]), _digest(value["policy_digest"]),
                    as_of, expires, tuple(keys), _ids(value["revoked_keys"], 1000),
-                   _ids(value["revoked_proofs"], 1000), _ids(value["revoked_subjects"], 1000))
+                   _ids(value["revoked_proofs"], 1000), _ids(value["revoked_subjects"], 1000), purpose)
 
 
 @dataclass(frozen=True, slots=True)
@@ -360,6 +362,86 @@ class IdentityAssessment:
     @property
     def identity_verified(self):
         return self.reason is IdentityReason.VERIFIED
+
+    @property
+    def dispatch_authorized(self):
+        return False
+
+
+APPROVAL_VERSION = "aap-human-approval/1"
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalProof:
+    approval_id: str
+    issuer: str
+    key_id: str
+    approver_id: str
+    actor_id: str
+    request_id: str
+    request_digest: str
+    policy_digest: str
+    audience: str
+    issued_at: datetime
+    expires_at: datetime
+    payload_json: str
+    signature: bytes
+
+
+def parse_approval(raw):
+    import json
+    envelope = parse_object(raw, Limits(max_bytes=16_384, max_nodes=128, max_depth=4))
+    _fields(envelope, ("payload", "signature"))
+    p = envelope["payload"]
+    _fields(p, ("schema_version", "algorithm", "purpose", "approval_id", "issuer", "key_id",
+                "approver_id", "actor_id", "request_id", "request_digest", "policy_digest",
+                "audience", "issued_at", "expires_at"))
+    if p["schema_version"] != APPROVAL_VERSION or p["algorithm"] != "Ed25519" or p["purpose"] != "approval":
+        _invalid()
+    start, end = utc(p["issued_at"]), utc(p["expires_at"])
+    if not 0 < (end - start).total_seconds() <= 900:
+        _invalid()
+    return ApprovalProof(_id(p["approval_id"]), _id(p["issuer"]), _id(p["key_id"]),
+                         _id(p["approver_id"]), _id(p["actor_id"]), _id(p["request_id"]),
+                         _digest(p["request_digest"]), _digest(p["policy_digest"]), _id(p["audience"]),
+                         start, end, json.dumps(p, sort_keys=True, separators=(",", ":")),
+                         bytes.fromhex(_match(envelope["signature"], HEX_SIGNATURE)))
+
+
+class ApprovalReason(str, Enum):
+    VERIFIED = "approval_verified"
+    CONSUMED = "approval_consumed_no_dispatch"
+    ALREADY_CONSUMED = "approval_already_consumed"
+    REPLAY = "approval_replay"
+    REQUEST_CONFLICT = "request_conflict"
+    REQUEST_NOT_FOUND = "request_not_found"
+    IDENTITY = "identity_not_verified"
+    POLICY = "policy_denied_or_approval_not_required"
+    CONFIG = "approval_trust_mismatch"
+    BINDING = "approval_binding_mismatch"
+    SEPARATION = "separation_of_duties"
+    KEY = "untrusted_approval_key"
+    SCOPE = "approver_scope_denied"
+    TIME = "approval_time_invalid"
+    REVOKED = "approval_revoked"
+    STALE = "stale_revocation_snapshot"
+    SIGNATURE = "approval_signature_invalid"
+    PROVIDER = "crypto_provider_unavailable"
+    STORE = "approval_store_unavailable"
+    SNAPSHOT = "store_snapshot_mismatch"
+    CLOCK = "clock_rollback"
+    READY = "approval_store_ready"
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalAssessment:
+    reason: ApprovalReason
+    valid_until: datetime | None = None
+
+    @property
+    def approval_verified(self):
+        return self.reason in (ApprovalReason.VERIFIED, ApprovalReason.CONSUMED,
+                               ApprovalReason.ALREADY_CONSUMED)
 
     @property
     def dispatch_authorized(self):

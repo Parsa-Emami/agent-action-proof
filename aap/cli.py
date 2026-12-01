@@ -2,8 +2,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from .reporting import diagnostic, render, render_policy, render_identity, identity_exit
-from .verification import create_inspector, assess_file, assess_identity_file
+from .reporting import diagnostic, render, render_policy, render_identity, identity_exit, render_approval, approval_exit
+from .verification import create_inspector, assess_file, assess_identity_file, load_approval_inputs, load_approval_configs, approval_error, assess_approval_at
 
 
 class CliError(Exception):
@@ -32,13 +32,46 @@ def main(argv: list[str] | None = None) -> int:
     identity.add_argument("--proof", required=True, type=Path)
     identity.add_argument("--request-id", required=True)
     identity.add_argument("--reference-time", required=True)
+    for name in ("verify-approval", "consume-approval", "init-approval-store", "refresh-approval-store"):
+        command = commands.add_parser(name, help="Local experimental approval operation; no dispatch")
+        command.add_argument("--trust-config", required=True, type=Path)
+        command.add_argument("--approval-trust", required=True, type=Path)
+        if name != "verify-approval":
+            command.add_argument("--store", required=True, type=Path)
+        if name in ("verify-approval", "consume-approval"):
+            command.add_argument("--input", required=True, type=Path)
+            command.add_argument("--proof", required=True, type=Path)
+            command.add_argument("--approval", required=True, type=Path)
+            command.add_argument("--request-id", required=True)
+        if name == "verify-approval":
+            command.add_argument("--reference-time", required=True)
     try:
         args = parser.parse_args(argv)
     except CliError:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
-    if args.command == "verify-identity":
+    if args.command in ("verify-approval", "consume-approval", "init-approval-store", "refresh-approval-store"):
+        try:
+            if args.command in ("init-approval-store", "refresh-approval-store"):
+                from .persistence import initialize, refresh
+                fingerprint, actor, human = load_approval_configs(args.trust_config, args.approval_trust)
+                operation = initialize if args.command == "init-approval-store" else refresh
+                assessment = operation(args.store, fingerprint, actor, human)
+            else:
+                inputs, fingerprint = load_approval_inputs(args.input, args.trust_config, args.approval_trust,
+                                                           args.proof, args.approval)
+                if args.command == "verify-approval":
+                    assessment = assess_approval_at(inputs, args.request_id, args.reference_time)
+                else:
+                    from .persistence import consume
+                    assessment = consume(args.store, fingerprint, inputs.claim(),
+                                         lambda now: inputs.assess(args.request_id, now))
+            print(render_approval(assessment))
+            return approval_exit(assessment)
+        except Exception as exc:
+            result = approval_error(exc)
+    elif args.command == "verify-identity":
         assessment, error = assess_identity_file(args.input, args.trust_config, args.proof,
                                                  args.request_id, args.reference_time)
         if error is None:

@@ -90,3 +90,36 @@ def assess_identity_file(path: Path, trust_path: Path, proof_path: Path, request
         return None, Inspection(status, exc.code)
     except Exception:
         return None, Inspection(InspectionStatus.OPERATIONAL_ERROR, ErrorCode.INTERNAL_ERROR)
+
+
+def load_approval_inputs(path, trust_path, human_path, proof_path, grant_path):
+    from .approval import ApprovalInputs, snapshot
+    actor = read_regular_file(trust_path, Limits(max_bytes=131_072))
+    human = read_regular_file(human_path, Limits(max_bytes=131_072))
+    inputs = ApprovalInputs.from_bytes(
+        read_regular_file(path), actor, human,
+        read_regular_file(proof_path, Limits(max_bytes=131_072)),
+        read_regular_file(grant_path, Limits(max_bytes=16_384)))
+    return inputs, snapshot(actor, human)
+
+
+def load_approval_configs(trust_path, human_path):
+    from .approval import snapshot, compatible
+    actor = read_regular_file(trust_path, Limits(max_bytes=131_072))
+    human = read_regular_file(human_path, Limits(max_bytes=131_072))
+    identity = TrustConfig.from_bytes(actor)
+    approver = TrustConfig.from_bytes(human, purpose="approval")
+    if not compatible(identity, approver):
+        raise FoundationError(ErrorCode.INVALID_CONFIG)
+    return snapshot(actor, human), identity, approver
+
+
+def approval_error(exc):
+    status = (InspectionStatus.OPERATIONAL_ERROR if not isinstance(exc, FoundationError)
+              or exc.code in OPERATIONAL_CODES else InspectionStatus.INVALID_INPUT)
+    code = exc.code if isinstance(exc, FoundationError) else ErrorCode.INTERNAL_ERROR
+    return Inspection(status, code)
+
+
+def assess_approval_at(inputs, request_id, reference_time):
+    return inputs.assess(request_id, utc(reference_time))

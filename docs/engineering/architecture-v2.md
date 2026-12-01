@@ -39,7 +39,7 @@ Two compositions: offline verify is read-only, no network or adapter imports, an
 | M10 gateway | Policy enforcement point; claim before inert dispatch | M01, M02, M04, M05, M06, M07, M08, M11 |
 | M11 adapters | Explicit inert tool registry and normalized receipts | M02 |
 | M12 reporting | Stable safe rendering and local metrics | M02 |
-| M13 cli | Composition root; verify and synthetic demo are distinct | M09, M10, M12 |
+| M13 cli | Composition root; verify and synthetic demo are distinct | M09, M10, M12, M07 |
 | M14 optional_interfaces | Future loopback UI/API, no independent dispatch | M09, M12 |
 | M15 release_governance | Build, SBOM, provenance, compatibility and review | none |
 
@@ -63,3 +63,5 @@ Dependencies are directed and acyclic; domain ports are explicit, implementation
 Assets: policy snapshot, principal context, approval grant, dispatch reservation, sequence/checkpoint, private proof artifacts, trust configuration, signing keys, reports and build provenance. Assumptions: operator owns local test environment, trusted roots/time and filesystem permissions are independently configured, OS and cryptographic provider not compromised. A malicious trusted signer, incomplete source capture outside expected scope, or compromised host can invalidate assurance; do not promise nonrepudiation or exactly-once external effect. Separate privileged signing process and read-only verifier; verifier never needs private signing keys.
 
 See [identity and gateway](identity-approval-gateway.md), [evidence](evidence-integrity.md), [persistence](persistence-recovery.md), [threat model](architecture-threat-model.md), [ADR index](architecture-decisions.md), [acceptance](architecture-acceptance.md). Machine-readable [model](../../spec/aap04/architecture.json) is the traceability source. Sources: [STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats), [OWASP agentic risks](https://genai.owasp.org/top-10-for-agentic-applications-2026/). No current controls are represented as deployed merely because they appear in this diagram.
+
+AAP-08 composition clarification: CLI imports M07 lazily only for explicit local store initialization, refresh and consumption. Offline verification M09 remains independent of persistence. This is a proposed design amendment, not dispatch capability.

@@ -46,3 +46,5 @@ AAP-05: [experimental runtime foundation](docs/engineering/runtime-foundation.md
 AAP-06: [strict contracts and policy assessment](docs/engineering/policy-engine.md). Experimental claim evaluation only; no dispatch authorization.
 
 AAP-07: [experimental identity verification](docs/engineering/identity-engine.md), with a separate local trust file and Ed25519 proof chain. Identity verification requires a maintained system OpenSSL; no dispatch authorization.
+
+AAP-08: [experimental human approval and single-use consumption](docs/engineering/approval-engine.md). Local explicit SQLite store, separate approval trust, no dispatch.
