@@ -48,3 +48,5 @@ AAP-06: [strict contracts and policy assessment](docs/engineering/policy-engine.
 AAP-07: [experimental identity verification](docs/engineering/identity-engine.md), with a separate local trust file and Ed25519 proof chain. Identity verification requires a maintained system OpenSSL; no dispatch authorization.
 
 AAP-08: [experimental human approval and single-use consumption](docs/engineering/approval-engine.md). Local explicit SQLite store, separate approval trust, no dispatch.
+
+AAP-09: [experimental synthetic MCP gateway](docs/engineering/mcp-gateway.md). Pinned 2025-11-25 stdio subset; independently signed prebound requests, atomic claims and inert tools only. No external effects.

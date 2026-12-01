@@ -88,3 +88,7 @@ See [identity engine](identity-engine.md) for the local trust configuration, res
 ## Current phase: AAP-08
 
 See [approval engine](approval-engine.md) for signed grant verification and atomic local consumption. AAP-09 must not treat consumption as dispatch permission; issuance, external rollback reconciliation and independent review remain open.
+
+## Current phase: AAP-09
+
+See [synthetic MCP gateway](mcp-gateway.md). AAP-08 merged; AAP-09 submitted; independent review and full interoperability remain open. AAP-10 adapter integration remains planned.

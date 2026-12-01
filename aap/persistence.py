@@ -128,7 +128,7 @@ def refresh(path, fingerprint, identity, human, clock=wall_time):
         return ApprovalAssessment(ApprovalReason.STORE)
 
 
-def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=None):
+def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, dispatch=False):
     try:
         with closing(_connect(_safe_path(path, True))) as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -159,6 +159,10 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
                 connection.execute("INSERT INTO consumed VALUES (?,?,?,?,?,'consumed_no_dispatch')",
                                    (*claim, stamp(end)))
                 reason = ApprovalReason.CONSUMED
+                if dispatch:
+                    connection.execute("CREATE TABLE IF NOT EXISTS synthetic_dispatch (request_id TEXT PRIMARY KEY REFERENCES consumed(request_id), state TEXT NOT NULL CHECK(state IN (\'pending\',\'succeeded\',\'unknown\')), receipt TEXT)")
+                    connection.execute("INSERT INTO synthetic_dispatch VALUES (?,\'pending\',NULL)", (request_id,))
+                    reason = ApprovalReason.DISPATCH_CLAIMED
             connection.execute("UPDATE meta SET last_time=? WHERE id=1", (stamp(end),))
             if before_commit is not None:
                 before_commit()
@@ -169,6 +173,29 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
                 return ApprovalAssessment(ApprovalReason.TIME)
             connection.execute("UPDATE meta SET last_time=? WHERE id=1", (stamp(final),))
             connection.commit()
-            return ApprovalAssessment(reason)
+            return ApprovalAssessment(reason, assessment.valid_until if reason is ApprovalReason.DISPATCH_CLAIMED else None)
     except (OSError, sqlite3.Error, ValueError):
         return ApprovalAssessment(ApprovalReason.STORE)
+
+
+def claim_dispatch(path, fingerprint, claim, validate, clock=wall_time, before_commit=None):
+    return consume(path, fingerprint, claim, validate, clock, before_commit, dispatch=True)
+
+
+def finish_dispatch(path, request_id, state, receipt):
+    if state not in {"succeeded", "unknown"} or receipt not in {"synthetic_read", "synthetic_write", "outcome_unknown"}:
+        return False
+    if (state == "unknown") != (receipt == "outcome_unknown"):
+        return False
+    try:
+        with closing(_connect(_safe_path(path, True))) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            updated = connection.execute(
+                "UPDATE synthetic_dispatch SET state=?,receipt=? WHERE request_id=? AND state='pending'",
+                (state, receipt, request_id))
+            if updated.rowcount != 1:
+                return False
+            connection.commit()
+            return True
+    except (OSError, sqlite3.Error, ValueError):
+        return False
