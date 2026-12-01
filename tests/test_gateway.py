@@ -239,3 +239,32 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT count(*) FROM synthetic_dispatch").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT count(*) FROM consumed").fetchone()[0], 1)
         print("AAP-09 stdio: two independent processes, one committed synthetic dispatch")
+
+    def test_explicit_deny_with_valid_signed_identity(self):
+        f = self.f
+        rule = f.bundle["policy"]["rules"][0]
+        f.bundle["policy"]["rules"].append({**rule, "rule_id": "deny-rule", "effect": "deny"})
+        self.bind()
+        f.init()
+        g = self.gateway()
+        self.assertEqual(g.handle(frame("tools/list", 2))["result"]["tools"], [])
+        self.assertTrue(g.handle(call())["result"]["isError"])
+        self.no_effect(g)
+
+    def test_wrong_actor_signature_denied_before_invocation(self):
+        self.f.init()
+        g = self.gateway()
+        from dataclasses import replace
+        bad = replace(g.inputs.chain[0], signature=bytes(64))
+        g.inputs = replace(g.inputs, chain=(bad,))
+        self.assertEqual(g.handle(frame("tools/list", 2))["result"]["tools"], [])
+        self.assertTrue(g.handle(call())["result"]["isError"])
+        self.no_effect(g)
+
+    def test_claim_failure_never_invokes_adapter(self):
+        self.f.init()
+        g = self.gateway()
+        from aap.domain import ApprovalAssessment
+        with patch("aap.gateway.claim_dispatch", return_value=ApprovalAssessment(ApprovalReason.STORE)):
+            self.assertTrue(g.handle(call())["result"]["isError"])
+        self.no_effect(g)

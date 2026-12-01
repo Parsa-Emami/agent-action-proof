@@ -23,6 +23,9 @@ def main():
     first_party = {path.stem for path in paths if len(path.parts) == 1 and path.suffix == ".py"}
     packages = {path.parts[0] for path in paths if len(path.parts) == 2 and path.name == "__init__.py"}
     allowed = sys.stdlib_module_names | first_party | packages
+    test_modules = {path.stem for path in paths if len(path.parts) == 2
+                    and path.parent.as_posix() == "tests" and path.name.startswith("test_")
+                    and path.suffix == ".py"}
     errors = []
     for path in paths:
         if DEPENDENCY_MANIFESTS.fullmatch(path.name):
@@ -36,7 +39,8 @@ def main():
                 else:
                     continue
                 for name in names:
-                    if name and name.partition(".")[0] not in allowed:
+                    local_test = (path.parent.as_posix() == "tests" and name in test_modules)
+                    if name and name.partition(".")[0] not in allowed and not local_test:
                         errors.append(f"{path}:{node.lineno}: unreviewed dependency {name}")
         if path.parent.as_posix() == ".github/workflows":
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
