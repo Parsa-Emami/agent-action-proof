@@ -1,0 +1,39 @@
+{
+  "reviewed": "2026-12-01",
+  "scope": "Candidate versions, not installed or authorized runtime dependencies. Release tags verified against upstream release listings; license claims are repository-level and must be checked against exact tag and transitive inventory before adoption.",
+  "tools": [
+    {
+      "name": "OPA",
+      "version": "1.23.0",
+      "tag": "v1.23.0",
+      "release": "https://github.com/open-policy-agent/opa/releases/tag/v1.23.0",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/open-policy-agent/opa/blob/main/LICENSE",
+      "dependency_source": "https://github.com/open-policy-agent/opa/blob/main/go.mod",
+      "runtime": "Go-built standalone binary or optional service; no Go needed to run prebuilt binary",
+      "status": "not_run"
+    },
+    {
+      "name": "Promptfoo",
+      "version": "0.126.0",
+      "tag": "0.126.0",
+      "release": "https://github.com/promptfoo/promptfoo/releases/tag/0.126.0",
+      "license": "MIT (package metadata)",
+      "license_source": "https://github.com/promptfoo/promptfoo/blob/main/package.json",
+      "dependency_source": "https://github.com/promptfoo/promptfoo/blob/main/package.json",
+      "runtime": "Node.js; verify pinned package engines, prefer supported Node 24 for isolated trial",
+      "status": "not_run"
+    },
+    {
+      "name": "ContextForge",
+      "version": "1.1.2",
+      "tag": "v1.1.2",
+      "release": "https://github.com/IBM/mcp-context-forge/releases/tag/v1.1.2",
+      "license": "Apache-2.0 (repository)",
+      "license_source": "https://github.com/IBM/mcp-context-forge",
+      "dependency_source": "https://github.com/IBM/mcp-context-forge/blob/main/pyproject.toml",
+      "runtime": "Python service with persistence, optional container and cache; verify pinned requirements before trial",
+      "status": "not_run"
+    }
+  ]
+}

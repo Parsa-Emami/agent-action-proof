@@ -5,3 +5,4 @@
 - Add an offline proof of concept, synthetic fixtures and tests.
 - Add repository policies and a draft-release pipeline.
 - Document the AAP-01 repository audit, source-backed product research, phased engineering roadmap and acceptance evidence ledger; no runtime changes.
+- Add AAP-02 candidate comparison, 16-case baseline corpus and runner, regression tests, Rego reference policy and tests, Promptfoo evaluation export, and isolated gateway trial protocol. Native tool execution remains pending.

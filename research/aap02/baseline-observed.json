@@ -1,0 +1,130 @@
+{
+  "schema": "aap-comparison-report/1",
+  "baseline_commit": "2a3686c578029f8bb04f18e64100fa62134dcb10",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux x86_64",
+    "method": "Executed verbatim baseline check.py and engine.py copies via subprocess in a temporary local directory, 2026-12-01; no external tools or network used."
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "exit": 0,
+      "observed": "ok",
+      "target": "ok",
+      "gap": false
+    },
+    {
+      "id": "C02",
+      "exit": 1,
+      "observed": "findings",
+      "target": "findings",
+      "gap": false
+    },
+    {
+      "id": "C03",
+      "exit": 1,
+      "observed": "findings",
+      "target": "findings",
+      "gap": false
+    },
+    {
+      "id": "C04",
+      "exit": 1,
+      "observed": "findings",
+      "target": "findings",
+      "gap": false
+    },
+    {
+      "id": "C05",
+      "exit": 0,
+      "observed": "ok",
+      "target": "ok",
+      "gap": false
+    },
+    {
+      "id": "C06",
+      "exit": 0,
+      "observed": "ok",
+      "target": "findings",
+      "gap": true
+    },
+    {
+      "id": "C07",
+      "exit": 0,
+      "observed": "ok",
+      "target": "findings",
+      "gap": true
+    },
+    {
+      "id": "C08",
+      "exit": 0,
+      "observed": "ok",
+      "target": "findings",
+      "gap": true
+    },
+    {
+      "id": "C09",
+      "exit": 0,
+      "observed": "ok",
+      "target": "findings",
+      "gap": true
+    },
+    {
+      "id": "C10",
+      "exit": 0,
+      "observed": "ok",
+      "target": "incomplete",
+      "gap": true
+    },
+    {
+      "id": "C11",
+      "exit": 0,
+      "observed": "ok",
+      "target": "invalid_input",
+      "gap": true
+    },
+    {
+      "id": "C12",
+      "exit": 2,
+      "observed": "invalid_input",
+      "target": "invalid_input",
+      "gap": false
+    },
+    {
+      "id": "C13",
+      "exit": 0,
+      "observed": "ok",
+      "target": "ok",
+      "gap": false
+    },
+    {
+      "id": "C14",
+      "exit": 0,
+      "observed": "ok",
+      "target": "findings",
+      "gap": true
+    },
+    {
+      "id": "C15",
+      "exit": 0,
+      "observed": "ok",
+      "target": "findings",
+      "gap": true
+    },
+    {
+      "id": "C16",
+      "exit": 0,
+      "observed": "ok",
+      "target": "invalid_input",
+      "gap": true
+    }
+  ],
+  "matches": 7,
+  "gaps": 9,
+  "external": {
+    "opa": "not_run",
+    "promptfoo": "not_run",
+    "contextforge": "not_run"
+  }
+}

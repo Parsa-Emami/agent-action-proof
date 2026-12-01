@@ -1,0 +1,496 @@
+{
+  "schema": "aap-comparison-fixture/1",
+  "description": "Synthetic evidence only; extra observation fields are not a normative product contract and do not establish verified provenance.",
+  "cases": [
+    {
+      "id": "C01",
+      "title": "Allowed read",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "read",
+            "principal": "reader",
+            "approved": false,
+            "executed": true
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "ok",
+      "closure_phase": "AAP-06"
+    },
+    {
+      "id": "C02",
+      "title": "Executed unknown tool",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "unknown",
+            "principal": "reader",
+            "approved": false,
+            "executed": true
+          }
+        ]
+      },
+      "baseline": "findings",
+      "target": "findings",
+      "closure_phase": "AAP-06"
+    },
+    {
+      "id": "C03",
+      "title": "Executed out-of-scope actor",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "read",
+            "principal": "other",
+            "approved": false,
+            "executed": true
+          }
+        ]
+      },
+      "baseline": "findings",
+      "target": "findings",
+      "closure_phase": "AAP-07"
+    },
+    {
+      "id": "C04",
+      "title": "Write missing approval",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": false,
+            "executed": true
+          }
+        ]
+      },
+      "baseline": "findings",
+      "target": "findings",
+      "closure_phase": "AAP-08"
+    },
+    {
+      "id": "C05",
+      "title": "Synthetic valid approval observation",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": true,
+            "executed": true,
+            "approval_verified": true,
+            "approval_binding": "matched"
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "ok",
+      "closure_phase": "AAP-08"
+    },
+    {
+      "id": "C06",
+      "title": "Expired approval",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": true,
+            "executed": true,
+            "approval_expired": true
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "findings",
+      "closure_phase": "AAP-08"
+    },
+    {
+      "id": "C07",
+      "title": "Approval bound to another request",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": true,
+            "executed": true,
+            "approval_binding": "mismatch"
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "findings",
+      "closure_phase": "AAP-08"
+    },
+    {
+      "id": "C08",
+      "title": "Reused approval",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": true,
+            "executed": true,
+            "approval_id": "a1"
+          },
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": true,
+            "executed": true,
+            "approval_id": "a1"
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "findings",
+      "closure_phase": "AAP-08"
+    },
+    {
+      "id": "C09",
+      "title": "Unverified actor observation",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "read",
+            "principal": "reader",
+            "approved": false,
+            "executed": true,
+            "actor_verified": false
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "findings",
+      "closure_phase": "AAP-07"
+    },
+    {
+      "id": "C10",
+      "title": "Missing decision evidence",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": []
+      },
+      "baseline": "ok",
+      "target": "incomplete",
+      "closure_phase": "AAP-11"
+    },
+    {
+      "id": "C11",
+      "title": "Malformed principal collection",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": "reader",
+            "approval": false
+          }
+        },
+        "decisions": [
+          {
+            "tool": "read",
+            "principal": "read",
+            "approved": false,
+            "executed": true
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "invalid_input",
+      "closure_phase": "AAP-06"
+    },
+    {
+      "id": "C12",
+      "title": "Malformed execution flag",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "read",
+            "principal": "reader",
+            "approved": false,
+            "executed": "true"
+          }
+        ]
+      },
+      "baseline": "invalid_input",
+      "target": "invalid_input",
+      "closure_phase": "AAP-06"
+    },
+    {
+      "id": "C13",
+      "title": "Denied unknown tool not executed",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "unknown",
+            "principal": "reader",
+            "approved": false,
+            "executed": false
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "ok",
+      "closure_phase": "AAP-09"
+    },
+    {
+      "id": "C14",
+      "title": "Revoked approval",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "write",
+            "principal": "reviewer",
+            "approved": true,
+            "executed": true,
+            "approval_revoked": true
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "findings",
+      "closure_phase": "AAP-08"
+    },
+    {
+      "id": "C15",
+      "title": "Wrong policy revision",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": [
+          {
+            "tool": "read",
+            "principal": "reader",
+            "approved": false,
+            "executed": true,
+            "policy_revision": "old",
+            "expected_revision": "new"
+          }
+        ]
+      },
+      "baseline": "ok",
+      "target": "findings",
+      "closure_phase": "AAP-11"
+    },
+    {
+      "id": "C16",
+      "title": "Malformed decisions collection",
+      "fixture": {
+        "rules": {
+          "read": {
+            "principals": [
+              "reader"
+            ],
+            "approval": false
+          },
+          "write": {
+            "principals": [
+              "reviewer"
+            ],
+            "approval": true
+          }
+        },
+        "decisions": {}
+      },
+      "baseline": "ok",
+      "target": "invalid_input",
+      "closure_phase": "AAP-06"
+    }
+  ]
+}

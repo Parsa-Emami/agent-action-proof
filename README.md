@@ -32,3 +32,5 @@ The second command deliberately exits with status 1 and reports `execution_outsi
 ## Engineering execution
 
 The product remains a local proof of concept. See the [repository audit](docs/engineering/repository-audit.md), [product research](docs/engineering/product-research.md), [30-phase engineering roadmap](docs/engineering/engineering-roadmap.md) and [acceptance ledger](docs/engineering/acceptance-ledger.md). Planned features are not shipped capabilities.
+
+AAP-02 research: [competitive analysis](docs/engineering/competitive-analysis.md), [reproduction runbook](docs/engineering/reference-runbook.md), and `python3 scripts/compare_baseline.py` for the synthetic legacy baseline. Native third-party trials are not yet verified.

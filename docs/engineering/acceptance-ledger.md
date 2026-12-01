@@ -4,8 +4,8 @@ Use this file as the durable phase status index. Evidence means observed executi
 
 | Phase | State | Evidence | Remaining |
 |---|---|---|---|
-| AAP-01 | Submitted deliverables; acceptance pending | [Repository audit](repository-audit.md), [Product research](product-research.md), [Engineering roadmap](engineering-roadmap.md); audited main 374aaca; historical hosted runs linked in audit | Record the PR head, required checks and merged SHA after verification |
-| AAP-02 | Planned | None | Execute comparative workflow and document actual results |
+| AAP-01 | Accepted | [PR #9](https://github.com/Parsa-Emami/agent-action-proof/pull/9), head 9d179715, [merged 2a3686c](https://github.com/Parsa-Emami/agent-action-proof/commit/2a3686c578029f8bb04f18e64100fa62134dcb10); [CI](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46617140395) and [CodeQL](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46617140387) passed | None for documentation phase |
+| AAP-02 | Partial; external execution blocked | [Comparison](competitive-analysis.md), [runbook](reference-runbook.md), [observed baseline](../../research/aap02/baseline-observed.json): 16 actual CLI trials, 7 matches, 9 gaps | Verify new PR checks; provision and execute all three native tools, verify pinned licenses/transitive inventories, record actual outputs |
 | AAP-03–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
 
 For each later phase record date, baseline SHA, PR URL, accepted commit SHA, affected paths, requirements/finding IDs, exact verification commands and environment, pass/fail/skipped results, hosted run links, outstanding issues and risk acceptance rationale. Independent acceptance must identify consented external testing evidence without exposing personal information. Keep a phase pending while mandatory evidence is missing. Do not count historical CI as validation of new changes.

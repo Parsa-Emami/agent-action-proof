@@ -1,6 +1,6 @@
 # Engineering roadmap — AAP-01 to AAP-30
 
-The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. Phase 01 deliverables are authored in the associated PR; acceptance is pending verified hosted checks and merge. All future phases are planned. Optional features require evidence and a written deferment decision, not a fake implementation.
+The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 comparison and baseline execution are partial pending native tool trials. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
 
 | Phase | Deliverable | Dependencies (AAP-) | Original mapping | Output | Acceptance |
 |---|---|---|---|---|---|
@@ -63,4 +63,4 @@ R17/R18 continue after V1: triage feedback, schedule dependency reviews and publ
 
 ## Next phase: AAP-02
 
-Run the version-pinned reference-tool comparison described in [product research](product-research.md). Produce runnable synthetic fixtures, commands, observed outputs, comparison table, licensing notes and scope recommendation. No product dependencies are authorized merely by inclusion in the candidate list.
+Continue the version-pinned native trials in the [comparison](competitive-analysis.md) and [reference runbook](reference-runbook.md); the local 16-case baseline is recorded. Produce runnable synthetic fixtures, commands, observed outputs, comparison table, licensing notes and scope recommendation. No product dependencies are authorized merely by inclusion in the candidate list.
