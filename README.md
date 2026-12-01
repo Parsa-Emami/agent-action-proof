@@ -40,3 +40,5 @@ AAP-02 research: [competitive analysis](docs/engineering/competitive-analysis.md
 AAP-03: [draft product requirements](docs/engineering/product-requirements.md), [domain lifecycle](docs/engineering/domain-lifecycle.md), [versioned contracts](docs/engineering/contract-v1.md), and [user discovery](docs/engineering/user-discovery.md). These are draft specifications, not implemented capabilities.
 
 AAP-04: [proposed architecture](docs/engineering/architecture-v2.md), [threat model](docs/engineering/architecture-threat-model.md), [ADRs](docs/engineering/architecture-decisions.md) and [acceptance gates](docs/engineering/architecture-acceptance.md). Design only; review and implementation pending.
+
+AAP-05: [experimental runtime foundation](docs/engineering/runtime-foundation.md). Run `python3 -m aap inspect --input spec/aap03/examples/evidence-incomplete.json` on Linux; exit 3 means parsed but unverified, not a security verdict. Legacy CLI remains unchanged.

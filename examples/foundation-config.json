@@ -1,0 +1,10 @@
+{
+  "schema_version": "aap-foundation-config/1",
+  "limits": {
+    "max_bytes": 2097152,
+    "max_depth": 32,
+    "max_nodes": 100000,
+    "max_container_items": 10000,
+    "max_string_chars": 16384
+  }
+}

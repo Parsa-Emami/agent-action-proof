@@ -21,7 +21,8 @@ def tracked_files():
 def main():
     paths = tracked_files()
     first_party = {path.stem for path in paths if len(path.parts) == 1 and path.suffix == ".py"}
-    allowed = sys.stdlib_module_names | first_party
+    packages = {path.parts[0] for path in paths if len(path.parts) == 2 and path.name == "__init__.py"}
+    allowed = sys.stdlib_module_names | first_party | packages
     errors = []
     for path in paths:
         if DEPENDENCY_MANIFESTS.fullmatch(path.name):
@@ -41,6 +42,9 @@ def main():
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 if re.match(r"^\s*(?:-\s*)?uses\s*:", line) and not PINNED_ACTION.fullmatch(line):
                     errors.append(f"{path}:{number}: an action must be pinned to a full commit SHA")
+    result = subprocess.run([sys.executable, "scripts/check_architecture.py"], capture_output=True, text=True)
+    if result.returncode:
+        errors.append(result.stdout + result.stderr)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
