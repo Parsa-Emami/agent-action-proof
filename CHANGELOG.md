@@ -8,3 +8,4 @@
 - Add AAP-02 candidate comparison, 16-case baseline corpus and runner, regression tests, Rego reference policy and tests, Promptfoo evaluation export, and isolated gateway trial protocol. Native tool execution remains pending.
 - Add isolated AAP-02A native reference jobs, synthetic MCP fixture, Promptfoo comparison verifier and exact-tag license review; acceptance pending.
 - Record observed second native run and add AAP-02B upstream npm override reconstruction, pinned base image digests, stronger disposable gateway configuration, safe readiness diagnostics and regression tests; closure pending native evidence.
+- Record successful AAP-02B native recovery and add AAP-03 draft PRD, 26 traceable requirements and acceptance criteria, domain lifecycle, versioned schemas, synthetic examples, discovery protocol and draft integrity tests; freeze remains blocked.

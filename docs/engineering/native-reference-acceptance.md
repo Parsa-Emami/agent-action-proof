@@ -39,3 +39,7 @@ Promptfoo first-run result: [job 142557583768](https://github.com/Parsa-Emami/ag
 ## AAP-02B
 
 See [blocker recovery and observed evidence](reference-blocker-recovery.md) for second-run results, source-backed recovery and remaining gates.
+
+## Verified recovery
+
+[Run 46626011743](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46626011743) completed successfully for all three native jobs and PR #11 merged as 71a4843. See [structured observed evidence](../../research/aap02/native-observed-46626011743.json). Native smoke/evaluation acceptance is verified; the remaining scenario and transitive review gates are not waived.

@@ -1,0 +1,240 @@
+{
+  "schema": "aap-acceptance/1",
+  "status": "planned_not_runtime_tested",
+  "criteria": [
+    {
+      "id": "AT-01",
+      "title": "Strict validation",
+      "criterion": "Valid fixture parses; malformed types, unknown fields, duplicate keys, unsupported version and invalid UTF-8 exit 2; zero dispatch",
+      "status": "planned",
+      "requirements": [
+        "FR-01"
+      ]
+    },
+    {
+      "id": "AT-02",
+      "title": "Policy",
+      "criterion": "Known allow, explicit deny, unknown tool, target mismatch and conflicting policy; deny wins",
+      "status": "planned",
+      "requirements": [
+        "FR-02"
+      ]
+    },
+    {
+      "id": "AT-03",
+      "title": "Identity",
+      "criterion": "Forged/self-asserted identity, expired or wrong-audience proof and scope mismatch cannot authorize",
+      "status": "planned",
+      "requirements": [
+        "FR-03"
+      ]
+    },
+    {
+      "id": "AT-04",
+      "title": "Approval binding",
+      "criterion": "Approved exact request allowed; actor, target, argument digest, tool version or policy mutation denied",
+      "status": "planned",
+      "requirements": [
+        "FR-04"
+      ]
+    },
+    {
+      "id": "AT-05",
+      "title": "Approval lifecycle",
+      "criterion": "Expired/revoked/reused grants denied; concurrent attempts consume one grant once; restart preserves consumption",
+      "status": "planned",
+      "requirements": [
+        "FR-05"
+      ]
+    },
+    {
+      "id": "AT-06",
+      "title": "Dispatch safety",
+      "criterion": "Inert counters prove zero unauthorized calls; exception/timeout never defaults to allow",
+      "status": "planned",
+      "requirements": [
+        "FR-06"
+      ]
+    },
+    {
+      "id": "AT-07",
+      "title": "Evidence lifecycle",
+      "criterion": "Every accepted dispatch has unique correlated request/decision/authorization/dispatch/receipt; unknown result recorded",
+      "status": "planned",
+      "requirements": [
+        "FR-07"
+      ]
+    },
+    {
+      "id": "AT-08",
+      "title": "Completeness",
+      "criterion": "Missing, empty, duplicate, reordered or inconsistent event evidence cannot yield clean; wrong revision cannot authorize",
+      "status": "planned",
+      "requirements": [
+        "FR-08"
+      ]
+    },
+    {
+      "id": "AT-09",
+      "title": "Integrity",
+      "criterion": "Wrong signer, modified manifest, missing checkpoint, truncation and key rotation negative tests",
+      "status": "planned",
+      "requirements": [
+        "FR-09"
+      ]
+    },
+    {
+      "id": "AT-10",
+      "title": "Replay",
+      "criterion": "No adapter invocation; repeat same version, trusted config and explicit reference time yields equivalent canonical report",
+      "status": "planned",
+      "requirements": [
+        "FR-10"
+      ]
+    },
+    {
+      "id": "AT-11",
+      "title": "Reports",
+      "criterion": "Deterministic codes and ordering; findings plus incomplete still exits 1; no secrets; invalid input exits 2; incomplete exits 3; operational failure exits 4",
+      "status": "planned",
+      "requirements": [
+        "FR-11"
+      ]
+    },
+    {
+      "id": "AT-12",
+      "title": "Integration",
+      "criterion": "One owned inert adapter; no network egress in default demo; simulate fault without real effects",
+      "status": "planned",
+      "requirements": [
+        "FR-12"
+      ]
+    },
+    {
+      "id": "AT-13",
+      "title": "Compatibility",
+      "criterion": "Clean install, legacy CLI preserved explicitly, version mismatch rejected, documented migration tested",
+      "status": "planned",
+      "requirements": [
+        "FR-13"
+      ]
+    },
+    {
+      "id": "AT-14",
+      "title": "Risk",
+      "criterion": "Versioned severity rules produce explainable classifications; no unverifiable confidence",
+      "status": "planned",
+      "requirements": [
+        "FR-14"
+      ]
+    },
+    {
+      "id": "AT-15",
+      "title": "Optional UI/API",
+      "criterion": "User evidence and ADR before implementation; authenticated loopback interface, accessibility checks; explicit deferment if not justified",
+      "status": "planned",
+      "requirements": [
+        "FR-15"
+      ]
+    },
+    {
+      "id": "AT-16",
+      "title": "Telemetry and export",
+      "criterion": "No default external telemetry; sanitized machine and human exports; safe rendering and diagnostics",
+      "status": "planned",
+      "requirements": [
+        "FR-16"
+      ]
+    },
+    {
+      "id": "AT-17",
+      "title": "Resource bounds",
+      "criterion": "Boundary cases at each limit, oversized file, special file and timeout; no unbounded reads; no execution",
+      "status": "planned",
+      "requirements": [
+        "NFR-01"
+      ]
+    },
+    {
+      "id": "AT-18",
+      "title": "Determinism",
+      "criterion": "Golden vectors, randomized input field ordering, stable findings and explicit reference time",
+      "status": "planned",
+      "requirements": [
+        "NFR-02"
+      ]
+    },
+    {
+      "id": "AT-19",
+      "title": "Privacy",
+      "criterion": "Seeded synthetic secrets absent from logs, reports and public fixtures; retention/deletion verified",
+      "status": "planned",
+      "requirements": [
+        "NFR-03"
+      ]
+    },
+    {
+      "id": "AT-20",
+      "title": "Performance",
+      "criterion": "10000-event corpus, p50/p95, throughput, peak memory, hardware and raw output; budgets approved after measurement",
+      "status": "planned",
+      "requirements": [
+        "NFR-04"
+      ]
+    },
+    {
+      "id": "AT-21",
+      "title": "Supply chain",
+      "criterion": "Review exact locked dependencies and licenses, advisory dispositions, pinned CI, signed and verified SBOM/provenance",
+      "status": "planned",
+      "requirements": [
+        "NFR-05"
+      ]
+    },
+    {
+      "id": "AT-22",
+      "title": "Portability",
+      "criterion": "Fresh offline installs on declared OS/runtime combinations; document unsupported environments",
+      "status": "planned",
+      "requirements": [
+        "NFR-06"
+      ]
+    },
+    {
+      "id": "AT-23",
+      "title": "Recovery",
+      "criterion": "Crash between reserve/dispatch/receipt, restart and concurrent duplicates; uncertain effect blocks automatic retry",
+      "status": "planned",
+      "requirements": [
+        "NFR-07"
+      ]
+    },
+    {
+      "id": "AT-24",
+      "title": "Independent security",
+      "criterion": "Independent acceptance, integrated negative tests, no unresolved exploitable high/critical risks; documented residual risk",
+      "status": "planned",
+      "requirements": [
+        "NFR-08"
+      ]
+    },
+    {
+      "id": "AT-25",
+      "title": "Discovery",
+      "criterion": "Three distinct consenting candidate users perform synthetic task; anonymized evidence and requirement decisions recorded",
+      "status": "planned",
+      "requirements": [
+        "NFR-09"
+      ]
+    },
+    {
+      "id": "AT-26",
+      "title": "Release",
+      "criterion": "Verified candidate revision, beta/RC/stable version/tag, signed assets, support and rollback instructions",
+      "status": "planned",
+      "requirements": [
+        "NFR-10"
+      ]
+    }
+  ]
+}

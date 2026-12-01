@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0-draft",
+  "bundle_id": "synthetic-bundle-1",
+  "reference_time": "2026-12-01T10:00:00Z",
+  "scope": {
+    "scope_id": "scope-1",
+    "source_id": "synthetic-source",
+    "audience": "aap-local",
+    "expected_request_ids": [
+      "request-1"
+    ],
+    "first_sequence": 1,
+    "last_sequence": 1,
+    "checkpoint_proof_id": "checkpoint-1"
+  },
+  "policy": {
+    "policy_id": "policy-1",
+    "revision": "r1",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "rules": [
+      {
+        "rule_id": "rule-1",
+        "effect": "allow",
+        "actor_ids": [
+          "actor-1"
+        ],
+        "tool_id": "read-record",
+        "tool_version": "1",
+        "operation": "read",
+        "target_id": "synthetic-record",
+        "approval_required": false
+      }
+    ]
+  },
+  "requests": [
+    {
+      "request_id": "request-1",
+      "actor_id": "actor-1",
+      "tool_id": "read-record",
+      "tool_version": "1",
+      "operation": "read",
+      "target_id": "synthetic-record",
+      "arguments_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "audience": "aap-local",
+      "request_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  ],
+  "approvals": [],
+  "proof_refs": [],
+  "events": [
+    {
+      "event_id": "event-1",
+      "sequence": 1,
+      "request_id": "request-1",
+      "type": "requested",
+      "occurred_at": "2026-12-01T09:59:00Z",
+      "policy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "request_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "previous_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "event_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ]
+}
