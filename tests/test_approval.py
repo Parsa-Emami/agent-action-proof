@@ -255,3 +255,69 @@ class ApprovalTests(unittest.TestCase):
         with self.assertRaises(FoundationError):
             parse_approval(b'{}')
         print("AAP-08 reconstructed approval cases: C04 missing proof rejected; C05 verified; C06 expired; C07 wrong binding; C08 one consumption; C14 revoked")
+
+
+    def test_actual_process_crash_before_commit_and_restart(self):
+        self.make_fixture(datetime.now(timezone.utc))
+        self.init()
+        paths = [self.directory / name for name in ("evidence.json", "trust.json", "human.json", "proof.json", "grant.json")]
+        for path, document in zip(paths, self.documents()):
+            path.write_bytes(document)
+        child = (
+            "import os,sys; from pathlib import Path; "
+            "from aap.verification import load_approval_inputs; "
+            "from aap.persistence import consume; "
+            "inputs,fingerprint=load_approval_inputs(*map(Path,sys.argv[1:6])); "
+            "consume(Path(sys.argv[6]),fingerprint,inputs.claim(),"
+            "lambda now: inputs.assess('request-1',now),before_commit=lambda: os._exit(73))"
+        )
+        crashed = subprocess.run([sys.executable, "-c", child, *map(str, paths), str(self.store)],
+                                 cwd=ROOT, capture_output=True, timeout=15)
+        self.assertEqual(crashed.returncode, 73, crashed.stderr)
+        with sqlite3.connect(self.store) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM consumed").fetchone()[0], 0)
+        args = [sys.executable, "-m", "aap", "consume-approval",
+                "--trust-config", str(paths[1]), "--approval-trust", str(paths[2]),
+                "--store", str(self.store), "--input", str(paths[0]), "--proof", str(paths[3]),
+                "--approval", str(paths[4]), "--request-id", "request-1"]
+        for expected in (True, False):
+            result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)["new_consumption"], expected)
+
+    def test_resigned_approval_id_for_different_request_is_replay(self):
+        self.init()
+        self.assertEqual(self.use().reason, ApprovalReason.CONSUMED)
+        request = self.bundle["requests"][0]
+        request["request_id"] = "request-2"
+        request["request_digest"] = digest("request", {k: v for k, v in request.items() if k != "request_digest"})
+        self.bundle["scope"]["expected_request_ids"] = ["request-2"]
+        self.identity_payload["request_digest"] = request["request_digest"]
+        self.approval_payload["request_id"] = "request-2"
+        self.approval_payload["request_digest"] = request["request_digest"]
+        inputs = self.inputs()
+        self.assertEqual(inputs.assess("request-2", self.now).reason, ApprovalReason.VERIFIED)
+        result = consume(self.store, self.configs()[0], inputs.claim(),
+                         lambda now: inputs.assess("request-2", now), clock=lambda: self.now)
+        self.assertEqual(result.reason, ApprovalReason.REPLAY)
+
+    def test_revocation_cannot_be_removed_by_refresh(self):
+        self.human["revoked_proofs"] = ["approval-1"]
+        self.init()
+        self.assertEqual(self.use().reason, ApprovalReason.REVOKED)
+        for config in (self.identity, self.human):
+            config["revocation_as_of"] = utc_text(self.now)
+        self.human["revoked_proofs"] = []
+        self.assertEqual(refresh(self.store, *self.configs(), clock=lambda: self.now).reason,
+                         ApprovalReason.SNAPSHOT)
+
+    def test_invalid_store_never_recreated_or_consumed(self):
+        self.store.write_bytes(b"synthetic invalid database")
+        self.store.chmod(0o600)
+        before = self.store.read_bytes()
+        self.assertEqual(self.use().reason, ApprovalReason.STORE)
+        self.assertEqual(self.store.read_bytes(), before)
+        self.store.unlink()
+        self.store.symlink_to(self.directory / "missing")
+        self.assertEqual(self.use().reason, ApprovalReason.STORE)
+        self.assertFalse((self.directory / "missing").exists())
