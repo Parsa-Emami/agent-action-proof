@@ -5,6 +5,9 @@ on:
     paths:
       - 'research/aap02/**'
       - 'scripts/run_native_reference.sh'
+      - 'scripts/reference_recovery.py'
+      - 'scripts/verify_native_results.py'
+      - 'tests/test_reference_recovery.py'
       - '.github/workflows/reference-trials.yml'
   workflow_dispatch:
 permissions:

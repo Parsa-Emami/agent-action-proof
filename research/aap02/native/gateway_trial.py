@@ -163,6 +163,12 @@ if __name__ == "__main__":
         HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
     elif sys.argv[1] == "wait":
         wait()
+    elif sys.argv[1] == "ready":
+        try:
+            ready = request(GATEWAY + "/health")[0] == 200 and request(STUB + "/counts")[0] == 200
+        except (URLError, TimeoutError, ValueError):
+            ready = False
+        raise SystemExit(0 if ready else 1)
     elif sys.argv[1] == "trial":
         raise SystemExit(trial())
     else:

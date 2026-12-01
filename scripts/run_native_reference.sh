@@ -37,10 +37,11 @@ opa)
   ;;
 promptfoo)
   fetch https://raw.githubusercontent.com/promptfoo/promptfoo/0.126.0/package.json 97769be981cad8ee99ba4d505f9336d54c1be315 "$e/upstream-package.json"
-  image="$(image_id node:24-bookworm)"
+  image="$(image_id node@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f)"
   printf '%s\n' "$image" > "$e/container-digest.txt"
   mkdir -p "$s/npm"
-  printf '%s\n' '{"name":"aap02a-trial","private":true,"dependencies":{"promptfoo":"0.126.0"}}' > "$s/npm/package.json"
+  python3 "$root/scripts/reference_recovery.py" npm-manifest "$e/upstream-package.json" "$s/npm/package.json"
+  cp "$s/npm/package.json" "$e/trial-package.json"
   docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$s/npm:/trial" -w /trial "$image" sh -ec 'npm install --package-lock-only --ignore-scripts --no-audit && npm ci --ignore-scripts --no-audit'
   set +e
   docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$s/npm:/trial" -w /trial "$image" npm ls --all --json > "$s/npm/inventory.json" 2> "$e/npm-inventory-errors.txt"
@@ -74,7 +75,7 @@ promptfoo)
 contextforge)
   fetch https://raw.githubusercontent.com/IBM/mcp-context-forge/v1.1.2/LICENSE 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 "$e/LICENSE"
   fetch https://raw.githubusercontent.com/IBM/mcp-context-forge/v1.1.2/pyproject.toml 9f7bcf85bc8a64c6bdfa0f5d521cb2451907fa90 "$e/upstream-pyproject.toml"
-  base_image="$(image_id python:3.12-slim)"
+  base_image="$(image_id python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016)"
   printf '%s\n' "$base_image" > "$e/base-container-digest.txt"
   mkdir -p "$s/wheels"
   docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$s/wheels:/wheels" "$base_image" python -m pip download --only-binary=:all: --no-deps --dest /wheels mcp-contextforge-gateway==1.1.2
@@ -105,10 +106,31 @@ contextforge)
   docker run -d --name "$stub" --network "$network" --ip 172.29.219.10 --cap-drop ALL --security-opt no-new-privileges --entrypoint python3 -v "$root/research/aap02/native:/trial:ro" "$image" /trial/gateway_trial.py serve >/dev/null
   JWT_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
   PLATFORM_ADMIN_PASSWORD="$(python3 -c 'import secrets; print("Aa1!"+secrets.token_hex(20))')"
-  export JWT_SECRET_KEY PLATFORM_ADMIN_PASSWORD
-  docker run -d --name "$gateway" --network "$network" --ip 172.29.219.11 --cap-drop ALL --security-opt no-new-privileges -e HOST=0.0.0.0 -e JWT_SECRET_KEY -e PLATFORM_ADMIN_PASSWORD -e JWT_AUDIENCE=mcpgateway-api -e JWT_ISSUER=mcpgateway -e AUTH_REQUIRED=true -e MCP_CLIENT_AUTH_ENABLED=true -e PLATFORM_ADMIN_EMAIL=admin@example.invalid -e PLATFORM_ADMIN_FULL_NAME=Trial -e DATABASE_URL=sqlite:///./mcp.db -e CACHE_TYPE=memory -e MCPGATEWAY_UI_ENABLED=false -e MCPGATEWAY_ADMIN_API_ENABLED=true -e OTEL_ENABLE_OBSERVABILITY=false -e SSRF_PROTECTION_ENABLED=true -e SSRF_ALLOW_LOCALHOST=false -e SSRF_ALLOW_PRIVATE_NETWORKS=false -e 'SSRF_ALLOWED_NETWORKS=["172.29.219.10/32"]' -e SSRF_DNS_FAIL_CLOSED=true --entrypoint mcpgateway "$image" --host 0.0.0.0 --port 4444 >/dev/null
-  unset JWT_SECRET_KEY PLATFORM_ADMIN_PASSWORD
-  docker exec "$stub" python3 /trial/gateway_trial.py wait
+  AUTH_ENCRYPTION_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+  DEFAULT_USER_PASSWORD="$(python3 -c 'import secrets; print("Aa1!"+secrets.token_hex(20))')"
+  BASIC_AUTH_PASSWORD="$(python3 -c 'import secrets; print("Aa1!"+secrets.token_hex(20))')"
+  export JWT_SECRET_KEY PLATFORM_ADMIN_PASSWORD AUTH_ENCRYPTION_SECRET DEFAULT_USER_PASSWORD BASIC_AUTH_PASSWORD
+  docker run -d --name "$gateway" --network "$network" --ip 172.29.219.11 --cap-drop ALL --security-opt no-new-privileges -e HOST=0.0.0.0 -e JWT_SECRET_KEY -e PLATFORM_ADMIN_PASSWORD -e AUTH_ENCRYPTION_SECRET -e DEFAULT_USER_PASSWORD -e BASIC_AUTH_PASSWORD -e JWT_AUDIENCE=mcpgateway-api -e JWT_ISSUER=mcpgateway -e AUTH_REQUIRED=true -e MCP_CLIENT_AUTH_ENABLED=true -e PLATFORM_ADMIN_EMAIL=admin@example.invalid -e PLATFORM_ADMIN_FULL_NAME=Trial -e DATABASE_URL=sqlite:///./mcp.db -e CACHE_TYPE=memory -e MCPGATEWAY_UI_ENABLED=false -e MCPGATEWAY_ADMIN_API_ENABLED=true -e OTEL_ENABLE_OBSERVABILITY=false -e LLMCHAT_ENABLED=false -e SSRF_PROTECTION_ENABLED=true -e SSRF_ALLOW_LOCALHOST=false -e SSRF_ALLOW_PRIVATE_NETWORKS=false -e 'SSRF_ALLOWED_NETWORKS=["172.29.219.10/32"]' -e SSRF_DNS_FAIL_CLOSED=true --entrypoint mcpgateway "$image" --host 0.0.0.0 --port 4444 >/dev/null
+  unset JWT_SECRET_KEY PLATFORM_ADMIN_PASSWORD AUTH_ENCRYPTION_SECRET DEFAULT_USER_PASSWORD BASIC_AUTH_PASSWORD
+  for attempt in $(seq 1 60); do
+    running="$(docker inspect "$gateway" --format '{{.State.Running}}')"
+    if [ "$running" != true ]; then
+      docker inspect "$gateway" --format '{{.State.ExitCode}}' > "$e/gateway-container-exit.txt"
+      docker logs "$gateway" 2>&1 | python3 "$root/scripts/reference_recovery.py" gateway-diagnostics > "$e/gateway-diagnostics.json"
+      cat "$e/gateway-diagnostics.json"
+      exit 1
+    fi
+    if docker exec "$stub" python3 /trial/gateway_trial.py ready; then
+      break
+    fi
+    if [ "$attempt" = 60 ]; then
+      docker logs "$gateway" 2>&1 | python3 "$root/scripts/reference_recovery.py" gateway-diagnostics > "$e/gateway-diagnostics.json"
+      cat "$e/gateway-diagnostics.json"
+      exit 1
+    fi
+    sleep 2
+  done
+  printf 'ready\n' > "$e/gateway-readiness.txt"
   AAP_TRIAL_TOKEN="$(docker exec "$gateway" python3 -m mcpgateway.utils.create_jwt_token --username admin@example.invalid --admin --exp 10 | tail -n 1)"
   export AAP_TRIAL_TOKEN
   test -n "$AAP_TRIAL_TOKEN"
