@@ -38,3 +38,5 @@ AAP-02 research: [competitive analysis](docs/engineering/competitive-analysis.md
 [AAP-02A native trials](docs/engineering/native-reference-acceptance.md) are optional research experiments; see the acceptance ledger for status.
 
 AAP-03: [draft product requirements](docs/engineering/product-requirements.md), [domain lifecycle](docs/engineering/domain-lifecycle.md), [versioned contracts](docs/engineering/contract-v1.md), and [user discovery](docs/engineering/user-discovery.md). These are draft specifications, not implemented capabilities.
+
+AAP-04: [proposed architecture](docs/engineering/architecture-v2.md), [threat model](docs/engineering/architecture-threat-model.md), [ADRs](docs/engineering/architecture-decisions.md) and [acceptance gates](docs/engineering/architecture-acceptance.md). Design only; review and implementation pending.

@@ -9,3 +9,4 @@
 - Add isolated AAP-02A native reference jobs, synthetic MCP fixture, Promptfoo comparison verifier and exact-tag license review; acceptance pending.
 - Record observed second native run and add AAP-02B upstream npm override reconstruction, pinned base image digests, stronger disposable gateway configuration, safe readiness diagnostics and regression tests; closure pending native evidence.
 - Record successful AAP-02B native recovery and add AAP-03 draft PRD, 26 traceable requirements and acceptance criteria, domain lifecycle, versioned schemas, synthetic examples, discovery protocol and draft integrity tests; freeze remains blocked.
+- Add AAP-04 proposed modular architecture, 10 trust boundaries, 30 STRIDE risks, 10 ADRs, identity/approval/gateway, evidence integrity, transaction/recovery design and 13 traceable gates with structural tests; no runtime change.

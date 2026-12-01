@@ -1,6 +1,6 @@
 # Engineering roadmap — AAP-01 to AAP-30
 
-The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is submitted but discovery and freeze remain blocked. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
+The original [research roadmap](../../ROADMAP.md) remains the high-level R01–R18 lifecycle. This execution plan refines it; it does not erase any gate. AAP-01 was accepted through PR #9 (2a3686c); AAP-02 native trials are green and merged; full comparative scope and transitive review remain open. AAP-03 draft specification is merged but discovery and freeze remain blocked; AAP-04 proposed architecture is under review. See the acceptance ledger for current evidence. Optional features require evidence and a written deferment decision, not a fake implementation.
 
 | Phase | Deliverable | Dependencies (AAP-) | Original mapping | Output | Acceptance |
 |---|---|---|---|---|---|
@@ -65,6 +65,10 @@ R17/R18 continue after V1: triage feedback, schedule dependency reviews and publ
 
 Continue the version-pinned native trials in the [comparison](competitive-analysis.md) and [reference runbook](reference-runbook.md); the local 16-case baseline is recorded. Produce runnable synthetic fixtures, commands, observed outputs, comparison table, licensing notes and scope recommendation. No product dependencies are authorized merely by inclusion in the candidate list.
 
-## Current phase: AAP-03
+## AAP-03: draft specification
 
-Review the [draft PRD](product-requirements.md), [domain lifecycle](domain-lifecycle.md), [versioned contract](contract-v1.md), and [user discovery protocol](user-discovery.md). No specification freeze until three real sessions and remaining AAP-02 scope disposition. AAP-04 architecture and threat modeling remains planned.
+Review the [draft PRD](product-requirements.md), [domain lifecycle](domain-lifecycle.md), [versioned contract](contract-v1.md), and [user discovery protocol](user-discovery.md). No specification freeze until three real sessions and remaining AAP-02 scope disposition. AAP-04 proposed design is available for review.
+
+## Current phase: AAP-04
+
+Review [architecture](architecture-v2.md), [threat register](architecture-threat-model.md), [ADRs](architecture-decisions.md) and [acceptance gates](architecture-acceptance.md). AAP-05 foundation depends on reviewed architecture and unresolved discovery/comparative scope disposition; no runtime controls are accepted by design tests.

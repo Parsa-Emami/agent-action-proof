@@ -1,0 +1,403 @@
+{
+  "schema": "aap-architecture/1",
+  "state": "proposed_pending_review",
+  "baseline": "e1340e8874ff78e9574ed8eb0200b422ce6b2e36",
+  "modules": [
+    {
+      "id": "M01",
+      "name": "contracts",
+      "responsibility": "Bounded parser, version negotiation, schema validation",
+      "depends_on": [],
+      "requirements": [
+        "FR-01",
+        "NFR-01",
+        "FR-13"
+      ]
+    },
+    {
+      "id": "M02",
+      "name": "domain",
+      "responsibility": "Immutable request, policy, event and verdict types",
+      "depends_on": [
+        "M01"
+      ],
+      "requirements": [
+        "FR-01",
+        "FR-07",
+        "FR-11"
+      ]
+    },
+    {
+      "id": "M03",
+      "name": "canonical",
+      "responsibility": "Canonical bytes and domain-separated digests",
+      "depends_on": [
+        "M02"
+      ],
+      "requirements": [
+        "FR-04",
+        "FR-09",
+        "NFR-02"
+      ]
+    },
+    {
+      "id": "M04",
+      "name": "trust",
+      "responsibility": "Configured trust roots, identity/delegation and proof verification",
+      "depends_on": [
+        "M02",
+        "M03"
+      ],
+      "requirements": [
+        "FR-03",
+        "FR-09"
+      ]
+    },
+    {
+      "id": "M05",
+      "name": "policy",
+      "responsibility": "Pure exact-match policy decision point",
+      "depends_on": [
+        "M02"
+      ],
+      "requirements": [
+        "FR-02",
+        "FR-14"
+      ]
+    },
+    {
+      "id": "M06",
+      "name": "approval",
+      "responsibility": "Grant checks and single-use authorization intent",
+      "depends_on": [
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "requirements": [
+        "FR-04",
+        "FR-05"
+      ]
+    },
+    {
+      "id": "M07",
+      "name": "persistence",
+      "responsibility": "Transactional repository implementing domain ports",
+      "depends_on": [
+        "M02"
+      ],
+      "requirements": [
+        "FR-05",
+        "FR-07",
+        "NFR-07"
+      ]
+    },
+    {
+      "id": "M08",
+      "name": "evidence",
+      "responsibility": "Lifecycle, sequence, coverage and integrity verification",
+      "depends_on": [
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "requirements": [
+        "FR-07",
+        "FR-08",
+        "FR-09"
+      ]
+    },
+    {
+      "id": "M09",
+      "name": "verification",
+      "responsibility": "Offline orchestration and replay; no dispatch dependency",
+      "depends_on": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M08"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-11",
+        "NFR-02"
+      ]
+    },
+    {
+      "id": "M10",
+      "name": "gateway",
+      "responsibility": "Policy enforcement point; claim before inert dispatch",
+      "depends_on": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M11"
+      ],
+      "requirements": [
+        "FR-06",
+        "FR-12",
+        "NFR-07"
+      ]
+    },
+    {
+      "id": "M11",
+      "name": "adapters",
+      "responsibility": "Explicit inert tool registry and normalized receipts",
+      "depends_on": [
+        "M02"
+      ],
+      "requirements": [
+        "FR-12"
+      ]
+    },
+    {
+      "id": "M12",
+      "name": "reporting",
+      "responsibility": "Stable safe rendering and local metrics",
+      "depends_on": [
+        "M02"
+      ],
+      "requirements": [
+        "FR-11",
+        "FR-14",
+        "FR-16",
+        "NFR-03"
+      ]
+    },
+    {
+      "id": "M13",
+      "name": "cli",
+      "responsibility": "Composition root; verify and synthetic demo are distinct",
+      "depends_on": [
+        "M09",
+        "M10",
+        "M12"
+      ],
+      "requirements": [
+        "FR-13",
+        "NFR-06"
+      ]
+    },
+    {
+      "id": "M14",
+      "name": "optional_interfaces",
+      "responsibility": "Future loopback UI/API, no independent dispatch",
+      "depends_on": [
+        "M09",
+        "M12"
+      ],
+      "requirements": [
+        "FR-15"
+      ]
+    },
+    {
+      "id": "M15",
+      "name": "release_governance",
+      "responsibility": "Build, SBOM, provenance, compatibility and review",
+      "depends_on": [],
+      "requirements": [
+        "NFR-04",
+        "NFR-05",
+        "NFR-08",
+        "NFR-09",
+        "NFR-10"
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "TB01",
+      "flow": "Untrusted bundle -> bounded parser",
+      "control": "No I/O beyond explicit local regular file; no embedded URLs or trust changes"
+    },
+    {
+      "id": "TB02",
+      "flow": "Operator trust configuration -> verifier",
+      "control": "Separate read-only root, audience, scope and clock; filesystem ownership checked"
+    },
+    {
+      "id": "TB03",
+      "flow": "Agent/client -> gateway",
+      "control": "Treat model text, metadata and arguments as untrusted; authenticate outside model"
+    },
+    {
+      "id": "TB04",
+      "flow": "Human approver -> approval verifier",
+      "control": "Separate issuer, role and exact canonical request confirmation"
+    },
+    {
+      "id": "TB05",
+      "flow": "PDP -> PEP",
+      "control": "Immutable decision bound to request/policy/actor; no implicit allow"
+    },
+    {
+      "id": "TB06",
+      "flow": "Gateway -> local state store",
+      "control": "Transactional uniqueness, restricted file permissions, no untrusted SQL"
+    },
+    {
+      "id": "TB07",
+      "flow": "PEP -> inert adapter",
+      "control": "Single committed dispatch claim; allowlisted exact tool and schema; no external side effects"
+    },
+    {
+      "id": "TB08",
+      "flow": "Observer -> evidence verifier",
+      "control": "Independent signer, receipt binding, scope and chain verification"
+    },
+    {
+      "id": "TB09",
+      "flow": "Verifier -> report consumer",
+      "control": "Redacted structured output, no raw input or execution"
+    },
+    {
+      "id": "TB10",
+      "flow": "Source/build -> installed package",
+      "control": "Pinned reviews, signatures, provenance, reproducible evidence"
+    }
+  ],
+  "gates": [
+    {
+      "id": "AG-01",
+      "criterion": "Module dependency DAG and offline isolation",
+      "phase": "AAP-05",
+      "acceptance_ids": [
+        "AT-10",
+        "AT-13"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-02",
+      "criterion": "Strict schema, bounded parsing and deterministic policy",
+      "phase": "AAP-06",
+      "acceptance_ids": [
+        "AT-01",
+        "AT-02",
+        "AT-17",
+        "AT-18"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-03",
+      "criterion": "Identity/issuer/audience and delegation negative tests",
+      "phase": "AAP-07",
+      "acceptance_ids": [
+        "AT-03"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-04",
+      "criterion": "Approval binding and atomic consumption across workers/restart",
+      "phase": "AAP-08",
+      "acceptance_ids": [
+        "AT-04",
+        "AT-05",
+        "AT-23"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-05",
+      "criterion": "Inert gateway zero unauthorized effect and timeout tests",
+      "phase": "AAP-09",
+      "acceptance_ids": [
+        "AT-06",
+        "AT-12"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-06",
+      "criterion": "Durable evidence lifecycle, checkpoint scope and recovery",
+      "phase": "AAP-11",
+      "acceptance_ids": [
+        "AT-07",
+        "AT-08",
+        "AT-23"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-07",
+      "criterion": "Canonical cross-language vectors and vetted signing backend",
+      "phase": "AAP-12",
+      "acceptance_ids": [
+        "AT-09",
+        "AT-18"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-08",
+      "criterion": "Offline replay deterministic and zero dispatch",
+      "phase": "AAP-13",
+      "acceptance_ids": [
+        "AT-10"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-09",
+      "criterion": "Risk explanation, safe reporting, optional interface decision",
+      "phase": "AAP-19",
+      "acceptance_ids": [
+        "AT-11",
+        "AT-14",
+        "AT-15",
+        "AT-16"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-10",
+      "criterion": "Measured budgets and privacy, resource and recovery hardening",
+      "phase": "AAP-22",
+      "acceptance_ids": [
+        "AT-17",
+        "AT-19",
+        "AT-20",
+        "AT-23"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-11",
+      "criterion": "Reviewed dependencies and release provenance",
+      "phase": "AAP-23",
+      "acceptance_ids": [
+        "AT-21"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-12",
+      "criterion": "Portability and independent acceptance",
+      "phase": "AAP-27",
+      "acceptance_ids": [
+        "AT-22",
+        "AT-24",
+        "AT-25"
+      ],
+      "state": "planned"
+    },
+    {
+      "id": "AG-13",
+      "criterion": "Exact release candidate and stable release gates",
+      "phase": "AAP-30",
+      "acceptance_ids": [
+        "AT-26"
+      ],
+      "state": "planned"
+    }
+  ]
+}
