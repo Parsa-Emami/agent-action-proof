@@ -1,0 +1,13 @@
+{
+  "schema_version": "aap-agent-call/1",
+  "adapter": "anthropic",
+  "adapter_version": "1",
+  "call": {
+    "type": "tool_use",
+    "id": "call-1",
+    "name": "read-record",
+    "input": {
+      "target": "synthetic-record"
+    }
+  }
+}

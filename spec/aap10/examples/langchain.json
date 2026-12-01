@@ -1,0 +1,13 @@
+{
+  "schema_version": "aap-agent-call/1",
+  "adapter": "langchain",
+  "adapter_version": "1",
+  "call": {
+    "type": "tool_call",
+    "id": "call-1",
+    "name": "read-record",
+    "args": {
+      "target": "synthetic-record"
+    }
+  }
+}

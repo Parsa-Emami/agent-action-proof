@@ -152,7 +152,8 @@
       "name": "adapters",
       "responsibility": "Explicit inert tool registry and normalized receipts",
       "depends_on": [
-        "M02"
+        "M02",
+        "M01"
       ],
       "requirements": [
         "FR-12"
@@ -180,7 +181,10 @@
         "M09",
         "M10",
         "M12",
-        "M07"
+        "M07",
+        "M01",
+        "M02",
+        "M11"
       ],
       "requirements": [
         "FR-13",

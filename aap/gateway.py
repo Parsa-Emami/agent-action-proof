@@ -7,7 +7,7 @@ from threading import Lock
 from .adapters import REGISTRY, InertAdapter
 from .canonical import digest
 from .contracts import Limits, FoundationError, parse_object
-from .domain import ApprovalAssessment, ApprovalReason
+from .domain import ApprovalAssessment, ApprovalReason, AdapterReceipt
 from .persistence import claim_dispatch, finish_dispatch, wall_time
 
 AVAILABLE = True
@@ -198,3 +198,120 @@ def serve(gateway, input_fd, output):
                 return 4
         if len(buffer) > MAX_FRAME:
             return 2
+
+
+class ClientFailure(Exception):
+    pass
+
+
+class LocalTransport:
+    def __init__(self, gateway):
+        self.gateway = gateway
+
+    def exchange(self, message):
+        return self.gateway.handle(json.dumps(message, separators=(",", ":")).encode())
+
+    def close(self):
+        self.gateway.phase = "closed"
+
+
+class StdioTransport:
+    def __init__(self, process, timeout=45):
+        self.process = process
+        self.deadline = time.monotonic() + min(timeout, 45)
+        self.buffer = bytearray()
+
+    def _wait(self, readers, writers):
+        remaining = self.deadline - time.monotonic()
+        if remaining <= 0:
+            raise ClientFailure()
+        readable, writable, _ = select.select(readers, writers, [], remaining)
+        if not readable and not writable:
+            raise ClientFailure()
+
+    def exchange(self, message):
+        data = json.dumps(message, separators=(",", ":")).encode() + b"\n"
+        if len(data) > 4096:
+            raise ClientFailure()
+        fd = self.process.stdin.fileno()
+        self._wait([], [fd])
+        if os.write(fd, data) != len(data):
+            raise ClientFailure()
+        if "id" not in message:
+            return None
+        fd = self.process.stdout.fileno()
+        while b"\n" not in self.buffer:
+            self._wait([fd], [])
+            chunk = os.read(fd, 4096)
+            if not chunk:
+                raise ClientFailure()
+            self.buffer.extend(chunk)
+            if len(self.buffer) > MAX_FRAME:
+                raise ClientFailure()
+        line, _, tail = self.buffer.partition(b"\n")
+        self.buffer = bytearray(tail)
+        return parse_object(bytes(line), FRAME_LIMITS)
+
+    def close(self):
+        try:
+            self.process.stdin.close()
+            self.process.wait(timeout=1)
+        except Exception:
+            self.process.kill()
+            self.process.wait(timeout=2)
+        finally:
+            self.process.stdout.close()
+
+
+def _request(transport, method, identifier, params):
+    response = transport.exchange({"jsonrpc": "2.0", "id": identifier,
+                                   "method": method, "params": params})
+    if (type(response) is not dict or set(response) != {"jsonrpc", "id", "result"}
+            or response["jsonrpc"] != "2.0" or type(response["id"]) is not int
+            or response["id"] != identifier or type(response["result"]) is not dict):
+        raise ClientFailure()
+    return response["result"]
+
+
+class AgentSession:
+    def __init__(self, transport):
+        self.transport = transport
+        self.state = "new"
+
+    def run(self, call, cancelled=lambda: False):
+        sent = False
+        if self.state != "new":
+            return AdapterReceipt(call.adapter, "not_dispatched", "session_closed")
+        self.state = "running"
+        try:
+            if cancelled():
+                return AdapterReceipt(call.adapter, "not_dispatched", "cancelled_before_call")
+            initialized = _request(self.transport, "initialize", 1, {
+                "protocolVersion": PROTOCOL_VERSION, "capabilities": {},
+                "clientInfo": {"name": "aap-adapter", "version": "1"}})
+            if (initialized.get("protocolVersion") != PROTOCOL_VERSION
+                    or initialized.get("capabilities") != {"tools": {}}
+                    or initialized.get("serverInfo", {}).get("name") != "agent-action-proof-synthetic"):
+                raise ClientFailure()
+            self.transport.exchange({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            listed = _request(self.transport, "tools/list", 2, {})
+            expected = next((t for t in REGISTRY if t.name == call.tool), None)
+            if expected is None or listed != {"tools": [expected.definition()]}:
+                return AdapterReceipt(call.adapter, "not_dispatched", "bound_tool_unavailable")
+            if cancelled():
+                return AdapterReceipt(call.adapter, "not_dispatched", "cancelled_before_call")
+            sent = True
+            response = _request(self.transport, "tools/call", 3, {
+                "name": call.tool, "arguments": call.arguments()})
+            if response == {"isError": False, "content": [{"type": "text", "text": expected.receipt}]}:
+                return AdapterReceipt(call.adapter, "observed_synthetic_success", "gateway_receipt", expected.receipt)
+            return AdapterReceipt(call.adapter, "outcome_unconfirmed", "gateway_did_not_confirm")
+        except Exception:
+            return AdapterReceipt(call.adapter, "outcome_unconfirmed" if sent else "not_dispatched",
+                                  "transport_failure")
+        finally:
+            self.state = "closed"
+            try:
+                self.transport.close()
+            except Exception:
+                pass

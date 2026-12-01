@@ -50,3 +50,5 @@ AAP-07: [experimental identity verification](docs/engineering/identity-engine.md
 AAP-08: [experimental human approval and single-use consumption](docs/engineering/approval-engine.md). Local explicit SQLite store, separate approval trust, no dispatch.
 
 AAP-09: [experimental synthetic MCP gateway](docs/engineering/mcp-gateway.md). Pinned 2025-11-25 stdio subset; independently signed prebound requests, atomic claims and inert tools only. No external effects.
+
+AAP-10: [synthetic agent adapters](docs/engineering/agent-adapters.md). Local and owned MCP stdio integration, offline OpenAI/Anthropic/LangChain input profiles, shared gateway and no external effects.
