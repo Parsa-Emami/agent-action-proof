@@ -93,6 +93,10 @@ See [approval engine](approval-engine.md) for signed grant verification and atom
 
 See [synthetic MCP gateway](mcp-gateway.md). AAP-08 merged; AAP-09 merged; independent review and full interoperability remain open. AAP-10 adapter integration remains planned.
 
-## Current phase: AAP-10
+## AAP-10: synthetic adapters
 
 See [agent adapters](agent-adapters.md). AAP-11 evidence journal and independent observation remain planned.
+
+## Current phase: AAP-11
+
+See [local evidence journal](evidence-journal.md); independent signed checkpoints and external scope remain AAP-12/13 gates.

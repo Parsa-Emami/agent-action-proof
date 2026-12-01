@@ -2,11 +2,13 @@ import json
 import os
 import sqlite3
 import stat
+import uuid
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .domain import ApprovalAssessment, ApprovalReason
+from .evidence import event, inspect_journal, GENESIS, MAX_EVENTS, ADAPTERS, VERSION as JOURNAL_VERSION
 
 AVAILABLE = True
 IMPLEMENTATION_PHASE = "AAP-08"
@@ -128,7 +130,9 @@ def refresh(path, fingerprint, identity, human, clock=wall_time):
         return ApprovalAssessment(ApprovalReason.STORE)
 
 
-def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, dispatch=False):
+def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, dispatch=False, adapter="direct"):
+    if dispatch and adapter not in ADAPTERS:
+        return ApprovalAssessment(ApprovalReason.STORE)
     try:
         with closing(_connect(_safe_path(path, True))) as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -142,6 +146,10 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
                 return ApprovalAssessment(ApprovalReason.CLOCK)
             assessment = validate(start)
             if assessment.reason is not ApprovalReason.VERIFIED or assessment.valid_until is None:
+                if dispatch:
+                    _journal_setup(connection)
+                    _attempt(connection, claim[2], adapter, "attempt_denied", stamp(start))
+                    connection.commit()
                 return assessment
             end = clock()
             if end < start or stamp(end) < meta[1]:
@@ -162,7 +170,13 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
                 if dispatch:
                     connection.execute("CREATE TABLE IF NOT EXISTS synthetic_dispatch (request_id TEXT PRIMARY KEY REFERENCES consumed(request_id), state TEXT NOT NULL CHECK(state IN (\'pending\',\'succeeded\',\'unknown\')), receipt TEXT)")
                     connection.execute("INSERT INTO synthetic_dispatch VALUES (?,\'pending\',NULL)", (request_id,))
+                    _journal_setup(connection)
+                    attempt = _attempt(connection, request_digest, adapter, None, stamp(end))
+                    connection.execute("INSERT INTO journal_claims VALUES (?,?)", (request_id, attempt))
                     reason = ApprovalReason.DISPATCH_CLAIMED
+            if dispatch and reason is not ApprovalReason.DISPATCH_CLAIMED:
+                _journal_setup(connection)
+                _attempt(connection, request_digest, adapter, "attempt_replayed", stamp(end))
             connection.execute("UPDATE meta SET last_time=? WHERE id=1", (stamp(end),))
             if before_commit is not None:
                 before_commit()
@@ -178,8 +192,8 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
         return ApprovalAssessment(ApprovalReason.STORE)
 
 
-def claim_dispatch(path, fingerprint, claim, validate, clock=wall_time, before_commit=None):
-    return consume(path, fingerprint, claim, validate, clock, before_commit, dispatch=True)
+def claim_dispatch(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, adapter="direct"):
+    return consume(path, fingerprint, claim, validate, clock, before_commit, dispatch=True, adapter=adapter)
 
 
 def finish_dispatch(path, request_id, state, receipt):
@@ -190,12 +204,71 @@ def finish_dispatch(path, request_id, state, receipt):
     try:
         with closing(_connect(_safe_path(path, True))) as connection:
             connection.execute("BEGIN IMMEDIATE")
+            _journal_setup(connection)
+            row = connection.execute("SELECT j.attempt,c.request_digest FROM journal_claims j JOIN consumed c ON c.request_id=j.request_id WHERE j.request_id=?", (request_id,)).fetchone()
+            if row is None:
+                return False
             updated = connection.execute(
                 "UPDATE synthetic_dispatch SET state=?,receipt=? WHERE request_id=? AND state='pending'",
                 (state, receipt, request_id))
             if updated.rowcount != 1:
                 return False
+            _append(connection, row[0], row[1], "dispatch_receipt", receipt, stamp(wall_time()))
             connection.commit()
             return True
     except (OSError, sqlite3.Error, ValueError):
         return False
+
+
+def _journal_setup(connection):
+    connection.execute("CREATE TABLE IF NOT EXISTS journal (sequence INTEGER PRIMARY KEY, body TEXT NOT NULL, digest TEXT NOT NULL UNIQUE)")
+    connection.execute("CREATE TABLE IF NOT EXISTS journal_claims (request_id TEXT PRIMARY KEY REFERENCES consumed(request_id), attempt TEXT NOT NULL UNIQUE)")
+    for table in ("journal", "journal_claims"):
+        for operation in ("UPDATE", "DELETE"):
+            connection.execute(f"CREATE TRIGGER IF NOT EXISTS {table}_no_{operation.lower()} BEFORE {operation} ON {table} BEGIN SELECT RAISE(ABORT,'append_only'); END")
+
+
+def _append(connection, attempt, correlation, kind, detail, occurred_at):
+    prior = connection.execute("SELECT sequence,digest FROM journal ORDER BY sequence DESC LIMIT 1").fetchone()
+    sequence, previous = (prior[0] + 1, prior[1]) if prior else (1, GENESIS)
+    if sequence > MAX_EVENTS:
+        raise ValueError("journal capacity")
+    item = event(sequence, attempt, correlation, kind, detail, occurred_at, previous)
+    connection.execute("INSERT INTO journal VALUES (?,?,?)",
+                       (sequence, json.dumps(item, sort_keys=True, separators=(",", ":")), item["event_digest"]))
+
+
+def _attempt(connection, correlation, adapter, denial, occurred_at):
+    attempt = uuid.uuid4().hex
+    _append(connection, attempt, correlation, "adapter_ingress", adapter, occurred_at)
+    if denial:
+        _append(connection, attempt, correlation, denial, "rejected", occurred_at)
+    else:
+        for kind, detail in (("identity_verified", "verified"), ("policy_evaluated", "approval_required"),
+                             ("approval_verified", "verified"), ("approval_consumed", "consumed"),
+                             ("dispatch_claimed", "pending")):
+            _append(connection, attempt, correlation, kind, detail, occurred_at)
+    return attempt
+
+
+def export_journal(path):
+    with closing(_connect(_safe_path(path, True))) as connection:
+        connection.execute("BEGIN")
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        events = []
+        claims = {}
+        legacy = connection.execute("SELECT count(*) FROM consumed").fetchone()[0]
+        if "journal" in tables and "journal_claims" in tables:
+            for sequence, body, stored_digest in connection.execute("SELECT sequence,body,digest FROM journal ORDER BY sequence LIMIT ?", (MAX_EVENTS + 1,)):
+                item = json.loads(body)
+                if item.get("sequence") != sequence or item.get("event_digest") != stored_digest:
+                    raise ValueError("journal row mismatch")
+                events.append(item)
+            if "synthetic_dispatch" in tables:
+                claims = {row[0]: tuple(row[1:]) for row in connection.execute(
+                    "SELECT j.attempt,c.request_digest,d.state,d.receipt FROM journal_claims j JOIN consumed c ON c.request_id=j.request_id JOIN synthetic_dispatch d ON d.request_id=j.request_id")}
+                legacy -= len(claims)
+        result = inspect_journal(events, claims, legacy)
+        connection.rollback()
+        return {"schema_version": JOURNAL_VERSION, "events": events, "assessment": result,
+                "legacy_unobserved_count": legacy}

@@ -46,7 +46,8 @@ def _tool_error(reason):
 
 
 class Gateway:
-    def __init__(self, inputs, fingerprint, store, request_id, *, clock=wall_time, monotonic=time.monotonic):
+    def __init__(self, inputs, fingerprint, store, request_id, *, clock=wall_time, monotonic=time.monotonic, source_adapter="mcp"):
+        self.source_adapter = source_adapter
         self.inputs = inputs
         self.fingerprint = fingerprint
         self.store = store
@@ -101,7 +102,7 @@ class Gateway:
 
         result = claim_dispatch(self.store, self.fingerprint, self.inputs.claim(),
                                 lambda now: self._assessment(now, deadline),
-                                clock=self.clock, before_commit=before_commit)
+                                clock=self.clock, before_commit=before_commit, adapter=self.source_adapter)
         if result.reason is not ApprovalReason.DISPATCH_CLAIMED:
             return _tool_error(result.reason.value)
         try:
