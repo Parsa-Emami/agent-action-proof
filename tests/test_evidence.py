@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import test_gateway as fixtures
 from aap.evidence import inspect_journal
-from aap.persistence import export_journal
+from aap.persistence import export_journal, reconcile_journal
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -126,3 +126,49 @@ class EvidenceTests(unittest.TestCase):
         result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 3, result.stderr)
         self.assertEqual(json.loads(result.stdout), export_journal(self.store))
+
+
+    def test_replace_cannot_overwrite_existing_event(self):
+        self.invoke()
+        with sqlite3.connect(self.store) as db:
+            with self.assertRaises(sqlite3.DatabaseError):
+                db.execute("INSERT OR REPLACE INTO journal VALUES (1,'{}','different')")
+            with self.assertRaises(sqlite3.DatabaseError):
+                db.execute("INSERT OR REPLACE INTO journal_claims VALUES ('request-1','other')")
+        self.assertEqual(export_journal(self.store)["assessment"]["status"], "locally_consistent")
+
+    def test_corrupted_chain_blocks_dispatch(self):
+        g = self.f.gateway()
+        with patch("aap.gateway.finish_dispatch", return_value=False):
+            g.handle(fixtures.call())
+        with sqlite3.connect(self.store) as db:
+            db.execute("DROP TRIGGER journal_no_update")
+            db.execute("UPDATE journal SET body=json_set(body,'$.detail','rejected') WHERE sequence=2")
+        report = export_journal(self.store)
+        self.assertEqual(report["assessment"]["status"], "invalid")
+        second, result = self.invoke()
+        self.assertTrue(result["result"]["isError"])
+        self.assertEqual(second.adapter.read_count, 0)
+
+    def test_quiescent_reconciliation_terminal_unknown(self):
+        g = self.f.gateway()
+        with patch("aap.gateway.finish_dispatch", return_value=False):
+            g.handle(fixtures.call())
+        with self.assertRaises(ValueError):
+            reconcile_journal(self.store)
+        self.assertEqual(reconcile_journal(self.store, confirmed_quiescent=True), 1)
+        self.assertEqual(reconcile_journal(self.store, confirmed_quiescent=True), 0)
+        report = export_journal(self.store)
+        self.assertEqual(report["assessment"]["status"], "incomplete")
+        self.assertIn("unknown_outcome", report["assessment"]["issues"])
+        self.assertNotIn("pending_outcome", report["assessment"]["issues"])
+        second, result = self.invoke()
+        self.assertTrue(result["result"]["isError"])
+        self.assertEqual(second.adapter.read_count, 0)
+
+    def test_capacity_reserves_receipt_slot(self):
+        g = self.f.gateway()
+        with patch("aap.persistence.MAX_EVENTS", 6):
+            self.assertTrue(g.handle(fixtures.call())["result"]["isError"])
+        self.f.no_effect(g)
+        self.assertEqual(export_journal(self.store)["events"], [])

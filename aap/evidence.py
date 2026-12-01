@@ -45,7 +45,11 @@ def inspect_journal(events, claims, legacy_count=0):
                      and type(item["attempt"]) is str and re.fullmatch("[a-f0-9]{32}", item["attempt"])
                      and type(item["correlation"]) is str and re.fullmatch("sha256:[a-f0-9]{64}", item["correlation"])
                      and item["kind"] in KINDS and item["detail"] in KINDS[item["kind"]]
-                     and datetime.fromisoformat(item["occurred_at"]).utcoffset() is not None)
+                     and type(item["occurred_at"]) is str
+                     and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}\+00:00", item["occurred_at"])
+                     and datetime.fromisoformat(item["occurred_at"]).utcoffset() is not None
+                     and type(item["event_digest"]) is str and re.fullmatch("sha256:[a-f0-9]{64}", item["event_digest"])
+                     and type(item["previous_digest"]) is str and re.fullmatch("sha256:[a-f0-9]{64}", item["previous_digest"]))
             if not valid:
                 issues.add("invalid_event")
                 continue
