@@ -52,3 +52,7 @@ Capture redacted requests, responses, gateway audit events and independent stub 
 ## 5. Evidence template and closure
 
 For each tool record: exact tool version, release tag, artifact SHA-256, source URL, license and transitive dependency inventory, OS/runtime, isolated configuration, command, fixture IDs, expected/observed verdict, actual exit status, redacted output, elapsed time if measured, limitations and run date. Use statuses passed, failed, unsupported (verified), not_run or blocked. Do not compare latency across different workload types. Native trial results must be committed before final acceptance of AAP-02. Baseline report is not native tool evidence.
+
+## Automated native trials
+
+See [AAP-02A](native-reference-acceptance.md) for the isolated executable workflow and evidence requirements.

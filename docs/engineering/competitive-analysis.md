@@ -55,3 +55,7 @@ Keep Python stdlib for the core and reference harness. OPA is a candidate option
 ## Remaining acceptance
 
 Native OPA, Promptfoo and ContextForge execution is not verified. Environment: no installed executables, no Docker, outbound GitHub DNS lookup failed; no packages fetched. Do not mark AAP-02 fully accepted until the [reference runbook](reference-runbook.md) has observed tool versions, native outputs, failure cases, artifact integrity and license/dependency review. The local baseline and comparison artifacts can land independently without changing runtime behavior.
+
+## AAP-02A follow-up
+
+See [native execution and acceptance](native-reference-acceptance.md). Native results remain pending; documented capabilities are not promoted to observed results.

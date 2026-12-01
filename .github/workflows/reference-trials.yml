@@ -1,0 +1,35 @@
+name: Native reference trials
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research/aap02/**'
+      - 'scripts/run_native_reference.sh'
+      - '.github/workflows/reference-trials.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [opa, promptfoo, contextforge]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Native trial
+        env:
+          REFERENCE_TOOL: ${{ matrix.tool }}
+        run: bash scripts/run_native_reference.sh "$REFERENCE_TOOL" "$RUNNER_TEMP/aap-native"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: aap02a-${{ matrix.tool }}
+          path: ${{ runner.temp }}/aap-native/evidence/
+          if-no-files-found: error
+          retention-days: 14
