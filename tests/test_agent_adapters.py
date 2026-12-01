@@ -5,12 +5,14 @@ import subprocess
 import sys
 import unittest
 from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from pathlib import Path
 
 import test_gateway as fixtures
 from aap.adapters import normalize, capabilities
 from aap.contracts import FoundationError
-from aap.gateway import AgentSession, LocalTransport
+from aap.gateway import AgentSession, LocalTransport, StdioTransport, ClientFailure
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ("local", "mcp", "openai", "anthropic", "langchain")
@@ -168,3 +170,59 @@ class AdapterIntegrationTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT state,receipt FROM synthetic_dispatch").fetchall(),
                              [("succeeded", "synthetic_read")])
         print("AAP-10: owned MCP stdio child and cross-profile replay verified")
+
+
+    def test_single_session_concurrency_and_no_second_call(self):
+        f = self.fixture()
+        f.f.init()
+        gateway = f.gateway(False)
+        entered, release = Event(), Event()
+
+        class PausedTransport(LocalTransport):
+            def exchange(self, message):
+                if message["method"] == "initialize":
+                    entered.set()
+                    if not release.wait(5):
+                        raise RuntimeError("test deadline")
+                return super().exchange(message)
+
+        session = AgentSession(PausedTransport(gateway))
+        call = normalize(encode(example("local")), "local")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(session.run, call)
+            try:
+                self.assertTrue(entered.wait(5))
+                second = pool.submit(session.run, call)
+                self.assertEqual(second.result(timeout=5).reason, "session_closed")
+            finally:
+                release.set()
+            self.assertEqual(first.result(timeout=10).status, "observed_synthetic_success")
+        self.assertEqual(gateway.adapter.read_count, 1)
+
+    def test_invalid_receipt_boolean_never_confirms_success(self):
+        f = self.fixture()
+        f.f.init()
+        gateway = f.gateway(False)
+
+        class InvalidReceipt(LocalTransport):
+            def exchange(self, message):
+                response = super().exchange(message)
+                if message["method"] == "tools/call":
+                    response["result"]["isError"] = 0
+                return response
+
+        result = AgentSession(InvalidReceipt(gateway)).run(normalize(encode(example("local")), "local"))
+        self.assertEqual(result.status, "outcome_unconfirmed")
+        self.assertEqual(gateway.adapter.read_count, 1)
+
+    def test_owned_transport_timeout_and_child_cleanup(self):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(10)"],
+                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL)
+        transport = StdioTransport(process, timeout=0.1)
+        try:
+            with self.assertRaises(ClientFailure):
+                transport.exchange({"jsonrpc": "2.0", "id": 1, "method": "ping"})
+        finally:
+            transport.close()
+        self.assertIsNotNone(process.poll())

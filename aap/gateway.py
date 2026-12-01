@@ -157,7 +157,7 @@ class Gateway:
                 return _error(identifier, -32602, "unsupported_profile")
             self.phase = "initializing"
             return _response(identifier, {"protocolVersion": PROTOCOL_VERSION, "capabilities": {"tools": {}},
-                                          "serverInfo": {"name": "agent-action-proof-synthetic", "version": "0.1.0.dev9"}})
+                                          "serverInfo": {"name": "agent-action-proof-synthetic", "version": "0.1.0.dev10"}})
         if method == "ping" and params == {} and self.phase in {"initializing", "ready"}:
             return _response(identifier, {})
         if self.phase != "ready":
@@ -220,6 +220,8 @@ class StdioTransport:
         self.process = process
         self.deadline = time.monotonic() + min(timeout, 45)
         self.buffer = bytearray()
+        os.set_blocking(process.stdin.fileno(), False)
+        os.set_blocking(process.stdout.fileno(), False)
 
     def _wait(self, readers, writers):
         remaining = self.deadline - time.monotonic()
@@ -234,15 +236,25 @@ class StdioTransport:
         if len(data) > 4096:
             raise ClientFailure()
         fd = self.process.stdin.fileno()
-        self._wait([], [fd])
-        if os.write(fd, data) != len(data):
-            raise ClientFailure()
+        offset = 0
+        while offset < len(data):
+            self._wait([], [fd])
+            try:
+                count = os.write(fd, data[offset:])
+            except BlockingIOError:
+                continue
+            if count <= 0:
+                raise ClientFailure()
+            offset += count
         if "id" not in message:
             return None
         fd = self.process.stdout.fileno()
         while b"\n" not in self.buffer:
             self._wait([fd], [])
-            chunk = os.read(fd, 4096)
+            try:
+                chunk = os.read(fd, 4096)
+            except BlockingIOError:
+                continue
             if not chunk:
                 raise ClientFailure()
             self.buffer.extend(chunk)
@@ -277,12 +289,14 @@ class AgentSession:
     def __init__(self, transport):
         self.transport = transport
         self.state = "new"
+        self.lock = Lock()
 
     def run(self, call, cancelled=lambda: False):
         sent = False
-        if self.state != "new":
-            return AdapterReceipt(call.adapter, "not_dispatched", "session_closed")
-        self.state = "running"
+        with self.lock:
+            if self.state != "new":
+                return AdapterReceipt(call.adapter, "not_dispatched", "session_closed")
+            self.state = "running"
         try:
             if cancelled():
                 return AdapterReceipt(call.adapter, "not_dispatched", "cancelled_before_call")
@@ -303,14 +317,16 @@ class AgentSession:
             sent = True
             response = _request(self.transport, "tools/call", 3, {
                 "name": call.tool, "arguments": call.arguments()})
-            if response == {"isError": False, "content": [{"type": "text", "text": expected.receipt}]}:
+            if (response.get("isError") is False
+                    and response == {"isError": False, "content": [{"type": "text", "text": expected.receipt}]}):
                 return AdapterReceipt(call.adapter, "observed_synthetic_success", "gateway_receipt", expected.receipt)
             return AdapterReceipt(call.adapter, "outcome_unconfirmed", "gateway_did_not_confirm")
         except Exception:
             return AdapterReceipt(call.adapter, "outcome_unconfirmed" if sent else "not_dispatched",
                                   "transport_failure")
         finally:
-            self.state = "closed"
+            with self.lock:
+                self.state = "closed"
             try:
                 self.transport.close()
             except Exception:
