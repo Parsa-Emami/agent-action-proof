@@ -1,0 +1,24 @@
+# AAP-27A — independent closure and beta readiness
+
+AAP-26 merged as [3d633bd](https://github.com/Parsa-Emami/agent-action-proof/commit/3d633bdd191af74bbea9e6fe372fb1883018eefc) after [successful recovery CI](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46835294335). AAP-27 initially passed 278/279 tests; its Chrome startup timeout was addressed in 4917da3. No independent security review or participant session is asserted.
+
+## Extended assessment
+
+The read-only extended workflow measures source statements and source branch arcs across the entire existing suite, including threads in the measured parent process. Coverage.py 7.18.0 is an optional CI-only Apache-2.0 measurement tool, locked to the exact universal wheel SHA-256 from [PyPI](https://pypi.org/project/coverage/7.18.0/#coverage-7.18.0-py3-none-any.whl), with a version-specific OSV query before installation, no dependency resolution and no runtime/build dependency. No HTML report is generated. The independent transitive/tool review remains open; OSV is not proof of absence of vulnerabilities. Child workers with sanitized environments and installed distributions are not completely instrumented; do not claim complete execution coverage or 100% coverage. Raw JSON and source-bound summary preserve gaps. Existing no-dependency bounded measurement remains available.
+
+The workflow also executes a two-hour local read-only synthetic soak with valid/invalid evidence and all five adapter normalization profiles. It verifies deterministic output, zero dispatch authorization, fixture preservation, telemetry counts, bounded trace retention and RSS. A smoke run is not admissible for the long gate. This is not production load or a full gateway soak. Long workflows can be cancelled; missing or incomplete results remain blockers. Run manually on the exact main candidate if necessary.
+
+## External trust and review
+
+Obtain independent reviewer consent and authenticate a separate review authority out of band. The authority's raw 32-byte Ed25519 public key and SHA-256 fingerprint must be retained independently, not accepted from the review bundle. The authority signs the raw JSON enrollment with domain AAP/reviewer-enrollment/1, a zero byte and document bytes. Enrollment binds exact commit, reviewer key, UTC validity, revoked=false and independence_checked=true. Reviewer key must differ from the authority. Authority verifies reviewer identity and genuine independence, and reviews the evidence privately. No repository key or fake enrollment is created.
+
+Use the AAP-27 review document and reviewer signature described in [independent acceptance](independent-acceptance.md). The authority separately signs the exact-candidate approval JSON with domain AAP/beta-readiness/1 and a zero byte. The approval contains schema_version aap-beta-readiness/1, source_commit, enrollment_sha256, review_sha256, evidence_sha256 (four exact files), checks (all six named in the gate), known_defects (all tracked IDs fixed_retested), expires_at. Collect acceptance.json and portability.json from successful CI, source-coverage.json from extended assessment, and long-soak.json from the completed two-hour job. Check the raw coverage report hash, actual hosted runs, exact candidate artifact attestations, active ruleset and dependency review before signing. Evidence hashes bind the authority's approval; they do not independently authenticate GitHub without the human authority's verification. Do not trust synthetic signatures from tests.
+
+```sh
+python3 scripts/beta_readiness27a.py --output dist/qa27a/readiness.json
+python3 scripts/beta_readiness27a.py --require-ready --output dist/qa27a/readiness.json
+```
+
+Without genuine external inputs, the first reports a blocker and the second exits nonzero. The signed path requires --root-key, --root-pin, --enrollment, --enrollment-signature, --review, --review-signature, --approval, --approval-signature and --evidence-directory, with a clean checkout matching origin/main. Fetch origin/main independently first. An expired or revoked enrollment, wrong root pin, changed evidence, insufficient user sessions, unresolved high/critical defects or missing/short soak fails closed. Trust revocation is offline and depends on the operator using a current trusted authority/pin and enrollment. The gate result is eligibility for **manual beta review**, never permission to publish or a production certification. The AAP-28 release policy must consume genuine eligibility and independently verified provenance; no tag or release is created here.
+
+The [status record](../../spec/aap27a/status.json) documents the nine requirements. Synthetic tests exercise two real ephemeral signatures and tampering, but do not represent a reviewer or a user. Real security review, three user sessions and authority enrollment are external actions that must be performed by qualified consenting humans. Keep raw interview data and keys out of Git.
