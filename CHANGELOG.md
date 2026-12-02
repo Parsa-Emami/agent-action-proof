@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add AAP-25 developer guides, offline synthetic profile demo, executable documentation regression tests, support guidance and traceable user acceptance protocol; real user discovery and independent acceptance remain open.
+
 - Add an offline proof of concept, synthetic fixtures and tests.
 - Add repository policies and a draft-release pipeline.
 - Document the AAP-01 repository audit, source-backed product research, phased engineering roadmap and acceptance evidence ledger; no runtime changes.

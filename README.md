@@ -6,7 +6,9 @@ Audit recorded AI agent tool decisions against a declared allowlist and approval
 
 ## Overview
 
-AI platform teams need to verify that observed tool decisions respect least privilege and human approval.
+AI platform teams need to verify that observed tool decisions respect least privilege and human approval. AgentActionProof provides bounded local policy, identity, approval, evidence and replay assessments with an experimental synthetic gateway. It is not a production authorization service.
+
+**Developer documentation:** [Start here](docs/guides/index.md) · [Installation and quickstart](docs/guides/quickstart.md) · [Interfaces](docs/guides/interfaces.md) · [Integration tutorials](docs/guides/integrations.md) · [Security and operations](docs/guides/operations.md).
 
 ## Quickstart
 
@@ -80,3 +82,5 @@ AAP-22: [security hardening](docs/engineering/security-hardening.md). API config
 AAP-23: [software supply-chain governance](docs/engineering/supply-chain.md). CI verifies wheel/sdist, scoped CycloneDX and SPDX SBOMs, source-bound integrity manifests and exact action allowlist. Only main candidates can request development build attestations. No stable release is authorized by this development version.
 
 AAP-24: [system acceptance](docs/engineering/system-acceptance.md). CI records actual per-test outcomes, maps all 26 original criteria, retains synthetic and performance evidence, and explicitly separates bounded regression from independent production acceptance.
+
+AAP-25: [developer documentation](docs/guides/index.md), runnable synthetic profile demo, documentation regression tests and a consent-based user acceptance protocol. Real participant evidence and independent production acceptance remain open.
