@@ -1,4 +1,5 @@
 import ast
+import json
 import re
 import subprocess
 import sys
@@ -27,6 +28,8 @@ def main():
     test_modules = {path.stem for path in paths if len(path.parts) == 2
                     and path.parent.as_posix() == "tests" and path.name.startswith("test_")
                     and path.suffix == ".py"}
+    policy=json.loads(Path('spec/aap23/dependency-policy.json').read_text())
+    reviewed=set(policy['allowed_actions'])
     errors = []
     for path in paths:
         if path == Path("pyproject.toml"):
@@ -51,8 +54,11 @@ def main():
                         errors.append(f"{path}:{node.lineno}: unreviewed dependency {name}")
         if path.parent.as_posix() == ".github/workflows":
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if re.match(r"^\s*(?:-\s*)?uses\s*:", line) and not PINNED_ACTION.fullmatch(line):
-                    errors.append(f"{path}:{number}: an action must be pinned to a full commit SHA")
+                if re.match(r"^\s*(?:-\s*)?uses\s*:", line):
+                    if not PINNED_ACTION.fullmatch(line) or line.split("uses:",1)[1].strip() not in reviewed:
+                        errors.append(f"{path}:{number}: action not approved at exact commit")
+                if re.match(r"^\s*pull_request_target\s*:",line):
+                    errors.append(f"{path}:{number}: privileged PR trigger not allowed")
     result = subprocess.run([sys.executable, "scripts/check_architecture.py"], capture_output=True, text=True)
     if result.returncode:
         errors.append(result.stdout + result.stderr)

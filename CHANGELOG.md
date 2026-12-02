@@ -28,3 +28,4 @@
 - Add AAP-20 opt-in bounded process-local telemetry, fixed metrics, ephemeral traces, structured logs, Prometheus text export, operational alerts and separately scoped local dashboard.
 - Add AAP-21 bounded performance harness, same-runner pinned baseline, 10,000-event signed journal benchmark, resource gates and scoped optimizations.
 - Add AAP-22 private config checks, SQLite protections, pinned journal-prefix checks, typed proof coherence, worker resource limits and privacy hardening.
+- Add AAP-23 dependency governance, bounded distribution inspection, CycloneDX/SPDX, source-bound manifests and separated candidate/release attestation gates.

@@ -162,10 +162,10 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(result, Inspection(InspectionStatus.OPERATIONAL_ERROR, ErrorCode.INTERNAL_ERROR))
         self.assertNotIn("private", render(result))
 
-    def test_reserved_modules_have_no_runtime_capability(self):
-        for name in ("release_governance",):
-            module = importlib.import_module("aap." + name)
-            self.assertIs(module.AVAILABLE, False)
+    def test_release_governance_is_offline(self):
+        module = importlib.import_module("aap.release_governance")
+        self.assertIs(module.AVAILABLE, True)
+        self.assertEqual(module.IMPLEMENTATION_PHASE, "AAP-23")
 
     def test_offline_imports_and_cli(self):
         result = subprocess.run([sys.executable, "-c", "import sys; import aap.cli; assert 'aap.gateway' not in sys.modules; assert 'aap.adapters' not in sys.modules; assert 'aap.persistence' not in sys.modules"], cwd=ROOT, capture_output=True, timeout=10)

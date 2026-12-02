@@ -19,7 +19,7 @@ NAME = "agent_action_proof"
 
 def _read(name):
     path = ROOT / name
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
+    if path.resolve(strict=True) != path or path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
         raise ValueError("invalid build input")
     return path.read_bytes()
 
@@ -37,7 +37,7 @@ def _project():
         "license-files": ["LICENSE"], "dependencies": [], "scripts": {"aap": "aap.cli:main"}
     }:
         raise ValueError("unreviewed packaging metadata")
-    if version != "0.1.0.dev22":
+    if version != "0.1.0.dev23":
         raise ValueError("unreviewed version")
     return p
 

@@ -42,3 +42,5 @@ AAP-13 candidate: [offline replay](offline-replay.md). Historical archive author
 AAP-12A/13 PR #21 merged 10c1e6e; all checks passed on final head 24ba05c (164 tests, three platform format jobs). AAP-14 submitted on that baseline; new checks pending.
 
 AAP-21 merged cb455ed after 243 tests and performance/browser gates. AAP-22 hardening candidate submitted; production acceptance remains open.
+
+AAP-22 merged 206dfd0 after 252 tests; AAP-23 supply-chain candidate submitted. Stable release and independent transitive/advisory review remain blocked.
