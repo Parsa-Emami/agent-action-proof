@@ -16,6 +16,12 @@
       "scope": "AAP-26 performance candidate version mismatch",
       "severity": "medium",
       "state": "fix_submitted_pending_regression"
+    },
+    {
+      "id": "AAP27-D03",
+      "scope": "API saturated admission test client write race",
+      "severity": "low",
+      "state": "fix_submitted_pending_regression"
     }
   ],
   "remaining": [

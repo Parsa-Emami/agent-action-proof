@@ -147,7 +147,14 @@ class LocalAPITests(unittest.TestCase):
                 pending = [pool.submit(self.post,"policy") for _ in range(api.MAX_CONNECTIONS)]
                 try:
                     entered.wait(timeout=5)
-                    self.assertEqual(self.post("policy")[0],503)
+                    with socket.create_connection(("127.0.0.1", self.port), timeout=3) as sock:
+                        response = http.client.HTTPResponse(sock)
+                        response.begin()
+                        self.assertEqual(response.status, 503)
+                        value = json.loads(response.read())
+                        self.assertEqual(value["error"], "service_busy")
+                        self.assertFalse(value["dispatch_authorized"])
+                        response.close()
                 finally:
                     release.set()
                 self.assertTrue(all(f.result(timeout=5)[0]==503 for f in pending))

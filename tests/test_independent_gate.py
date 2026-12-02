@@ -1,4 +1,7 @@
 import copy
+import json
+import subprocess
+import tempfile
 import runpy
 import unittest
 from pathlib import Path
@@ -58,3 +61,22 @@ class IndependentGateTests(unittest.TestCase):
         with patch.dict(function.__globals__, {"verify_ed25519": lambda *args: False}):
             with self.assertRaises(ValueError):
                 function(raw, b"\0" * 64, b"\0" * 32, self.commit, self.threats)
+
+    def test_real_ephemeral_signature_and_tampering(self):
+        raw = json.dumps(self.record(), sort_keys=True).encode()
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            key, public, message, signature = (work / name for name in ("key", "public", "message", "signature"))
+            def openssl(*args):
+                subprocess.run(["/usr/bin/openssl", *map(str, args)], check=True,
+                               capture_output=True, timeout=10)
+            openssl("genpkey", "-algorithm", "ED25519", "-out", key)
+            openssl("pkey", "-in", key, "-pubout", "-outform", "DER", "-out", public)
+            message.write_bytes(b"AAP/independent-review/1\x00" + raw)
+            openssl("pkeyutl", "-sign", "-inkey", key, "-rawin", "-in", message, "-out", signature)
+            verify = self.module["verify_review"]
+            self.assertEqual(len(verify(raw, signature.read_bytes(), public.read_bytes()[-32:],
+                                        self.commit, self.threats)), 64)
+            with self.assertRaises(ValueError):
+                verify(raw + b" ", signature.read_bytes(), public.read_bytes()[-32:],
+                       self.commit, self.threats)

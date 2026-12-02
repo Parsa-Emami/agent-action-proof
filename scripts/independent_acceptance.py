@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from aap.canonical import verify_ed25519
+from aap.canonical import CryptoUnavailable, verify_ed25519
 
 TASKS = {"clean_install", "passing_fixture", "finding_fixture", "advisory_interpretation", "synthetic_lifecycle"}
 REVIEW_DOMAINS = {"cryptography", "trust_boundaries", "api_sdk", "recovery", "supply_chain"}
@@ -100,7 +100,7 @@ def main():
                                         commit, [row["id"] for row in threats])
             report.update(status="signed_review_verified_operator_trust_required",
                           review_signature_verified=True, review_sha256=review_hash)
-        except (ValueError, TypeError, KeyError, OSError, RuntimeError):
+        except (ValueError, TypeError, KeyError, OSError, RuntimeError, CryptoUnavailable):
             report["status"] = "invalid_external_review"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
