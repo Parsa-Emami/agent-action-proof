@@ -120,3 +120,7 @@ See [simulation runner](security-simulation.md). AAP-14 merged as 173619d; AAP-1
 ## AAP-16 public SDK and packaging
 
 AAP-15 merged cfb5985. See [public SDK](public-sdk.md); proposed API v1, clean installation acceptance and independent review remain gated. AAP-17 optional interface requires separate review.
+
+## AAP-17 opt-in local verification service
+
+AAP-16 merged 0766143. See [local API](local-api.md). HTTP interface is read-only, IPv4 loopback and operator-preconfigured only. Independent API review remains open.

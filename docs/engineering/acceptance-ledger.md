@@ -21,8 +21,9 @@ Use this file as the durable phase status index. Evidence means observed executi
 | AAP-13 | Offline replay merged; review open | [Replay](offline-replay.md), 164 tests and all CI checks green | Historical archive authority, independent scope service, complete original corpus replay, independent review |
 | AAP-14 | Advisory risk candidate merged; review open | [Risk model](risk-engine.md), deterministic golden and integration tests | PR #22 merged 173619d after 180 tests and green checks; calibration and independent review; no live policy changes |
 | AAP-15 | Synthetic regression merged; review open | [Simulation](security-simulation.md), scenario registry and mutation oracles | PR #23 merged cfb5985, 189 tests and 26 scenarios green; independent review and live rollback coverage remain open |
-| AAP-16 | Public SDK and packaging submitted | [SDK](public-sdk.md), contract and clean installation checks | Hosted checks, independent packaging review and stable API acceptance remain open |
-| AAP-17–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
+| AAP-16 | Public SDK and packaging merged; review open | [SDK](public-sdk.md), contract and clean installation checks | PR #24 merged 0766143 after 196 tests and package acceptance; independent packaging review and stable API acceptance remain open |
+| AAP-17 | Local API submitted | [Local API](local-api.md), scoped jobs and loopback security tests | Hosted acceptance, independent API review and conformance remain open |
+| AAP-18–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
 
 For each later phase record date, baseline SHA, PR URL, accepted commit SHA, affected paths, requirements/finding IDs, exact verification commands and environment, pass/fail/skipped results, hosted run links, outstanding issues and risk acceptance rationale. Independent acceptance must identify consented external testing evidence without exposing personal information. Keep a phase pending while mandatory evidence is missing. Do not count historical CI as validation of new changes.
 

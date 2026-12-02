@@ -64,3 +64,5 @@ AAP-14: [explainable offline risk assessment](docs/engineering/risk-engine.md), 
 AAP-15: [synthetic security regression](docs/engineering/security-simulation.md). Run python3 -m aap simulate --list in a trusted source checkout.
 
 AAP-16: [public Python SDK and package](docs/engineering/public-sdk.md), versioned advisory reports and offline package acceptance. Source checkout simulation remains development-only.
+
+AAP-17: [opt-in local verification API](docs/engineering/local-api.md), operator-configured jobs, scoped bearer credentials and no dispatch. Do not expose to the Internet.

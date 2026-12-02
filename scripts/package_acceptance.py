@@ -1,5 +1,8 @@
 import csv
 import hashlib
+import http.client
+import secrets
+import selectors
 import base64
 import json
 import os
@@ -21,6 +24,52 @@ def run(args, cwd, expected=0):
     if result.returncode != expected:
         raise RuntimeError("package acceptance failed: " + result.stdout[-2000:] + result.stderr[-2000:])
     return result.stdout
+
+
+def installed_api(executable, work, signed):
+    token = secrets.token_hex(32)
+    trust = json.loads((signed / "identity_trust.json").read_text())
+    config = {"schema_version":"aap-local-api-config/1",
+              "jobs":[{"id":"policy","operation":"policy","parameters":{
+                  "input":str(signed / "bundle.json"), "expected-revision":trust["policy_revision"],
+                  "expected-digest":trust["policy_digest"]}}],
+              "credentials":[{"token_sha256":hashlib.sha256(token.encode()).hexdigest(),"jobs":["policy"]}]}
+    path = work / "installed-api.json"
+    path.write_text(json.dumps(config))
+    path.chmod(0o600)
+    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0"],
+                               cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.PIPE, env={"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C"})
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stderr,selectors.EVENT_READ)
+            if not selector.select(10):
+                raise RuntimeError("installed API startup timeout")
+            line = process.stderr.readline().decode().strip()
+        if not line.startswith("aap:local_api_ready:"):
+            raise RuntimeError("installed API startup failed")
+        port = int(line.rsplit(":",1)[1])
+        connection = http.client.HTTPConnection("127.0.0.1",port,timeout=15)
+        try:
+            connection.request("POST","/v1/policy",json.dumps({"job":"policy"}),
+                               {"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+            response = connection.getresponse()
+            value = json.loads(response.read())
+            assert response.status == 200 and value["exit_code"] == 3
+            assert value["report"]["decisions"][0]["policy_match"]
+            assert value["dispatch_authorized"] is False
+        finally:
+            connection.close()
+        print("AAP-17 installed loopback API policy: PASS")
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+        process.stderr.close()
+        path.unlink()
 
 
 def main():
@@ -93,18 +142,19 @@ assert not r.dispatch_authorized
             before = {p.name: p.read_bytes() for p in signed.iterdir()}
             run([python,"-I","-c",code,signed],work)
             assert before == {p.name: p.read_bytes() for p in signed.iterdir()}
-            print("AAP-16 installed signed SDK operations: 6/6 PASS", artifact.name)
-            print("AAP-16 clean offline installation:", artifact.name, "PASS")
-        print("AAP-16 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
+            installed_api(executable,work,signed)
+            print("AAP-17 installed signed SDK operations: 6/6 PASS", artifact.name)
+            print("AAP-17 clean offline installation:", artifact.name, "PASS")
+        print("AAP-17 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
         if sys.argv[1:] == ["--retain"]:
-            target = ROOT / "dist" / "aap16"
+            target = ROOT / "dist" / "aap17"
             target.mkdir(parents=True, exist_ok=False)
             hashes = []
             for artifact in (wheel, sdist):
                 shutil.copyfile(artifact, target / artifact.name)
                 digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 hashes.append(digest + "  " + artifact.name)
-                print("AAP-16 SHA256:", hashes[-1])
+                print("AAP-17 SHA256:", hashes[-1])
             (target / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="ascii")
 
 
