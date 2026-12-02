@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare AAP-28 exact-main beta preflight, candidate packaging support, attested asset verification and opt-in draft prerelease workflow. No beta promotion or publication.
+
 - Add AAP-27A source branch coverage workflow, two-hour synthetic soak, operator-pinned dual-signature reviewer enrollment and candidate evidence gate; real independent acceptance remains open.
 
 - Add AAP-27 bounded coverage and soak evidence, deterministic parser/adapter properties, duplicate-key rejection in SDK Result and an exact-candidate external review signature validator. Independent acceptance remains blocked.

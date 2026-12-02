@@ -90,3 +90,5 @@ AAP-26: [deployment and portability](docs/engineering/deployment-portability.md)
 AAP-27: [internal assessment and independent acceptance](docs/engineering/independent-acceptance.md). Bounded coverage, deterministic mutation tests and repeated inspection checks; independent reviewer trust and real user evidence remain open.
 
 AAP-27A: [extended assessment and beta readiness](docs/engineering/beta-readiness27a.md). External authority and real user evidence are required; no beta release authorized.
+
+AAP-28: [public beta release engineering](docs/engineering/public-beta28.md). Draft prerelease preparation is gated; current version remains development-only.
