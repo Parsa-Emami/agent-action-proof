@@ -37,7 +37,7 @@ def installed_api(executable, work, signed):
     path = work / "installed-api.json"
     path.write_text(json.dumps(config))
     path.chmod(0o600)
-    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0"],
+    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0","--dashboard"],
                                cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, env={"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C"})
     try:
@@ -60,7 +60,14 @@ def installed_api(executable, work, signed):
             assert value["dispatch_authorized"] is False
         finally:
             connection.close()
-        print("AAP-17 installed loopback API policy: PASS")
+        connection = http.client.HTTPConnection("127.0.0.1",port,timeout=15)
+        try:
+            connection.request("GET","/dashboard")
+            response = connection.getresponse()
+            assert response.status == 200 and b"Evidence workspace" in response.read()
+        finally:
+            connection.close()
+        print("AAP-18 installed dashboard and loopback API policy: PASS")
     finally:
         process.terminate()
         try:
@@ -143,18 +150,18 @@ assert not r.dispatch_authorized
             run([python,"-I","-c",code,signed],work)
             assert before == {p.name: p.read_bytes() for p in signed.iterdir()}
             installed_api(executable,work,signed)
-            print("AAP-17 installed signed SDK operations: 6/6 PASS", artifact.name)
-            print("AAP-17 clean offline installation:", artifact.name, "PASS")
-        print("AAP-17 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
+            print("AAP-18 installed signed SDK operations: 6/6 PASS", artifact.name)
+            print("AAP-18 clean offline installation:", artifact.name, "PASS")
+        print("AAP-18 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
         if sys.argv[1:] == ["--retain"]:
-            target = ROOT / "dist" / "aap17"
+            target = ROOT / "dist" / "aap18"
             target.mkdir(parents=True, exist_ok=False)
             hashes = []
             for artifact in (wheel, sdist):
                 shutil.copyfile(artifact, target / artifact.name)
                 digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 hashes.append(digest + "  " + artifact.name)
-                print("AAP-17 SHA256:", hashes[-1])
+                print("AAP-18 SHA256:", hashes[-1])
             (target / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="ascii")
 
 

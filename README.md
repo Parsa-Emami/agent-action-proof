@@ -66,3 +66,5 @@ AAP-15: [synthetic security regression](docs/engineering/security-simulation.md)
 AAP-16: [public Python SDK and package](docs/engineering/public-sdk.md), versioned advisory reports and offline package acceptance. Source checkout simulation remains development-only.
 
 AAP-17: [opt-in local verification API](docs/engineering/local-api.md), operator-configured jobs, scoped bearer credentials and no dispatch. Do not expose to the Internet.
+
+AAP-18: [local evidence workspace](docs/engineering/dashboard.md). Opt in with `aap serve-api --config /absolute/private/api.json --dashboard`; open `http://127.0.0.1:8765/dashboard` locally.

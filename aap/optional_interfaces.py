@@ -17,7 +17,11 @@ from pathlib import Path
 from .contracts import Limits, parse_object, read_regular_file, FoundationError
 
 AVAILABLE = True
-IMPLEMENTATION_PHASE = "AAP-17"
+IMPLEMENTATION_PHASE = "AAP-18"
+ASSETS = {"/dashboard": ("dashboard.html", "text/html; charset=utf-8"),
+          "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
+          "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8")}
+DASHBOARD_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
 API_VERSION = "1"
 CONFIG_VERSION = "aap-local-api-config/1"
 MAX_HEADER = 8192
@@ -194,15 +198,15 @@ def _collect_worker(process):
         process.stdout.close()
 
 
-def execute_job(job):
+def execute_job(job, *, trace=False):
     root = Path(__file__).resolve().parents[1]
     process = subprocess.Popen(
-        [sys.executable, "-E", "-s", "-B", "-m", "aap", "report", job.operation, *job.arguments],
+        [sys.executable, "-E", "-s", "-B", "-m", "aap", * (["dashboard-trace"] if trace else ["report", job.operation]), *job.arguments],
         cwd=root, env={"LANG":"C", "LC_ALL":"C", "PATH":"/usr/bin:/bin"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         start_new_session=True, close_fds=True)
     raw = _collect_worker(process)
-    value = _validate_response(raw, job.operation, process.returncode)
+    value = _validate_trace(raw, process.returncode) if trace else _validate_response(raw, job.operation, process.returncode)
     return {1:200, 2:422, 3:200, 4:503}[process.returncode], value
 
 
@@ -211,10 +215,13 @@ class LocalServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     daemon_threads = False
     request_queue_size = 8
 
-    def __init__(self, configuration, port=8765):
+    def __init__(self, configuration, port=8765, *, dashboard=False):
         if sys.platform != "linux" or type(port) is not int or not 0 <= port <= 65535:
             raise ValueError("unsupported_api_platform_or_port")
         self.configuration = configuration
+        self.dashboard = dashboard
+        self.assets = {route: (read_regular_file(Path(__file__).with_name(name), Limits(max_bytes=131072)), mime)
+                       for route, (name, mime) in ASSETS.items()} if dashboard else {}
         self.slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
         self.lock = threading.Lock()
         self.global_window = deque()
@@ -274,6 +281,14 @@ class LocalServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 
 def _send(connection, status, document):
+    if isinstance(document, tuple):
+        data, mime = document
+        headers = ["HTTP/1.1 200 OK", "Content-Type: " + mime, "Content-Length: " + str(len(data)),
+                   "Connection: close", "Cache-Control: no-store", "X-Content-Type-Options: nosniff",
+                   "X-Frame-Options: DENY", "Referrer-Policy: no-referrer",
+                   "Cross-Origin-Resource-Policy: same-origin", "Content-Security-Policy: " + DASHBOARD_CSP]
+        connection.sendall(("\r\n".join(headers) + "\r\n\r\n").encode("ascii") + data)
+        return
     data = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                       allow_nan=False).encode("ascii")
     if len(data) > MAX_RESPONSE:
@@ -332,23 +347,40 @@ class Handler(socketserver.BaseRequestHandler):
             raise ApiError(400, "invalid_http_request") from None
         allowed = {"host","authorization","content-type","content-length","accept",
                    "user-agent","accept-encoding","connection"}
+        if self.server.dashboard:
+            allowed.update({"origin", "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest", "sec-fetch-user",
+                            "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform", "accept-language",
+                            "cache-control", "pragma", "upgrade-insecure-requests", "priority"})
+            if headers.get("sec-fetch-site") not in (None, "none", "same-origin"):
+                raise ApiError(403, "cross_origin_rejected")
+            if "origin" in headers and headers["origin"] != "http://127.0.0.1:" + str(self.server.server_address[1]):
+                raise ApiError(403, "cross_origin_rejected")
         if set(headers) - allowed:
             raise ApiError(403, "unsupported_header")
         if headers.get("host") != "127.0.0.1:" + str(self.server.server_address[1]):
             raise ApiError(403, "invalid_host")
+        if self.server.dashboard and method == "GET" and path in self.server.assets:
+            if headers.get("content-length", "0") != "0" or body:
+                raise ApiError(400, "unexpected_body")
+            return 200, self.server.assets[path]
         credential = self.server.authenticate(headers.get("authorization", ""))
         if method not in ("GET", "POST"):
             raise ApiError(405, "method_not_allowed")
         if method == "GET":
             if headers.get("content-length", "0") != "0" or body:
                 raise ApiError(400, "unexpected_body")
+            if self.server.dashboard and path == "/v1/jobs":
+                return 200, {"schema_version":"aap-dashboard-jobs/1", "dispatch_authorized":False,
+                             "jobs":[{"id":j.identifier, "operation":j.operation} for j in self.server.configuration.jobs
+                                     if j.identifier in credential.jobs]}
             if path not in ("/v1/health", "/v1/readiness"):
                 raise ApiError(404, "route_not_found")
             return 200, {"schema_version":"aap-api-health/1", "status":"available",
                          "check":"configuration_loaded" if path.endswith("readiness") else "process_alive",
                          "verification_readiness_proven":False, "dispatch_authorized":False}
         operation = path.removeprefix("/v1/")
-        if path != "/v1/" + operation or operation not in OPERATIONS:
+        trace = self.server.dashboard and operation == "trace"
+        if path != "/v1/" + operation or (operation not in OPERATIONS and not trace):
             raise ApiError(404, "route_not_found")
         if headers.get("content-type") != "application/json":
             raise ApiError(415, "json_required")
@@ -371,9 +403,9 @@ class Handler(socketserver.BaseRequestHandler):
         if value["job"] not in credential.jobs:
             raise ApiError(403, "job_not_authorized")
         job = next((j for j in self.server.configuration.jobs if j.identifier == value["job"]), None)
-        if job is None or job.operation != operation:
+        if job is None or job.operation != ("replay" if trace else operation):
             raise ApiError(403, "job_not_authorized")
-        return execute_job(job)
+        return execute_job(job, trace=True) if trace else execute_job(job)
 
     def handle(self):
         try:
@@ -389,10 +421,10 @@ class Handler(socketserver.BaseRequestHandler):
             pass
 
 
-def serve_api(config_path, port=8765):
+def serve_api(config_path, port=8765, *, dashboard=False):
     try:
         configuration = load_configuration(config_path)
-        with LocalServer(configuration, port) as server:
+        with LocalServer(configuration, port, dashboard=dashboard) as server:
             print("aap:local_api_ready:" + str(server.server_address[1]), file=sys.stderr, flush=True)
             server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:
@@ -401,3 +433,49 @@ def serve_api(config_path, port=8765):
         print("aap:local_api_unavailable", file=sys.stderr)
         return 4
     return 0
+
+
+
+def _validate_trace(raw, returncode):
+    try:
+        value = parse_object(raw, Limits(max_bytes=MAX_RESPONSE))
+        if (set(value) != {"schema_version","status","exit_code","snapshot_integrity_verified",
+                          "independent_effects_verified","dispatch_authorized","event_count","events","checkpoints","truncated"}
+                or value["schema_version"] != "aap-dashboard-trace/1"
+                or type(value["exit_code"]) is not int or value["exit_code"] != returncode or returncode not in STATUS
+                or value["status"] not in ("findings","incomplete","replayed_consistent","invalid_input","operational_error","unavailable")
+                or value["dispatch_authorized"] is not False or value["independent_effects_verified"] is not False
+                or type(value["snapshot_integrity_verified"]) is not bool or type(value["truncated"]) is not bool
+                or type(value["event_count"]) is not int or not 0 <= value["event_count"] <= 10000
+                or type(value["events"]) is not list or len(value["events"]) != min(256,value["event_count"])
+                or value["truncated"] != (value["event_count"] > 256)
+                or type(value["checkpoints"]) is not list or len(value["checkpoints"]) > 64):
+            raise ValueError()
+        if not value["snapshot_integrity_verified"] and (value["events"] or value["checkpoints"]):
+            raise ValueError()
+        kinds = {"adapter_ingress": {"local","mcp","openai","anthropic","langchain","direct"},
+                 "identity_verified":{"verified"}, "policy_evaluated":{"approval_required"},
+                 "approval_verified":{"verified"}, "approval_consumed":{"consumed"},
+                 "dispatch_claimed":{"pending"}, "dispatch_receipt":{"synthetic_read","synthetic_write","outcome_unknown"},
+                 "attempt_denied":{"rejected"}, "attempt_replayed":{"rejected"}}
+        prior = {}
+        for index, row in enumerate(value["events"], 1):
+            if (type(row) is not dict or set(row) != {"sequence","attempt","kind","detail","predecessor"}
+                    or type(row["sequence"]) is not int or row["sequence"] != index
+                    or type(row["attempt"]) is not int or not 1 <= row["attempt"] <= 256
+                    or row["kind"] not in kinds or row["detail"] not in kinds[row["kind"]]
+                    or row["predecessor"] != prior.get(row["attempt"])):
+                raise ValueError()
+            prior[row["attempt"]] = index
+        previous = -1
+        for index, row in enumerate(value["checkpoints"], 1):
+            if (type(row) is not dict or set(row) != {"index","sequence"} or type(row["index"]) is not int
+                    or row["index"] != index or type(row["sequence"]) is not int
+                    or not previous < row["sequence"] <= value["event_count"]):
+                raise ValueError()
+            previous = row["sequence"]
+        if value["snapshot_integrity_verified"] and previous != value["event_count"]:
+            raise ValueError()
+        return value
+    except (FoundationError, ValueError, TypeError, KeyError):
+        raise ApiError(502, "invalid_worker_response") from None
