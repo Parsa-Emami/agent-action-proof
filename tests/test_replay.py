@@ -1,6 +1,9 @@
 import copy
 import json
 import random
+import sqlite3
+from contextlib import closing
+from unittest.mock import patch
 import subprocess
 import sys
 import unittest
@@ -180,3 +183,64 @@ class ReplayTests(unittest.TestCase):
         self.assertTrue(all(row["dispatch_authorized"] is False for row in rows))
         self.assertEqual({r["id"] for r in rows if r["state"]=="invalid_input"},{"C11","C12","C16"})
         print("AAP-13 legacy corpus: 16 policy-only replays; no historical signed archives")
+
+
+    def test_duplicate_grant_across_distinct_signed_requests(self):
+        first = self.material()
+        request = self.f.bundle["requests"][0]
+        request["request_id"] = "request-2"
+        request["request_digest"] = digest("request", {k:v for k,v in request.items() if k != "request_digest"})
+        self.f.bundle["scope"]["expected_request_ids"] = ["request-2"]
+        self.f.identity_payload["request_digest"] = request["request_digest"]
+        self.f.approval_payload.update(request_id="request-2", request_digest=request["request_digest"])
+        second = self.material()
+        second["request_id"] = "request-2"
+        report = replay_bundle(*self.build([first,second]))
+        self.assertIn("duplicate_consumption", report["findings"])
+        self.assertEqual([r["reconstructed"] for r in report["attempts"]], ["historical_match","historical_match"])
+
+    def test_actual_sqlite_backup_restore_against_newest_external_anchor(self):
+        from aap.persistence import claim_dispatch, finish_dispatch, export_journal
+        self.f.init()
+        inputs = self.f.inputs()
+        result = claim_dispatch(self.f.store, self.f.configs()[0], inputs.claim(),
+                                lambda now: inputs.assess("request-1", now), clock=lambda: self.f.now)
+        self.assertEqual(result.reason.value, "synthetic_dispatch_claimed")
+        before = export_journal(self.f.store)
+        backup_path = self.f.directory / "backup.db"
+        with closing(sqlite3.connect(self.f.store)) as source, closing(sqlite3.connect(backup_path)) as backup:
+            source.backup(backup)
+        with patch("aap.persistence.wall_time", return_value=self.f.now):
+            self.assertTrue(finish_dispatch(self.f.store, "request-1", "succeeded", "synthetic_read"))
+        after = export_journal(self.f.store)
+        first = self.c.pair(before, 1, GENESIS)
+        second = self.c.pair(after, 2, evidence_digest("checkpoint-envelope", first["checkpoint"]))
+        chain = dict(schema_version=ATTESTATION_VERSION, chain=[first,second])
+        anchor = self.c.anchor(second)
+        self.assertTrue(crypto.verify_attestation(after, chain, self.c.trust, anchor, crypto.NOW)["snapshot_integrity_verified"])
+        with closing(sqlite3.connect(backup_path)) as backup, closing(sqlite3.connect(self.f.store)) as restored:
+            backup.backup(restored)
+        restored = export_journal(self.f.store)
+        self.assertEqual(restored, before)
+        self.assertFalse(crypto.verify_attestation(restored, chain, self.c.trust, anchor, crypto.NOW)["snapshot_integrity_verified"])
+        print("AAP-12A SQLite restore: older valid backup rejected against newest independent anchor")
+
+    def test_signed_causal_time_reversal(self):
+        inputs = self.build()
+        snapshot = inputs[0]["snapshot"]
+        rows = []
+        previous = GENESIS
+        for row in snapshot["events"]:
+            stamp = "2026-12-01T09:59:59.000000+00:00" if row["kind"] == "dispatch_receipt" else row["occurred_at"]
+            new = event(row["sequence"],row["attempt"],row["correlation"],row["kind"],row["detail"],stamp,previous)
+            rows.append(new)
+            previous = new["event_digest"]
+        snapshot["events"] = rows
+        snapshot["assessment"] = inspect_journal(rows,{rows[0]["attempt"]:(rows[0]["correlation"],"succeeded","synthetic_read")})
+        pair = self.c.pair(snapshot,1,GENESIS)
+        inputs[2] = dict(schema_version=ATTESTATION_VERSION,chain=[pair])
+        inputs[4] = self.c.anchor(pair)
+        inputs[1]["checkpoint_digest"] = inputs[4]["checkpoint_digest"]
+        report = replay_bundle(*inputs)
+        self.assertIn("causal_time_reversal",report["findings"])
+        self.assertTrue(report["snapshot_integrity_verified"])

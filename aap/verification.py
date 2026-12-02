@@ -269,7 +269,7 @@ def replay_bundle(bundle, scope, attestation, trust, anchor):
         if archives.keys() - expected.keys():
             findings.append("unexpected_archive")
         consumed_grants, consumed_requests = set(), set()
-        uncertain_history = bool(bundle["snapshot"]["legacy_unobserved_count"])
+        uncertain_history = bool(bundle["snapshot"]["legacy_unobserved_count"] or expected.keys() - attempts.keys())
         for ordinal, (attempt, rows) in enumerate(attempts.items(), 1):
             kinds = [row["kind"] for row in rows]
             claimed = "dispatch_claimed" in kinds

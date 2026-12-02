@@ -21,3 +21,5 @@ Tests exercise real generated Ed25519 proofs and signed snapshots, denied/expire
 ## Golden vectors and acceptance
 
 See tests/test_replay.py for signed fixture construction, expected status/reason assertions and deterministic permutations. No committed private keys. CI runs exact repository suite including older tests and platform format matrix. No release or branch protection changes.
+
+Additional tests: independently signed different requests reuse a single approval ID; exact grant/request binding does not prevent detecting this across historical claims. Signed causal time reversal is a finding. Missing expected attempts make replay-predecessor coverage uncertain. Differences demonstrate inconsistency under the archived inputs and current reference verifier, not necessarily malicious execution.
