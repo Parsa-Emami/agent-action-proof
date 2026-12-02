@@ -140,3 +140,7 @@ AAP-19 merged b794bd5. See [observability](observability.md). No external teleme
 ## AAP-21 performance engineering
 
 AAP-20 merged 872241b after 239 tests. See [performance](performance.md). Preserve all security checks and fail-closed boundaries. Independent representative-host and long-duration acceptance remain open.
+
+## AAP-22 defense in depth
+
+See [security hardening](security-hardening.md). Independent review, durable anchor service, full OS sandbox and real integration remain open.
