@@ -190,3 +190,28 @@ class LocalAPITests(unittest.TestCase):
         code = "import sys; import aap.optional_interfaces; assert not {'aap.gateway','aap.persistence','aap.adapters'} & sys.modules.keys()"
         result = subprocess.run([sys.executable,"-c",code],cwd=ROOT,capture_output=True,timeout=10)
         self.assertEqual(result.returncode,0,result.stderr)
+
+
+    def test_worker_output_is_bounded_during_collection(self):
+        process = subprocess.Popen([sys.executable,"-c","import sys; sys.stdout.buffer.write(b'x'*65536); sys.stdout.flush()"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+        with patch("aap.optional_interfaces.MAX_RESPONSE",1024):
+            with self.assertRaises(api.ApiError) as caught:
+                api._collect_worker(process)
+        self.assertEqual(caught.exception.status,502)
+        self.assertIsNotNone(process.poll())
+        self.assertTrue(process.stdout.closed)
+
+    def test_nested_authorization_is_never_returned(self):
+        value = {"schema_version":"aap-sdk-result/1","api_version":"1","operation":"policy",
+                 "status":"advisory","exit_code":3,"dispatch_authorized":False,
+                 "report":{"schema_version":"aap-policy-assessment/1",
+                           "decisions":[{"dispatch_authorized":True}]}}
+        with self.assertRaises(api.ApiError):
+            api._validate_response(json.dumps(value).encode(),"policy",3)
+
+    def test_global_rate_includes_unauthenticated_requests(self):
+        with patch("aap.optional_interfaces.RATE_LIMIT",3):
+            for _ in range(3):
+                self.assertEqual(self.request("health",token="invalid",method="GET")[0],401)
+            self.assertEqual(self.request("health",method="GET")[0],429)

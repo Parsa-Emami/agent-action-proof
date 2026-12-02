@@ -4,6 +4,7 @@ import json
 import os
 import re
 import signal
+import selectors
 import socketserver
 import subprocess
 import sys
@@ -143,13 +144,54 @@ def _validate_response(raw, operation, returncode):
         if (schema != SCHEMAS[operation] and not
                 (schema == "aap-foundation-inspection/1" and returncode in (2,4))):
             raise ValueError()
-        if report.get("dispatch_authorized", False) is not False:
-            raise ValueError()
+        pending = [report]
+        while pending:
+            item = pending.pop()
+            if type(item) is dict:
+                if item.get("dispatch_authorized", False) is not False:
+                    raise ValueError()
+                pending.extend(item.values())
+            elif type(item) is list:
+                pending.extend(item)
         if "exit_code" in report and (type(report["exit_code"]) is not int or report["exit_code"] != returncode):
             raise ValueError()
         return value
     except (FoundationError, TypeError, ValueError, KeyError):
         raise ApiError(502, "invalid_worker_response") from None
+
+
+def _collect_worker(process):
+    deadline = time.monotonic() + WORK_TIMEOUT
+    data = bytearray()
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not selector.select(remaining):
+                    raise ApiError(504, "verification_timeout")
+                chunk = os.read(process.stdout.fileno(), min(65536, MAX_RESPONSE + 1 - len(data)))
+                if not chunk:
+                    break
+                data.extend(chunk)
+                if len(data) > MAX_RESPONSE:
+                    raise ApiError(502, "response_limit")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ApiError(504, "verification_timeout")
+        try:
+            process.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            raise ApiError(504, "verification_timeout") from None
+        return bytes(data)
+    finally:
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+        process.stdout.close()
 
 
 def execute_job(job):
@@ -159,15 +201,7 @@ def execute_job(job):
         cwd=root, env={"LANG":"C", "LC_ALL":"C", "PATH":"/usr/bin:/bin"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         start_new_session=True, close_fds=True)
-    try:
-        raw, _ = process.communicate(timeout=WORK_TIMEOUT)
-    except subprocess.TimeoutExpired:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        process.communicate()
-        raise ApiError(504, "verification_timeout") from None
+    raw = _collect_worker(process)
     value = _validate_response(raw, job.operation, process.returncode)
     return {1:200, 2:422, 3:200, 4:503}[process.returncode], value
 
@@ -252,6 +286,8 @@ def _send(connection, status, document):
                "Referrer-Policy: no-referrer", "Cross-Origin-Resource-Policy: same-origin"]
     if status == 401:
         headers.append('WWW-Authenticate: Bearer realm="aap-local"')
+    if status == 405:
+        headers.append("Allow: GET, POST")
     if status == 429:
         headers.append("Retry-After: 60")
     connection.sendall(("\r\n".join(headers) + "\r\n\r\n").encode("ascii") + data)
