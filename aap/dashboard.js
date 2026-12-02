@@ -81,7 +81,7 @@ function displayReport(value,operation){
   if(operation==="replay"&&Array.isArray(r.attempts))for(const a of r.attempts.slice(0,32))rows.push(["Attempt "+num(a.ordinal),code(a.recorded)+" → "+code(a.reconstructed)+" · "+code(a.outcome)+" · "+codes(a.findings)]);
   if(operation==="risk"){
     $("risk-summary").textContent="Score "+scalar(r.score)+" / 100 · "+code(r.severity)+" · confidence "+code(r.confidence);
-    for(const d of dimensions){const score=r.dimensions?.[d];const tile=el("div","",$("heatmap"));tile.className="tile";el("span",d,tile);el("strong",scalar(score??null),tile);tile.dataset.level=Number.isInteger(score)?score>=90?"critical":score>=70?"high":score>=40?"moderate":score>=20?"low":"minimal":"unknown";}
+    for(const d of dimensions){const score=r.dimensions?.[d];const tile=el("div","",$("heatmap"));tile.className="tile";el("span",d,tile);el("strong",scalar(score??null),tile);tile.dataset.level=Number.isInteger(score)?score>=90?"critical":score>=70?"high":score>=40?"moderate":score>=20?"low":"minimal":"unknown";el("span",tile.dataset.level,tile);}
     if(Array.isArray(r.factors))for(const f of r.factors.slice(0,64))el("li",code(f.code)+" · "+num(f.score),$("factors"));
   }
   renderRows();

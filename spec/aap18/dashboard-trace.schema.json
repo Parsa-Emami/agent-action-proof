@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAP dashboard trace projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "exit_code",
+    "snapshot_integrity_verified",
+    "independent_effects_verified",
+    "dispatch_authorized",
+    "event_count",
+    "events",
+    "checkpoints",
+    "truncated"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aap-dashboard-trace/1"
+    },
+    "status": {
+      "enum": [
+        "findings",
+        "incomplete",
+        "replayed_consistent",
+        "invalid_input",
+        "operational_error",
+        "unavailable"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "snapshot_integrity_verified": {
+      "type": "boolean"
+    },
+    "independent_effects_verified": {
+      "const": false
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "event_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "attempt",
+          "kind",
+          "detail",
+          "predecessor"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256
+          },
+          "kind": {
+            "enum": [
+              "adapter_ingress",
+              "identity_verified",
+              "policy_evaluated",
+              "approval_verified",
+              "approval_consumed",
+              "dispatch_claimed",
+              "dispatch_receipt",
+              "attempt_denied",
+              "attempt_replayed"
+            ]
+          },
+          "detail": {
+            "enum": [
+              "local",
+              "mcp",
+              "openai",
+              "anthropic",
+              "langchain",
+              "direct",
+              "verified",
+              "approval_required",
+              "consumed",
+              "pending",
+              "synthetic_read",
+              "synthetic_write",
+              "outcome_unknown",
+              "rejected"
+            ]
+          },
+          "predecessor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 255
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "sequence"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "snapshot_integrity_verified": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "event_count": {
+            "const": 0
+          },
+          "events": {
+            "maxItems": 0
+          },
+          "checkpoints": {
+            "maxItems": 0
+          },
+          "truncated": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

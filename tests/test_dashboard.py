@@ -81,6 +81,8 @@ class WorkspaceTests(unittest.TestCase):
         status,body,_ = self.request("/v1/trace",token=self.fixture.token,body='{"job":"replay"}')
         self.assertEqual(status,200,body)
         report = json.loads(body)
+        schema=json.loads((ROOT/"spec/aap18/dashboard-trace.schema.json").read_text())
+        self.assertEqual(set(report),set(schema["required"]))
         self.assertTrue(report["snapshot_integrity_verified"])
         self.assertEqual(report["event_count"],7)
         self.assertEqual(report["checkpoints"],[{"index":1,"sequence":7}])
@@ -247,6 +249,10 @@ class BrowserAcceptance(unittest.TestCase):
         browser.js("document.getElementById('search').value='confidence';document.getElementById('search').dispatchEvent(new Event('input'));")
         self.assertEqual(browser.js("return document.getElementById('report-rows').rows.length"),1)
         browser.js("document.getElementById('search').value='';document.getElementById('search').dispatchEvent(new Event('input'));")
+        browser.js("const s=document.getElementById('sort');s.value='asc';s.dispatchEvent(new Event('change'))")
+        self.assertTrue(browser.js("const r=Array.from(document.querySelectorAll('#report-rows tr td:first-child')).map(x=>x.textContent);return r.every((x,i)=>!i||r[i-1].localeCompare(x)<=0)"))
+        browser.js("const s=document.getElementById('sort');s.value='desc';s.dispatchEvent(new Event('change'))")
+        self.assertTrue(browser.js("const r=Array.from(document.querySelectorAll('#report-rows tr td:first-child')).map(x=>x.textContent);return r.every((x,i)=>!i||r[i-1].localeCompare(x)>=0)"))
         browser.js("const s=document.createElement('script');s.textContent='window.aapInjected=1';document.body.append(s)")
         self.assertTrue(browser.js("return window.aapInjected===undefined"))
         self.assertTrue(browser.js("return localStorage.length===0 && sessionStorage.length===0 && document.cookie===''"))
@@ -271,11 +277,36 @@ class BrowserAcceptance(unittest.TestCase):
             destination.mkdir(parents=True,exist_ok=True)
             for name,data in captures.items():
                 (destination/(name+".png")).write_bytes(data)
+        imported={"schema_version":"aap-security-regression/1","synthetic_only":True,
+                  "dispatch_authorized":False,"scenarios":[{"id":"S01","status":"passed",
+                  "threat_ids":["T02"],"note":"<img src=x onerror=window.aapInjected=2>"}]}
+        script="const input=document.getElementById('simulation-file');const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(arguments[0])],'synthetic.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change'))"
+        browser.js(script,imported)
+        browser.wait("return document.getElementById('simulation-state').textContent.includes('UNVERIFIED IMPORT')")
+        self.assertEqual(browser.js("return document.querySelectorAll('#coverage .tile').length"),30)
+        self.assertEqual(browser.js("return document.getElementById('simulation-rows').rows.length"),1)
+        self.assertTrue(browser.js("return window.aapInjected===undefined && !document.body.textContent.includes('<img src=x')"))
+        imported["scenarios"][0]["threat_ids"]=["<script>"]
+        browser.js(script,imported)
+        browser.wait("return document.getElementById('simulation-state').textContent.includes('Invalid simulation report')")
+        self.assertEqual(browser.js("return document.getElementById('coverage').children.length"),0)
+        replay=workspace.fixture.root/"replay.json"
+        original=replay.read_bytes()
+        try:
+            incomplete=json.loads(original)
+            incomplete["archives"]=[]
+            replay.write_text(json.dumps(incomplete))
+            browser.js("document.getElementById('run').click()")
+            browser.wait("return document.getElementById('report-state').textContent.includes('Exit 3') && document.getElementById('risk-summary').textContent.includes('limited')")
+            self.assertTrue(browser.js("return document.getElementById('risk-summary').textContent.includes('high')"))
+            self.assertTrue(browser.js("return document.getElementById('report-rows').textContent.includes('historical_material_missing')"))
+        finally:
+            replay.write_bytes(original)
         browser.js("document.getElementById('disconnect').click()")
         self.assertEqual(browser.js("return document.getElementById('connection').textContent"),"Disconnected")
         self.assertEqual(browser.js("return document.getElementById('heatmap').children.length"),0)
         self.assertEqual(browser.js("return document.getElementById('job').disabled"),True)
-        print("AAP-18 browser: 6 endpoints, signed timeline, CSP, memory-only session, desktop/mobile repeated renders PASS")
+        print("AAP-18 browser: 6 endpoints, signed timeline, CSP, memory-only session, sort/filter, incomplete risk, local import and desktop/mobile repeated renders PASS")
 
 
 if __name__=="__main__":
