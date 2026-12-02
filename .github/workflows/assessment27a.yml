@@ -6,6 +6,9 @@ on:
       - 'tests/**'
       - 'scripts/**'
       - 'spec/aap27a/**'
+      - 'spec/aap28a/**'
+      - 'pyproject.toml'
+      - 'aap_build.py'
       - '.github/workflows/assessment27a.yml'
   push:
     branches: [main]
@@ -14,6 +17,9 @@ on:
       - 'tests/**'
       - 'scripts/**'
       - 'spec/aap27a/**'
+      - 'spec/aap28a/**'
+      - 'pyproject.toml'
+      - 'aap_build.py'
       - '.github/workflows/assessment27a.yml'
   workflow_dispatch:
 permissions:
@@ -44,6 +50,7 @@ jobs:
           "$RUNNER_TEMP/aap-coverage/bin/python" -m coverage run --branch --source=aap scripts/qa_acceptance.py tests --output dist/qa27a/coverage/tests.json
           "$RUNNER_TEMP/aap-coverage/bin/python" -m coverage json -o dist/qa27a/coverage/raw.json
           python3 scripts/coverage27a.py --coverage dist/qa27a/coverage/raw.json --tests dist/qa27a/coverage/tests.json --output dist/qa27a/coverage/source-coverage.json
+      - run: python3 scripts/coverage_gap28a.py --raw dist/qa27a/coverage/raw.json --tests dist/qa27a/coverage/tests.json --summary dist/qa27a/coverage/source-coverage.json --output dist/qa27a/coverage/coverage-gaps.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

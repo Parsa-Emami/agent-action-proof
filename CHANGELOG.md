@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add AAP-28A coverage gap inventory and minimum floors, remote draft readback, and fail-closed negative tests. No beta publication.
+
 - Prepare AAP-28 exact-main beta preflight, candidate packaging support, attested asset verification and opt-in draft prerelease workflow. No beta promotion or publication.
 
 - Add AAP-27A source branch coverage workflow, two-hour synthetic soak, operator-pinned dual-signature reviewer enrollment and candidate evidence gate; real independent acceptance remains open.
