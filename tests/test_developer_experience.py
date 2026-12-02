@@ -52,7 +52,9 @@ class DeveloperExperienceTests(unittest.TestCase):
 
     def test_links_and_contract_inventory(self):
         pages = sorted(GUIDES.glob("*.md"))
-        self.assertEqual(len(pages), 7)
+        self.assertEqual({page.name for page in pages}, {"index.md", "quickstart.md", "interfaces.md",
+                         "integrations.md", "assurance.md", "operations.md", "contribute.md",
+                         "release-checklist.md"})
         for page in pages:
             for target in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
                 if "://" in target or target.startswith("#"):

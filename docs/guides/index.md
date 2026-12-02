@@ -12,3 +12,5 @@ AgentActionProof is an experimental local, synthetic-only evidence verification 
 | [Contributing and user acceptance](contribute.md) | Contributors and evaluators |
 
 The [engineering acceptance ledger](../engineering/acceptance-ledger.md) records observed evidence; the [system acceptance report](../engineering/system-acceptance.md) explains the distinction between bounded regression and independent acceptance. The [AAP-25 coverage matrix](../../spec/aap25/dx-matrix.json) links each requirement to its implementation and remaining evidence.
+
+- [Maintainer release checklist](release-checklist.md)
