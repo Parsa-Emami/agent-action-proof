@@ -90,12 +90,16 @@ def main():
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "tests"))
     coverage = Coverage(ROOT)
+    frame = sys._getframe()
+    previous_opcodes = frame.f_trace_opcodes
+    frame.f_trace_opcodes = True
     sys.settrace(coverage.trace)
     try:
         suite = unittest.defaultTestLoader.loadTestsFromNames(SELECTED)
         result = unittest.TextTestRunner(verbosity=2).run(suite)
     finally:
         sys.settrace(None)
+        frame.f_trace_opcodes = previous_opcodes
     rows = coverage.report()
     totals = {k: sum(row[k] for row in rows)
               for k in ("line_total", "line_hit", "conditional_edge_total", "conditional_edge_hit")}
