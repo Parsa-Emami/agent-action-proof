@@ -4,6 +4,7 @@ from enum import IntEnum
 from pathlib import Path
 from typing import Literal
 
+from .telemetry import Collector, collect, instrument, assessment_outcome
 from .reporting import render, render_policy, render_identity, render_approval, audit_assessment, export_audit
 from .verification import (create_inspector, assess_file, assess_identity_file,
                            load_approval_inputs, assess_approval_at, approval_error,
@@ -61,6 +62,7 @@ class Result:
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False)
 
+    @instrument("report_export", lambda value: "completed")
     def to_audit(self, format: str = "audit-json") -> str:
         return export_audit(audit_assessment(self.to_dict()), format)
 
@@ -95,6 +97,7 @@ def _error(operation, exc):
     return _result(operation, json.loads(render(approval_error(exc))))
 
 
+@instrument("inspect", assessment_outcome)
 def inspect(path: Path, *, config: Path | None = None) -> Result:
     try:
         return _result("inspect", json.loads(render(create_inspector().inspect(path, config))))
@@ -102,6 +105,7 @@ def inspect(path: Path, *, config: Path | None = None) -> Result:
         return _error("inspect", exc)
 
 
+@instrument("policy", assessment_outcome)
 def policy(path: Path, *, expected_revision: str, expected_digest: str,
            config: Path | None = None) -> Result:
     try:
@@ -111,6 +115,7 @@ def policy(path: Path, *, expected_revision: str, expected_digest: str,
         return _error("policy", exc)
 
 
+@instrument("identity", assessment_outcome)
 def identity(path: Path, *, trust: Path, proof: Path, request_id: str,
              reference_time: str) -> Result:
     try:
@@ -120,6 +125,7 @@ def identity(path: Path, *, trust: Path, proof: Path, request_id: str,
         return _error("identity", exc)
 
 
+@instrument("approval", assessment_outcome)
 def approval(path: Path, *, trust: Path, approval_trust: Path, proof: Path,
              grant: Path, request_id: str, reference_time: str) -> Result:
     try:
@@ -129,6 +135,7 @@ def approval(path: Path, *, trust: Path, approval_trust: Path, proof: Path,
         return _error("approval", exc)
 
 
+@instrument("evidence", assessment_outcome)
 def evidence(snapshot: Path, *, attestation: Path, evidence_trust: Path, anchor: Path) -> Result:
     try:
         report = verify_evidence_files(snapshot, attestation, evidence_trust, anchor)
@@ -138,6 +145,7 @@ def evidence(snapshot: Path, *, attestation: Path, evidence_trust: Path, anchor:
         return _error("evidence", exc)
 
 
+@instrument("replay", assessment_outcome)
 def replay(files: ReplayFiles) -> Result:
     try:
         return _result("replay", replay_files(files.bundle, files.scope, files.attestation,
@@ -146,6 +154,7 @@ def replay(files: ReplayFiles) -> Result:
         return _error("replay", exc)
 
 
+@instrument("risk", assessment_outcome)
 def risk(files: ReplayFiles) -> Result:
     try:
         return _result("risk", risk_files(files.bundle, files.scope, files.attestation,
@@ -154,5 +163,5 @@ def risk(files: ReplayFiles) -> Result:
         return _error("risk", exc)
 
 
-__all__ = ["API_VERSION", "ExitCode", "Result", "ReplayFiles", "inspect", "policy",
+__all__ = ["Collector", "collect", "API_VERSION", "ExitCode", "Result", "ReplayFiles", "inspect", "policy",
            "identity", "approval", "evidence", "replay", "risk"]

@@ -14,10 +14,11 @@ from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
+from .telemetry import Collector, collect, observe, assessment_outcome, http_outcome
 from .contracts import Limits, parse_object, read_regular_file, FoundationError
 
 AVAILABLE = True
-IMPLEMENTATION_PHASE = "AAP-19"
+IMPLEMENTATION_PHASE = "AAP-20"
 ASSETS = {"/dashboard": ("dashboard.html", "text/html; charset=utf-8"),
           "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
           "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8")}
@@ -71,6 +72,7 @@ class Job:
 class Credential:
     digest: str
     jobs: frozenset[str]
+    telemetry: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,12 +119,13 @@ def load_configuration(path):
     _require(type(document["credentials"]) is list and 1 <= len(document["credentials"]) <= 16)
     credentials, hashes = [], set()
     for row in document["credentials"]:
-        _require(type(row) is dict and set(row) == {"token_sha256", "jobs"})
+        _require(type(row) is dict and set(row) in ({"token_sha256", "jobs"}, {"token_sha256", "jobs", "telemetry"})
+                 and type(row.get("telemetry",False)) is bool)
         digest, grants = row["token_sha256"], row["jobs"]
         _require(type(digest) is str and re.fullmatch("[a-f0-9]{64}", digest) is not None
                  and digest not in hashes and type(grants) is list and 1 <= len(grants) <= 64
                  and all(_id(g) and g in identifiers for g in grants) and len(set(grants)) == len(grants))
-        credentials.append(Credential(digest, frozenset(grants)))
+        credentials.append(Credential(digest, frozenset(grants), row.get("telemetry",False)))
         hashes.add(digest)
     return Configuration(tuple(jobs), tuple(credentials))
 
@@ -215,10 +218,11 @@ class LocalServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     daemon_threads = False
     request_queue_size = 8
 
-    def __init__(self, configuration, port=8765, *, dashboard=False):
+    def __init__(self, configuration, port=8765, *, dashboard=False, telemetry=False):
         if sys.platform != "linux" or type(port) is not int or not 0 <= port <= 65535:
             raise ValueError("unsupported_api_platform_or_port")
         self.configuration = configuration
+        self.telemetry = Collector() if telemetry else None
         self.dashboard = dashboard
         self.assets = {route: (read_regular_file(Path(__file__).with_name(name), Limits(max_bytes=131072)), mime)
                        for route, (name, mime) in ASSETS.items()} if dashboard else {}
@@ -257,6 +261,8 @@ class LocalServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
             if not self.slots.acquire(blocking=False):
                 raise ApiError(503, "service_busy")
         except ApiError as exc:
+            with collect(self.telemetry):
+                observe("api_admission",lambda: exc.status,http_outcome)
             try:
                 request.settimeout(0.2)
                 _send(request, exc.status, _error(exc.code))
@@ -369,6 +375,15 @@ class Handler(socketserver.BaseRequestHandler):
         if method == "GET":
             if headers.get("content-length", "0") != "0" or body:
                 raise ApiError(400, "unexpected_body")
+            if path in ("/v1/telemetry","/v1/telemetry/prometheus"):
+                if self.server.telemetry is None:
+                    raise ApiError(404,"route_not_found")
+                if not credential.telemetry:
+                    raise ApiError(403,"telemetry_not_authorized")
+                if path.endswith("/prometheus"):
+                    return 200,(self.server.telemetry.prometheus().encode("ascii"),"text/plain; version=0.0.4; charset=utf-8")
+                from .reporting import render_operational
+                return 200, render_operational(self.server.telemetry)
             if self.server.dashboard and path == "/v1/jobs":
                 return 200, {"schema_version":"aap-dashboard-jobs/1", "dispatch_authorized":False,
                              "jobs":[{"id":j.identifier, "operation":j.operation} for j in self.server.configuration.jobs
@@ -408,13 +423,35 @@ class Handler(socketserver.BaseRequestHandler):
             raise ApiError(403, "job_not_authorized")
         if audit:
             from .reporting import audit_assessment, report_manifest
-            status, result = execute_job(job)
+            status, result = self._observed_job(job)
             report = audit_assessment(result)
             return status, {"schema_version":"aap-audit-response/1","dispatch_authorized":False,
                             "report":report,"manifest":report_manifest(report)}
-        return execute_job(job, trace=True) if trace else execute_job(job)
+        return self._observed_job(job,trace=trace)
+
+    def _observed_job(self, job, *, trace=False):
+        def run():
+            try:
+                return execute_job(job, trace=True) if trace else execute_job(job)
+            except ApiError as exc:
+                return exc.status,_error(exc.code)
+        def classify(pair):
+            status,value=pair
+            if not trace and value.get("schema_version")=="aap-sdk-result/1":
+                return assessment_outcome(value)
+            if trace and value.get("schema_version")=="aap-dashboard-trace/1":
+                return {1:"rejected",2:"invalid",3:"advisory",4:"error"}[value["exit_code"]]
+            return http_outcome(status)
+        result=observe("trace" if trace else job.operation,run,classify)
+        if result[1].get("schema_version")=="aap-api-error/1":
+            raise ApiError(result[0],result[1]["error"])
+        return result
 
     def handle(self):
+        with collect(self.server.telemetry):
+            observe("api",self._respond,http_outcome)
+
+    def _respond(self):
         try:
             status, document = self._request()
         except ApiError as exc:
@@ -426,12 +463,13 @@ class Handler(socketserver.BaseRequestHandler):
             _send(self.request, status, document)
         except OSError:
             pass
+        return status
 
 
-def serve_api(config_path, port=8765, *, dashboard=False):
+def serve_api(config_path, port=8765, *, dashboard=False, telemetry=False):
     try:
         configuration = load_configuration(config_path)
-        with LocalServer(configuration, port, dashboard=dashboard) as server:
+        with LocalServer(configuration, port, dashboard=dashboard, telemetry=telemetry) as server:
             print("aap:local_api_ready:" + str(server.server_address[1]), file=sys.stderr, flush=True)
             server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:

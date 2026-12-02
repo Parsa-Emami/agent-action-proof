@@ -173,7 +173,7 @@ class LocalAPITests(unittest.TestCase):
 
     def test_configuration_strict_and_openapi(self):
         document = json.loads((ROOT/"spec/aap17/openapi.json").read_text())
-        self.assertEqual(set(document["paths"]),{"/v1/"+op for op in (*api.OPERATIONS,"health","readiness","audit")})
+        self.assertEqual(set(document["paths"]),{"/v1/"+op for op in (*api.OPERATIONS,"health","readiness","audit","telemetry","telemetry/prometheus")})
         self.assertEqual(document["security"],[{"localBearer":[]}])
         self.config["jobs"][0]["parameters"]["input"] = "../../etc/passwd"
         self.path.write_text(json.dumps(self.config))

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 MODULES = ("__init__", "__main__", "adapters", "approval", "canonical", "cli",
            "contracts", "domain", "evidence", "gateway", "optional_interfaces",
            "persistence", "policy", "release_governance", "reporting", "sdk",
-           "trust", "verification")
+           "trust", "verification", "telemetry")
 NAME = "agent_action_proof"
 
 
@@ -37,7 +37,7 @@ def _project():
         "license-files": ["LICENSE"], "dependencies": [], "scripts": {"aap": "aap.cli:main"}
     }:
         raise ValueError("unreviewed packaging metadata")
-    if version != "0.1.0.dev19":
+    if version != "0.1.0.dev20":
         raise ValueError("unreviewed version")
     return p
 

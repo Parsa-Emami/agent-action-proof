@@ -16,14 +16,15 @@ class SafeParser(argparse.ArgumentParser):
         raise CliError()
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.")
     from . import sdk
-    parser.add_argument("--version", action="version", version="aap 0.1.0.dev19 (SDK API 1)")
+    parser.add_argument("--version", action="version", version="aap 0.1.0.dev20 (SDK API 1)")
     commands = parser.add_subparsers(dest="command", required=True)
     service = commands.add_parser("serve-api", help="Opt-in local read-only verification service")
     service.add_argument("--config", required=True, type=Path)
     service.add_argument("--port", type=int, default=8765)
+    service.add_argument("--telemetry", action="store_true", help="Enable local process-memory telemetry")
     service.add_argument("--dashboard", action="store_true", help="Enable local read-only browser workspace")
     trace = commands.add_parser("dashboard-trace", help="Redacted signed journal projection")
     for flag in ("bundle", "scope", "attestation", "evidence-trust", "anchor"):
@@ -125,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.command == "serve-api":
         from .optional_interfaces import serve_api
-        return serve_api(args.config, args.port, dashboard=args.dashboard)
+        return serve_api(args.config, args.port, dashboard=args.dashboard, telemetry=args.telemetry)
     if args.command == "dashboard-trace":
         from .verification import dashboard_trace_files
         result = dashboard_trace_files(args.bundle, args.scope, args.attestation, args.evidence_trust, args.anchor)
@@ -332,3 +333,28 @@ def run_agent(args):
                       "exit_code": receipt.exit_code, "external_effects": False,
                       "independently_verified": False}, sort_keys=True))
     return receipt.exit_code
+
+
+
+def main(argv: list[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if not arguments or arguments[0] != "--telemetry-format":
+        return _main(arguments)
+    if len(arguments)<3 or arguments[1] not in ("json","jsonl","prometheus") or arguments[2]=="serve-api":
+        print("aap:invalid_telemetry_option",file=sys.stderr)
+        return 2
+    from .telemetry import Collector, collect
+    collector = Collector()
+    with collect(collector):
+        try:
+            return _main(arguments[2:])
+        finally:
+            try:
+                if arguments[1]=="prometheus":
+                    sys.stderr.write(collector.prometheus())
+                elif arguments[1]=="jsonl":
+                    sys.stderr.write(collector.logs())
+                else:
+                    sys.stderr.write(json.dumps(collector.snapshot(),sort_keys=True,separators=(",",":"))+"\n")
+            except Exception:
+                pass

@@ -17,6 +17,7 @@ function clearReport() {
   $("timeline").replaceChildren(); $("chains").replaceChildren(); $("checkpoints").replaceChildren(); renderRows();
 }
 function reset() {
+  $("telemetry-rows").replaceChildren();$("telemetry-alerts").replaceChildren();$("telemetry-state").textContent="Not observed.";$("refresh-telemetry").disabled=true;
   generation++; importGeneration++; if(active)active.abort(); active=null; token=""; jobs=[]; $("token").value="";
   $("connection").textContent="Disconnected"; $("job-count").textContent="—";
   $("session-status").textContent="No session is active."; $("job").replaceChildren(new Option("Connect to list jobs",""));
@@ -26,6 +27,7 @@ function reset() {
 }
 function updateButtons() {
   const job=jobs.find(j=>j.id===$("job").value);
+  $("refresh-telemetry").disabled=!token||!!active||$("connection").textContent!=="Connected";
   $("run").disabled=!job||!!active; $("run-audit").disabled=!job||!!active; $("run-trace").disabled=!job||job.operation!=="replay"||!!active;
 }
 async function request(path, body, signal) {
@@ -138,3 +140,19 @@ function displayAudit(value,operation){
   for(const row of r.findings.slice(0,64)){el("li",code(row.code)+" · "+code(row.classification)+" · "+code(row.severity)+" · "+num(row.occurrences)+" observations",list);}
   el("p","Unsigned integrity manifest · content fingerprint only",parent);
 }
+
+
+$("refresh-telemetry").addEventListener("click",async()=>{
+  if(!token||active)return;
+  const g=generation;active=new AbortController();updateButtons();
+  $("telemetry-state").textContent="Loading local observations…";$("telemetry-rows").replaceChildren();$("telemetry-alerts").replaceChildren();
+  try{
+    const value=await request("/v1/telemetry",null,active.signal);
+    if(g!==generation)return;
+    if(value.schema_version!=="aap-local-telemetry/1"||value.scope!=="process_local"||!Array.isArray(value.metrics)||value.metrics.length>14||!Array.isArray(value.alerts)||value.alerts.length>43)throw new Error("contract");
+    $("telemetry-state").textContent=code(value.health)+" · process lifetime counts · no readiness proof";
+    for(const row of value.metrics)tableRow($("telemetry-rows"),[code(row.operation),num(row.count),num(row.failure_count),num(row.failure_rate_basis_points)]);
+    for(const alert of value.alerts)el("li",code(alert.operation)+" · "+code(alert.code),$("telemetry-alerts"));
+  }catch(error){if(g===generation)$("telemetry-state").textContent=failure(error);}
+  finally{if(g===generation){active=null;updateButtons();}}
+});

@@ -141,7 +141,8 @@
         "M07",
         "M08",
         "M11",
-        "M03"
+        "M03",
+        "M17"
       ],
       "requirements": [
         "FR-06",
@@ -166,7 +167,8 @@
       "name": "reporting",
       "responsibility": "Redacted unified audit reports, deterministic exports, advisory findings and comparison",
       "depends_on": [
-        "M02"
+        "M02",
+        "M17"
       ],
       "requirements": [
         "FR-11",
@@ -188,7 +190,8 @@
         "M02",
         "M11",
         "M16",
-        "M14"
+        "M14",
+        "M17"
       ],
       "requirements": [
         "FR-13",
@@ -202,7 +205,8 @@
       "depends_on": [
         "M01",
         "M16",
-        "M12"
+        "M12",
+        "M17"
       ],
       "requirements": [
         "FR-15"
@@ -227,11 +231,23 @@
       "responsibility": "Versioned read-only public Python facade and immutable advisory report",
       "depends_on": [
         "M09",
-        "M12"
+        "M12",
+        "M17"
       ],
       "requirements": [
         "FR-13",
         "FR-11",
+        "NFR-03"
+      ]
+    },
+    {
+      "id": "M17",
+      "name": "telemetry",
+      "responsibility": "Opt-in bounded process-local metrics, traces and privacy-preserving export",
+      "depends_on": [],
+      "requirements": [
+        "FR-16",
+        "NFR-01",
         "NFR-03"
       ]
     }
