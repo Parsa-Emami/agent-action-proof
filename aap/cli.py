@@ -19,8 +19,11 @@ class SafeParser(argparse.ArgumentParser):
 def main(argv: list[str] | None = None) -> int:
     parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.")
     from . import sdk
-    parser.add_argument("--version", action="version", version="aap 0.1.0.dev16 (SDK API 1)")
+    parser.add_argument("--version", action="version", version="aap 0.1.0.dev17 (SDK API 1)")
     commands = parser.add_subparsers(dest="command", required=True)
+    service = commands.add_parser("serve-api", help="Opt-in local read-only verification service")
+    service.add_argument("--config", required=True, type=Path)
+    service.add_argument("--port", type=int, default=8765)
     report = commands.add_parser("report", help="Versioned advisory SDK reports")
     operations = report.add_subparsers(dest="operation", required=True)
     for name in ("inspect", "policy", "identity", "approval", "evidence", "replay", "risk"):
@@ -106,6 +109,9 @@ def main(argv: list[str] | None = None) -> int:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
+    if args.command == "serve-api":
+        from .optional_interfaces import serve_api
+        return serve_api(args.config, args.port)
     if args.command == "report":
         if args.operation == "inspect":
             result = sdk.inspect(args.input, config=args.config)

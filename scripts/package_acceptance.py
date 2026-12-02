@@ -93,18 +93,18 @@ assert not r.dispatch_authorized
             before = {p.name: p.read_bytes() for p in signed.iterdir()}
             run([python,"-I","-c",code,signed],work)
             assert before == {p.name: p.read_bytes() for p in signed.iterdir()}
-            print("AAP-16 installed signed SDK operations: 6/6 PASS", artifact.name)
-            print("AAP-16 clean offline installation:", artifact.name, "PASS")
-        print("AAP-16 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
+            print("AAP-17 installed signed SDK operations: 6/6 PASS", artifact.name)
+            print("AAP-17 clean offline installation:", artifact.name, "PASS")
+        print("AAP-17 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
         if sys.argv[1:] == ["--retain"]:
-            target = ROOT / "dist" / "aap16"
+            target = ROOT / "dist" / "aap17"
             target.mkdir(parents=True, exist_ok=False)
             hashes = []
             for artifact in (wheel, sdist):
                 shutil.copyfile(artifact, target / artifact.name)
                 digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 hashes.append(digest + "  " + artifact.name)
-                print("AAP-16 SHA256:", hashes[-1])
+                print("AAP-17 SHA256:", hashes[-1])
             (target / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="ascii")
 
 

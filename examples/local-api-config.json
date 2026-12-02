@@ -1,0 +1,22 @@
+{
+  "schema_version": "aap-local-api-config/1",
+  "jobs": [
+    {
+      "id": "policy-demo",
+      "operation": "policy",
+      "parameters": {
+        "input": "/private/aap/evidence.json",
+        "expected-revision": "replace-with-operator-revision",
+        "expected-digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ],
+  "credentials": [
+    {
+      "token_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "jobs": [
+        "policy-demo"
+      ]
+    }
+  ]
+}
