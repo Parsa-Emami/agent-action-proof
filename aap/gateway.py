@@ -6,6 +6,7 @@ from threading import Lock
 
 from .adapters import REGISTRY, InertAdapter
 from .canonical import digest
+from .telemetry import instrument, gateway_outcome
 from .contracts import Limits, FoundationError, parse_object
 from .domain import ApprovalAssessment, ApprovalReason, AdapterReceipt
 from .persistence import claim_dispatch, finish_dispatch, wall_time
@@ -81,6 +82,7 @@ class Gateway:
             return ApprovalAssessment(ApprovalReason.TIME)
         return result
 
+    @instrument("gateway_call", gateway_outcome)
     def _call(self, params):
         if self.calls >= MAX_CALLS:
             return _tool_error("rate_limited")
@@ -119,6 +121,7 @@ class Gateway:
             return _tool_error("outcome_unknown")
         return {"content": [{"type": "text", "text": receipt}], "isError": False}
 
+    @instrument("gateway_frame", gateway_outcome)
     def handle(self, raw):
         if not self.lock.acquire(blocking=False):
             return _error(None, -32000, "session_busy")

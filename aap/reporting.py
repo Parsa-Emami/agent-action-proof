@@ -635,3 +635,11 @@ def verify_report_manifest(report, manifest, expected_digest):
     return {"schema_version":"aap-report-integrity-check/1","content_matches":manifest==actual
             and type(expected_digest) is str and actual["report_digest"]==expected_digest,
             "independent_provenance_verified":False,"dispatch_authorized":False}
+
+
+def render_operational(collector):
+    from .telemetry import VERSION
+    result = collector.snapshot()
+    if result["schema_version"] != VERSION or result["dispatch_authorized"] is not False:
+        raise ValueError("invalid_telemetry")
+    return result

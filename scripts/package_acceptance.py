@@ -33,11 +33,11 @@ def installed_api(executable, work, signed):
               "jobs":[{"id":"policy","operation":"policy","parameters":{
                   "input":str(signed / "bundle.json"), "expected-revision":trust["policy_revision"],
                   "expected-digest":trust["policy_digest"]}}],
-              "credentials":[{"token_sha256":hashlib.sha256(token.encode()).hexdigest(),"jobs":["policy"]}]}
+              "credentials":[{"token_sha256":hashlib.sha256(token.encode()).hexdigest(),"jobs":["policy"],"telemetry":True}]}
     path = work / "installed-api.json"
     path.write_text(json.dumps(config))
     path.chmod(0o600)
-    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0","--dashboard"],
+    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0","--dashboard","--telemetry"],
                                cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, env={"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C"})
     try:
@@ -77,7 +77,16 @@ def installed_api(executable, work, signed):
             assert value["manifest"]["signed"] is False
         finally:
             connection.close()
-        print("AAP-19 installed dashboard, audit and loopback API policy: PASS")
+        connection=http.client.HTTPConnection("127.0.0.1",port,timeout=15)
+        try:
+            connection.request("GET","/v1/telemetry",headers={"Authorization":"Bearer "+token})
+            response=connection.getresponse()
+            value=json.loads(response.read())
+            assert response.status==200 and value["scope"]=="process_local"
+            assert any(r["operation"]=="policy" and r["count"]==2 for r in value["metrics"])
+        finally:
+            connection.close()
+        print("AAP-20 installed dashboard, audit, telemetry and loopback API policy: PASS")
     finally:
         process.terminate()
         try:
@@ -160,18 +169,18 @@ assert not r.dispatch_authorized
             run([python,"-I","-c",code,signed],work)
             assert before == {p.name: p.read_bytes() for p in signed.iterdir()}
             installed_api(executable,work,signed)
-            print("AAP-19 installed signed SDK operations: 6/6 PASS", artifact.name)
-            print("AAP-19 clean offline installation:", artifact.name, "PASS")
-        print("AAP-19 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
+            print("AAP-20 installed signed SDK operations: 6/6 PASS", artifact.name)
+            print("AAP-20 clean offline installation:", artifact.name, "PASS")
+        print("AAP-20 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
         if sys.argv[1:] == ["--retain"]:
-            target = ROOT / "dist" / "aap19"
+            target = ROOT / "dist" / "aap20"
             target.mkdir(parents=True, exist_ok=False)
             hashes = []
             for artifact in (wheel, sdist):
                 shutil.copyfile(artifact, target / artifact.name)
                 digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 hashes.append(digest + "  " + artifact.name)
-                print("AAP-19 SHA256:", hashes[-1])
+                print("AAP-20 SHA256:", hashes[-1])
             (target / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="ascii")
 
 

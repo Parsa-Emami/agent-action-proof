@@ -132,3 +132,7 @@ AAP-17 merged 993e5be. See [dashboard](dashboard.md); opt-in only, no tool execu
 ## AAP-19 unified audit reporting
 
 AAP-18 merged 3988dff. See [audit reporting](audit-reporting.md); advisory only, independent review remains open.
+
+## AAP-20 local observability
+
+AAP-19 merged b794bd5. See [observability](observability.md). No external telemetry transmission; independent production review remains open.

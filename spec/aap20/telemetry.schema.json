@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scope",
+    "dispatch_authorized",
+    "production_certified",
+    "verification_readiness_proven",
+    "retention",
+    "bucket_bounds_ms",
+    "metrics",
+    "traces",
+    "dropped_observations",
+    "alerts",
+    "health"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aap-local-telemetry/1"
+    },
+    "scope": {
+      "const": "process_local"
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "production_certified": {
+      "const": false
+    },
+    "verification_readiness_proven": {
+      "const": false
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_limit",
+        "trace_ttl_seconds",
+        "storage",
+        "counter_scope"
+      ],
+      "properties": {
+        "trace_limit": {
+          "const": 128
+        },
+        "trace_ttl_seconds": {
+          "const": 300
+        },
+        "storage": {
+          "const": "memory_only"
+        },
+        "counter_scope": {
+          "const": "process_lifetime"
+        }
+      }
+    },
+    "bucket_bounds_ms": {
+      "const": [
+        1,
+        5,
+        10,
+        25,
+        50,
+        100,
+        250,
+        500,
+        1000,
+        5000,
+        15000,
+        45000
+      ]
+    },
+    "metrics": {
+      "type": "array",
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "count",
+          "duration_ms_sum",
+          "buckets",
+          "outcomes",
+          "failure_count",
+          "failure_rate_basis_points"
+        ],
+        "properties": {
+          "operation": {
+            "enum": [
+              "inspect",
+              "policy",
+              "identity",
+              "approval",
+              "evidence",
+              "replay",
+              "risk",
+              "gateway_frame",
+              "gateway_call",
+              "api",
+              "api_admission",
+              "audit",
+              "trace",
+              "report_export"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "duration_ms_sum": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000000000000
+          },
+          "buckets": {
+            "type": "array",
+            "minItems": 13,
+            "maxItems": 13,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "outcomes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "advisory",
+              "verified",
+              "matched",
+              "mixed",
+              "rejected",
+              "invalid",
+              "error",
+              "timeout",
+              "limited",
+              "completed",
+              "unknown"
+            ],
+            "properties": {
+              "advisory": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "verified": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "matched": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "mixed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "invalid": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "error": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "limited": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            }
+          },
+          "failure_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "failure_rate_basis_points": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      }
+    },
+    "traces": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "trace_id",
+          "span_id",
+          "parent_span_id",
+          "operation",
+          "outcome",
+          "duration_ms"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "aap-telemetry-span/1"
+          },
+          "trace_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "span_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "parent_span_id": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{16}$"
+              }
+            ]
+          },
+          "operation": {
+            "enum": [
+              "inspect",
+              "policy",
+              "identity",
+              "approval",
+              "evidence",
+              "replay",
+              "risk",
+              "gateway_frame",
+              "gateway_call",
+              "api",
+              "api_admission",
+              "audit",
+              "trace",
+              "report_export"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "advisory",
+              "verified",
+              "matched",
+              "mixed",
+              "rejected",
+              "invalid",
+              "error",
+              "timeout",
+              "limited",
+              "completed",
+              "unknown"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600000
+          }
+        }
+      }
+    },
+    "dropped_observations": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "alerts": {
+      "type": "array",
+      "maxItems": 43,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "code"
+        ],
+        "properties": {
+          "operation": {
+            "enum": [
+              "inspect",
+              "policy",
+              "identity",
+              "approval",
+              "evidence",
+              "replay",
+              "risk",
+              "gateway_frame",
+              "gateway_call",
+              "api",
+              "api_admission",
+              "audit",
+              "trace",
+              "report_export",
+              "collector"
+            ]
+          },
+          "code": {
+            "enum": [
+              "elevated_operational_failures",
+              "repeated_resource_limits",
+              "repeated_verification_rejections",
+              "synthetic_outcome_unconfirmed",
+              "observations_dropped"
+            ]
+          }
+        }
+      }
+    },
+    "health": {
+      "enum": [
+        "attention",
+        "observed",
+        "not_observed"
+      ]
+    }
+  }
+}
