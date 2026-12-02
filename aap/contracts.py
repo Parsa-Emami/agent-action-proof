@@ -63,14 +63,22 @@ EVIDENCE_VERSION = "1.0-draft"
 CONFIG_VERSION = "aap-foundation-config/1"
 
 
-def read_regular_file(path: Path, limits: Limits = DEFAULT_LIMITS) -> bytes:
+def read_regular_file(path: Path, limits: Limits = DEFAULT_LIMITS, *, private: bool = False) -> bytes:
     if not hasattr(os, "O_PATH") or not hasattr(os, "O_NOFOLLOW") or not os.path.isdir("/proc/self/fd"):
         raise FoundationError(ErrorCode.UNSUPPORTED_PLATFORM)
     anchor = reader = None
     try:
+        if private:
+            parent = Path(path).absolute().parent
+            info = parent.lstat()
+            if (parent.resolve(strict=True) != parent or not stat.S_ISDIR(info.st_mode)
+                    or info.st_uid != os.getuid() or info.st_mode & 0o077):
+                raise FoundationError(ErrorCode.INPUT_NOT_REGULAR)
         anchor = os.open(path, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
         initial = os.fstat(anchor)
         if not stat.S_ISREG(initial.st_mode):
+            raise FoundationError(ErrorCode.INPUT_NOT_REGULAR)
+        if private and (initial.st_uid != os.getuid() or initial.st_mode & 0o077 or initial.st_nlink != 1):
             raise FoundationError(ErrorCode.INPUT_NOT_REGULAR)
         if initial.st_size > limits.max_bytes:
             raise FoundationError(ErrorCode.INPUT_TOO_LARGE)

@@ -47,8 +47,9 @@ def _tool_error(reason):
 
 
 class Gateway:
-    def __init__(self, inputs, fingerprint, store, request_id, *, clock=wall_time, monotonic=time.monotonic, source_adapter="mcp"):
+    def __init__(self, inputs, fingerprint, store, request_id, *, clock=wall_time, monotonic=time.monotonic, source_adapter="mcp", journal_pin=None):
         self.source_adapter = source_adapter
+        self.journal_pin = journal_pin
         self.inputs = inputs
         self.fingerprint = fingerprint
         self.store = store
@@ -104,7 +105,7 @@ class Gateway:
 
         result = claim_dispatch(self.store, self.fingerprint, self.inputs.claim(),
                                 lambda now: self._assessment(now, deadline),
-                                clock=self.clock, before_commit=before_commit, adapter=self.source_adapter)
+                                clock=self.clock, before_commit=before_commit, adapter=self.source_adapter, journal_pin=self.journal_pin)
         if result.reason is not ApprovalReason.DISPATCH_CLAIMED:
             return _tool_error(result.reason.value)
         try:
@@ -144,7 +145,7 @@ class Gateway:
         method = message["method"]
         params = message.get("params", {})
         if "id" not in message:
-            if method == "notifications/initialized" and self.phase == "initializing" and params == {}:
+            if method == "notifications/initialized" and self.phase == "initializing" and type(params) is dict and params == {}:
                 self.phase = "ready"
             return None
         identifier = message["id"]

@@ -1,4 +1,5 @@
 import json
+import re
 import secrets
 import threading
 import time
@@ -36,7 +37,9 @@ class Collector:
             self._spans.popleft()
 
     def _record(self, operation, outcome, start, trace_id, span_id, parent_id):
-        if operation not in OPERATIONS or outcome not in OUTCOMES:
+        if (type(operation) is not str or operation not in OPERATIONS or type(outcome) is not str
+                or outcome not in OUTCOMES or not _valid_id(trace_id,32) or not _valid_id(span_id,16)
+                or (parent_id is not None and not _valid_id(parent_id,16))):
             return
         with self._lock:
             now = self._clock()
@@ -119,6 +122,10 @@ class Collector:
     def logs(self):
         return "".join(json.dumps(row,sort_keys=True,separators=(",",":"))+"\n"
                        for row in self.snapshot()["traces"])
+
+
+def _valid_id(value,length):
+    return type(value) is str and re.fullmatch("[a-f0-9]{"+str(length)+"}",value) is not None and any(c!="0" for c in value)
 
 
 def _seconds(ms):

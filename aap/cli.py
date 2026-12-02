@@ -91,6 +91,7 @@ def _main(argv: list[str] | None = None) -> int:
     for flag in ("input", "trust-config", "approval-trust", "proof", "approval", "store"):
         gateway.add_argument("--" + flag, required=True, type=Path)
     gateway.add_argument("--request-id", required=True)
+    gateway.add_argument("--journal-anchor", type=Path)
     audit = commands.add_parser("export-journal", help="Export local audit evidence; never a verified security verdict")
     audit.add_argument("--store", required=True, type=Path)
     reconcile = commands.add_parser("reconcile-journal", help="Mark pending local outcomes unknown; operator must stop all gateway processes")
@@ -118,6 +119,7 @@ def _main(argv: list[str] | None = None) -> int:
     for flag in ("agent-call", "input", "trust-config", "approval-trust", "proof", "approval", "store"):
         agent.add_argument("--" + flag, required=True, type=Path)
     agent.add_argument("--request-id", required=True)
+    agent.add_argument("--journal-anchor", type=Path)
     try:
         args = parser.parse_args(argv)
     except CliError:
@@ -253,7 +255,7 @@ def _main(argv: list[str] | None = None) -> int:
             from .gateway import Gateway, serve
             inputs, fingerprint = load_approval_inputs(args.input, args.trust_config, args.approval_trust,
                                                        args.proof, args.approval)
-            return serve(Gateway(inputs, fingerprint, args.store, args.request_id), sys.stdin.fileno(), sys.stdout)
+            return serve(Gateway(inputs, fingerprint, args.store, args.request_id, journal_pin=_load_pin(args.journal_anchor)), sys.stdin.fileno(), sys.stdout)
         except Exception:
             print("aap:gateway_failed", file=sys.stderr)
             return 4
@@ -312,6 +314,8 @@ def run_agent(args):
                 if flag != "request-id":
                     value = str(value.absolute())
                 command.extend(["--" + flag, value])
+            if args.journal_anchor is not None:
+                command.extend(["--journal-anchor", str(args.journal_anchor.absolute())])
             process = subprocess.Popen(command, cwd=Path(__file__).resolve().parents[1],
                                        env={"LANG": "C", "LC_ALL": "C"},
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -320,7 +324,7 @@ def run_agent(args):
         else:
             inputs, fingerprint = load_approval_inputs(args.input, args.trust_config, args.approval_trust,
                                                        args.proof, args.approval)
-            transport = LocalTransport(Gateway(inputs, fingerprint, args.store, args.request_id, source_adapter=args.adapter))
+            transport = LocalTransport(Gateway(inputs, fingerprint, args.store, args.request_id, source_adapter=args.adapter, journal_pin=_load_pin(args.journal_anchor)))
         receipt = AgentSession(transport).run(call)
     except FoundationError as exc:
         error = approval_error(exc)
@@ -336,8 +340,52 @@ def run_agent(args):
 
 
 
+def _load_pin(path):
+    if path is None:
+        return None
+    from .contracts import read_regular_file, parse_object, Limits
+    import re
+    limits=Limits(max_bytes=4096,max_nodes=32,max_depth=4)
+    anchor=parse_object(read_regular_file(path,limits,private=True),limits)
+    if (set(anchor)!={"schema_version","journal_id","index","sequence","head","checkpoint_digest"}
+            or anchor["schema_version"]!="aap-external-anchor/1"
+            or type(anchor["sequence"]) is not int or not 1<=anchor["sequence"]<=10000
+            or type(anchor["index"]) is not int or not 1<=anchor["index"]<=64
+            or type(anchor["journal_id"]) is not str or not re.fullmatch("[A-Za-z0-9_-]{1,128}",anchor["journal_id"])
+            or any(type(anchor[key]) is not str or not re.fullmatch("sha256:[a-f0-9]{64}",anchor[key])
+                   for key in ("head","checkpoint_digest"))):
+        raise ValueError("invalid_anchor")
+    return anchor["sequence"], anchor["head"]
+
+
+def _restrict_worker():
+    import ctypes
+    import os
+    import resource
+    if sys.platform != "linux":
+        raise ValueError("unsupported worker platform")
+    libc=ctypes.CDLL(None,use_errno=True)
+    if libc.prctl(38,1,0,0,0)!=0 or libc.prctl(39,0,0,0,0)!=1:
+        raise OSError("no_new_privs unavailable")
+    for key, ceiling in ((resource.RLIMIT_CORE,0),(resource.RLIMIT_AS,512*1024*1024),
+                         (resource.RLIMIT_CPU,40),(resource.RLIMIT_NOFILE,64),
+                         (resource.RLIMIT_FSIZE,2*1024*1024)):
+        soft,hard=resource.getrlimit(key)
+        target=min(v for v in (ceiling,soft,hard) if v!=resource.RLIM_INFINITY)
+        resource.setrlimit(key,(target,target))
+    os.umask(0o077)
+
+
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == "--internal-verification-worker":
+        if len(arguments)<2 or arguments[1] not in ("report","dashboard-trace"):
+            return 2
+        try:
+            _restrict_worker()
+        except (OSError,ValueError,ImportError):
+            return 4
+        return _main(arguments[1:])
     if not arguments or arguments[0] != "--telemetry-format":
         return _main(arguments)
     if len(arguments)<3 or arguments[1] not in ("json","jsonl","prometheus") or arguments[2]=="serve-api":

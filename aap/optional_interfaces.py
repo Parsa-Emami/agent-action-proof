@@ -91,7 +91,7 @@ def _id(value):
 
 
 def load_configuration(path):
-    raw = read_regular_file(path, Limits(max_bytes=131072, max_nodes=8192))
+    raw = read_regular_file(path, Limits(max_bytes=131072, max_nodes=8192), private=True)
     document = parse_object(raw, Limits(max_bytes=131072, max_nodes=8192))
     _require(set(document) == {"schema_version", "jobs", "credentials"}
              and document["schema_version"] == CONFIG_VERSION)
@@ -204,7 +204,7 @@ def _collect_worker(process):
 def execute_job(job, *, trace=False):
     root = Path(__file__).resolve().parents[1]
     process = subprocess.Popen(
-        [sys.executable, "-E", "-s", "-B", "-m", "aap", *(["dashboard-trace"] if trace else ["report", job.operation]), *job.arguments],
+        [sys.executable, "-E", "-s", "-B", "-m", "aap", "--internal-verification-worker", *(["dashboard-trace"] if trace else ["report", job.operation]), *job.arguments],
         cwd=root, env={"LANG":"C", "LC_ALL":"C", "PATH":"/usr/bin:/bin"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         start_new_session=True, close_fds=True)
@@ -292,6 +292,7 @@ def _send(connection, status, document):
         headers = ["HTTP/1.1 200 OK", "Content-Type: " + mime, "Content-Length: " + str(len(data)),
                    "Connection: close", "Cache-Control: no-store", "X-Content-Type-Options: nosniff",
                    "X-Frame-Options: DENY", "Referrer-Policy: no-referrer",
+                   "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
                    "Cross-Origin-Resource-Policy: same-origin", "Content-Security-Policy: " + DASHBOARD_CSP]
         connection.sendall(("\r\n".join(headers) + "\r\n\r\n").encode("ascii") + data)
         return
@@ -361,6 +362,8 @@ class Handler(socketserver.BaseRequestHandler):
                 raise ApiError(403, "cross_origin_rejected")
             if "origin" in headers and headers["origin"] != "http://127.0.0.1:" + str(self.server.server_address[1]):
                 raise ApiError(403, "cross_origin_rejected")
+        if headers.get("connection","close").lower() not in ("close","keep-alive"):
+            raise ApiError(400, "invalid_http_request")
         if set(headers) - allowed:
             raise ApiError(403, "unsupported_header")
         if headers.get("host") != "127.0.0.1:" + str(self.server.server_address[1]):

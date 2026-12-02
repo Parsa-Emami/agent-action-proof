@@ -51,6 +51,7 @@ class LocalAPITests(unittest.TestCase):
                                       {"token_sha256":hashlib.sha256(self.restricted.encode()).hexdigest(),"jobs":["policy"]}]}
         self.path = root / "api.json"
         self.path.write_text(json.dumps(self.config))
+        self.path.chmod(0o600)
         self.server = api.LocalServer(api.load_configuration(self.path), 0)
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval":0.02})
