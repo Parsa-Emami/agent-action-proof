@@ -1,3 +1,3 @@
 """AgentActionProof experimental engineering foundation."""
 
-__version__ = "0.1.0.dev11"
+__version__ = "0.1.0.dev13"
