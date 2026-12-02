@@ -34,10 +34,11 @@ async function request(path, body, signal) {
   const headers={Authorization:"Bearer "+token};
   if(body) headers["Content-Type"]="application/json";
   const response=await fetch(path,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined,credentials:"omit",redirect:"error",cache:"no-store",signal});
-  if(response.status===401) throw new Error("authentication");
+  if(response.status===401){reset();$("session-status").textContent="Authentication failed. Reconnect.";throw new Error("authentication");}
   if(response.status===403) throw new Error("authorization");
   if(response.status===429) throw new Error("rate");
   if(![200,422,503].includes(response.status)) throw new Error("request");
+  if(!String(response.headers.get("content-type")).startsWith("application/json"))throw new Error("contract");
   const value=await response.json();
   if(!value || value.dispatch_authorized!==false)throw new Error("contract");
   return value;

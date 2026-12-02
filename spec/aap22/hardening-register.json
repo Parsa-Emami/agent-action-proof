@@ -1,0 +1,247 @@
+{
+  "schema_version": "aap-hardening-register/1",
+  "baseline": "cb455ed180e392f60e91ed2249fd82f055a18925",
+  "production_certified": false,
+  "risks": [
+    {
+      "id": "T01",
+      "boundary": "TB02",
+      "initial_severity": "critical",
+      "control": "private config; external trust provisioning",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T02",
+      "boundary": "TB03",
+      "initial_severity": "critical",
+      "control": "typed proof coherence",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T03",
+      "boundary": "TB04",
+      "initial_severity": "critical",
+      "control": "typed grant coherence",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T04",
+      "boundary": "TB01",
+      "initial_severity": "high",
+      "control": "private bounded reader",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T05",
+      "boundary": "TB05",
+      "initial_severity": "critical",
+      "control": "signed request binding",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T06",
+      "boundary": "TB06",
+      "initial_severity": "critical",
+      "control": "atomic single use; optional prefix",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T07",
+      "boundary": "TB08",
+      "initial_severity": "critical",
+      "control": "journal hash chain",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T08",
+      "boundary": "TB08",
+      "initial_severity": "high",
+      "control": "independent expected prefix",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T09",
+      "boundary": "TB07",
+      "initial_severity": "high",
+      "control": "unknown outcomes quarantined",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T10",
+      "boundary": "TB09",
+      "initial_severity": "high",
+      "control": "fixed report catalog",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T11",
+      "boundary": "TB06",
+      "initial_severity": "high",
+      "control": "private files; no at-rest encryption",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T12",
+      "boundary": "TB01",
+      "initial_severity": "high",
+      "control": "bounded parser and worker resources",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T13",
+      "boundary": "TB06",
+      "initial_severity": "high",
+      "control": "trusted_schema off and existing store",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T14",
+      "boundary": "TB03",
+      "initial_severity": "critical",
+      "control": "inert tools",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T15",
+      "boundary": "TB07",
+      "initial_severity": "critical",
+      "control": "pinned registry",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T16",
+      "boundary": "TB05",
+      "initial_severity": "critical",
+      "control": "deny precedence",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T17",
+      "boundary": "TB03",
+      "initial_severity": "critical",
+      "control": "exact scope binding",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T18",
+      "boundary": "TB10",
+      "initial_severity": "critical",
+      "control": "dependency checks; independent review open",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T19",
+      "boundary": "TB08",
+      "initial_severity": "high",
+      "control": "redaction; low entropy inference remains",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T20",
+      "boundary": "TB04",
+      "initial_severity": "high",
+      "control": "approval binding; real human UI absent",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T21",
+      "boundary": "TB06",
+      "initial_severity": "high",
+      "control": "freshness and trusted clock",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T22",
+      "boundary": "TB07",
+      "initial_severity": "high",
+      "control": "worker limits; no full sandbox",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T23",
+      "boundary": "TB08",
+      "initial_severity": "high",
+      "control": "external trust required",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T24",
+      "boundary": "TB07",
+      "initial_severity": "critical",
+      "control": "delegation intersection",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T25",
+      "boundary": "TB08",
+      "initial_severity": "high",
+      "control": "canonicalization vectors",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T26",
+      "boundary": "TB09",
+      "initial_severity": "high",
+      "control": "CSP and fixed report catalog",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T27",
+      "boundary": "TB03",
+      "initial_severity": "high",
+      "control": "bounded sessions and rates",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T28",
+      "boundary": "TB06",
+      "initial_severity": "critical",
+      "control": "optional pinned prefix; suffix rollback open",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T29",
+      "boundary": "TB08",
+      "initial_severity": "critical",
+      "control": "domain separation",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    },
+    {
+      "id": "T30",
+      "boundary": "TB09",
+      "initial_severity": "critical",
+      "control": "offline dependency gate",
+      "state": "reviewed_candidate",
+      "residual_status": "open"
+    }
+  ]
+}

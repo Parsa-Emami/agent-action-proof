@@ -86,7 +86,7 @@ def installed_api(executable, work, signed):
             assert any(r["operation"]=="policy" and r["count"]==2 for r in value["metrics"])
         finally:
             connection.close()
-        print("AAP-21 installed dashboard, audit, telemetry and loopback API policy: PASS")
+        print("AAP-22 installed dashboard, audit, telemetry and loopback API policy: PASS")
     finally:
         process.terminate()
         try:
@@ -169,18 +169,18 @@ assert not r.dispatch_authorized
             run([python,"-I","-c",code,signed],work)
             assert before == {p.name: p.read_bytes() for p in signed.iterdir()}
             installed_api(executable,work,signed)
-            print("AAP-21 installed signed SDK operations: 6/6 PASS", artifact.name)
-            print("AAP-21 clean offline installation:", artifact.name, "PASS")
-        print("AAP-21 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
+            print("AAP-22 installed signed SDK operations: 6/6 PASS", artifact.name)
+            print("AAP-22 clean offline installation:", artifact.name, "PASS")
+        print("AAP-22 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
         if sys.argv[1:] == ["--retain"]:
-            target = ROOT / "dist" / "aap21"
+            target = ROOT / "dist" / "aap22"
             target.mkdir(parents=True, exist_ok=False)
             hashes = []
             for artifact in (wheel, sdist):
                 shutil.copyfile(artifact, target / artifact.name)
                 digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 hashes.append(digest + "  " + artifact.name)
-                print("AAP-21 SHA256:", hashes[-1])
+                print("AAP-22 SHA256:", hashes[-1])
             (target / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="ascii")
 
 

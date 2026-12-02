@@ -38,6 +38,8 @@ def _metadata(identity, human):
 def _safe_path(path, existing):
     path = Path(path).absolute()
     parent = path.parent.lstat()
+    if path.parent.resolve(strict=True) != path.parent:
+        raise OSError("canonical private directory required")
     if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != os.getuid() or parent.st_mode & 0o077:
         raise OSError("private directory required")
     if existing:
@@ -56,8 +58,12 @@ def _safe_path(path, existing):
 
 
 def _connect(path):
-    connection = sqlite3.connect(path, timeout=2, isolation_level=None)
+    connection = sqlite3.connect(Path(path).absolute().as_uri()+"?mode=rw", uri=True, timeout=2, isolation_level=None)
     try:
+        connection.execute("PRAGMA trusted_schema=OFF")
+        if connection.execute("PRAGMA trusted_schema").fetchone() != (0,):
+            raise sqlite3.DatabaseError("trusted schema unavailable")
+        connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1024*1024)
         connection.execute("PRAGMA busy_timeout=2000")
         connection.execute("PRAGMA foreign_keys=ON")
         connection.execute("PRAGMA recursive_triggers=ON")
@@ -131,7 +137,7 @@ def refresh(path, fingerprint, identity, human, clock=wall_time):
         return ApprovalAssessment(ApprovalReason.STORE)
 
 
-def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, dispatch=False, adapter="direct"):
+def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, dispatch=False, adapter="direct", journal_pin=None):
     if dispatch and adapter not in ADAPTERS:
         return ApprovalAssessment(ApprovalReason.STORE)
     try:
@@ -145,10 +151,13 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
             start = clock()
             if stamp(start) < meta[1]:
                 return ApprovalAssessment(ApprovalReason.CLOCK)
-            if dispatch:
+            if dispatch or journal_pin is not None:
                 _journal_setup(connection)
-                if _journal_snapshot(connection)["assessment"]["status"] == "invalid":
+                report = _journal_snapshot(connection)
+                if report["assessment"]["status"] == "invalid":
                     return ApprovalAssessment(ApprovalReason.STORE)
+                if journal_pin is not None and not _pin_matches(report, journal_pin):
+                    return ApprovalAssessment(ApprovalReason.SNAPSHOT)
             assessment = validate(start)
             if assessment.reason is not ApprovalReason.VERIFIED or assessment.valid_until is None:
                 if dispatch:
@@ -200,11 +209,11 @@ def consume(path, fingerprint, claim, validate, clock=wall_time, before_commit=N
         return ApprovalAssessment(ApprovalReason.STORE)
 
 
-def claim_dispatch(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, adapter="direct"):
-    return consume(path, fingerprint, claim, validate, clock, before_commit, dispatch=True, adapter=adapter)
+def claim_dispatch(path, fingerprint, claim, validate, clock=wall_time, before_commit=None, *, adapter="direct", journal_pin=None):
+    return consume(path, fingerprint, claim, validate, clock, before_commit, dispatch=True, adapter=adapter, journal_pin=journal_pin)
 
 
-def finish_dispatch(path, request_id, state, receipt):
+def finish_dispatch(path, request_id, state, receipt, *, journal_pin=None):
     if state not in {"succeeded", "unknown"} or receipt not in {"synthetic_read", "synthetic_write", "outcome_unknown"}:
         return False
     if (state == "unknown") != (receipt == "outcome_unknown"):
@@ -213,7 +222,8 @@ def finish_dispatch(path, request_id, state, receipt):
         with closing(_connect(_safe_path(path, True))) as connection:
             connection.execute("BEGIN IMMEDIATE")
             _journal_setup(connection)
-            if _journal_snapshot(connection)["assessment"]["status"] == "invalid":
+            report = _journal_snapshot(connection)
+            if report["assessment"]["status"] == "invalid" or (journal_pin is not None and not _pin_matches(report,journal_pin)):
                 return False
             row = connection.execute("SELECT j.attempt,c.request_digest FROM journal_claims j JOIN consumed c ON c.request_id=j.request_id WHERE j.request_id=?", (request_id,)).fetchone()
             if row is None:
@@ -280,6 +290,14 @@ def _unique_fields(pairs):
     return result
 
 
+def _pin_matches(report, pin):
+    if (type(pin) is not tuple or len(pin)!=2 or type(pin[0]) is not int
+            or not 1 <= pin[0] <= MAX_EVENTS or type(pin[1]) is not str):
+        return False
+    events = report["events"]
+    return len(events) >= pin[0] and events[pin[0]-1]["event_digest"] == pin[1]
+
+
 def _journal_snapshot(connection):
     tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     events = []
@@ -287,6 +305,8 @@ def _journal_snapshot(connection):
     legacy = connection.execute("SELECT count(*) FROM consumed").fetchone()[0]
     if ("journal" in tables) != ("journal_claims" in tables):
         raise ValueError("partial journal schema")
+    if "synthetic_dispatch" in tables and "journal" not in tables:
+        raise ValueError("missing dispatch journal")
     if "journal" in tables:
         if connection.execute("SELECT 1 FROM journal WHERE length(body)>4096 LIMIT 1").fetchone():
             raise ValueError("oversized journal row")
@@ -301,9 +321,13 @@ def _journal_snapshot(connection):
         if "synthetic_dispatch" in tables:
             claims = {row[0]: tuple(row[1:]) for row in connection.execute(
                 "SELECT j.attempt,c.request_digest,d.state,d.receipt FROM journal_claims j JOIN consumed c ON c.request_id=j.request_id JOIN synthetic_dispatch d ON d.request_id=j.request_id")}
+        if "synthetic_dispatch" in tables and connection.execute("SELECT count(*) FROM synthetic_dispatch").fetchone()[0] != mapped:
+            raise ValueError("unmapped dispatch state")
         if mapped != len(claims):
             raise ValueError("orphaned claim mapping")
         legacy -= len(claims)
+    if legacy < 0:
+        raise ValueError("invalid legacy count")
     result = inspect_journal(events, claims, legacy)
     return {"schema_version": JOURNAL_VERSION, "events": events, "assessment": result,
             "legacy_unobserved_count": legacy}

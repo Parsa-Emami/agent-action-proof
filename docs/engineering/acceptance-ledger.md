@@ -40,3 +40,5 @@ AAP-11 PR #20 merged as 2ffbc2b after all checks passed. AAP-12A integrated cand
 AAP-13 candidate: [offline replay](offline-replay.md). Historical archive authority, complete legacy replay, independent review and hosted acceptance remain open; no external effect verification.
 
 AAP-12A/13 PR #21 merged 10c1e6e; all checks passed on final head 24ba05c (164 tests, three platform format jobs). AAP-14 submitted on that baseline; new checks pending.
+
+AAP-21 merged cb455ed after 243 tests and performance/browser gates. AAP-22 hardening candidate submitted; production acceptance remains open.

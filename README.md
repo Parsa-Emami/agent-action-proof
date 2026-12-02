@@ -74,3 +74,5 @@ AAP-19: [unified audit reporting](docs/engineering/audit-reporting.md). Use `aap
 AAP-20: [local observability](docs/engineering/observability.md). Opt in with `aap --telemetry-format json report inspect --input evidence.json` (stderr only), or `aap serve-api --config /absolute/private/api.json --telemetry`. No external exporter.
 
 AAP-21: [performance engineering](docs/engineering/performance.md). CI compares a fixed AAP-20 baseline with the candidate on the same runner; synthetic 10,000-event SQLite and signed in-memory evidence workload. No security limit or cryptographic check is relaxed.
+
+AAP-22: [security hardening](docs/engineering/security-hardening.md). API configuration requires owner-only files in a private directory. Linux verification workers enforce kernel resource limits. Optional `--journal-anchor` checks a previously independently verified nonempty journal prefix before synthetic dispatch; it is not a complete rollback-resistant system.
