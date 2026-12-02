@@ -22,18 +22,20 @@ jobs:
       - run: python3 -I -B security_simulation.py
       - name: Pinned baseline and candidate performance gate
         run: |
-          git worktree add --detach "$RUNNER_TEMP/aap22-baseline" cb455ed180e392f60e91ed2249fd82f055a18925
+          git worktree add --detach "$RUNNER_TEMP/aap23-baseline" 206dfd04de804e01cb76635726a7bd6eb1e8f379
           mkdir -p dist/performance21
-          python3 tests/test_performance.py --benchmark --root "$RUNNER_TEMP/aap22-baseline" --output dist/performance21/baseline.json
+          python3 tests/test_performance.py --benchmark --root "$RUNNER_TEMP/aap23-baseline" --output dist/performance21/baseline.json
           python3 tests/test_performance.py --benchmark --root "$PWD" --output dist/performance21/candidate.json
           python3 scripts/performance_gate.py dist/performance21/baseline.json dist/performance21/candidate.json > dist/performance21/comparison.json
           cat dist/performance21/comparison.json
       - run: python3 scripts/package_acceptance.py --retain
+      - run: python3 -m scripts.release generate --directory dist/aap23
+      - run: python3 -m scripts.release verify --directory dist/aap23
       - run: git show --format= --check HEAD
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: aap22-verified-python-distributions
-          path: dist/aap22/
+          name: aap23-verified-python-distributions
+          path: dist/aap23/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
