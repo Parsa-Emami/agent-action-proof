@@ -67,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
     risk = commands.add_parser("assess-risk", help="Assess risk from freshly verified historical evidence; advisory only")
     for flag in ("bundle", "scope", "attestation", "evidence-trust", "anchor"):
         risk.add_argument("--" + flag, required=True, type=Path)
+    simulation = commands.add_parser("simulate", help="Run fixed local synthetic security scenarios from the trusted checkout")
+    select_scenario = simulation.add_mutually_exclusive_group()
+    select_scenario.add_argument("--scenario")
+    select_scenario.add_argument("--list", action="store_true")
     commands.add_parser("list-adapters", help="List fixed synthetic adapter capabilities")
     agent = commands.add_parser("run-agent", help="Run one synthetic agent call through the gateway")
     agent.add_argument("--adapter", required=True, choices=("local", "mcp", "openai", "anthropic", "langchain"))
@@ -89,6 +93,24 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             print('{"status":"operational_error","independently_verified":false}')
             return 4
+    if args.command == "simulate":
+        import subprocess
+        command = [sys.executable, "-I", "-B", str(Path(__file__).resolve().parents[1] / "security_simulation.py")]
+        if args.list:
+            command.append("--list")
+        elif args.scenario is not None:
+            command.append("--scenario=" + args.scenario)
+        try:
+            result = subprocess.run(command, cwd=Path(__file__).resolve().parents[1],
+                                    env={"LANG":"C","LC_ALL":"C","PATH":"/usr/bin:/bin"},
+                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=190)
+            if result.returncode in (0, 1, 2, 4) and len(result.stdout) <= 131072:
+                print(result.stdout.rstrip())
+                return result.returncode
+        except (OSError, subprocess.SubprocessError):
+            pass
+        print('{"status":"operational_error","exit_code":4,"dispatch_authorized":false}')
+        return 4
     if args.command == "assess-risk":
         from .verification import risk_files
         report = risk_files(args.bundle, args.scope, args.attestation, args.evidence_trust, args.anchor)

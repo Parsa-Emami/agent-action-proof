@@ -111,4 +111,8 @@ See [offline replay](offline-replay.md). AAP-14 advisory risk assessment is subm
 
 ## AAP-14 advisory risk assessment
 
-See [risk model](risk-engine.md). Fixed risk rules are experimental; independent acceptance and calibration remain open. AAP-15 adversarial simulation remains planned.
+See [risk model](risk-engine.md). Fixed risk rules are experimental; independent acceptance and calibration remain open. AAP-15 synthetic adversarial simulation is submitted.
+
+## AAP-15 synthetic security regression
+
+See [simulation runner](security-simulation.md). AAP-14 merged as 173619d; AAP-15 CI pending, independent review remains open.
