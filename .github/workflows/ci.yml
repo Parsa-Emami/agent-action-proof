@@ -17,8 +17,14 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
       - run: python3 -I -B security_simulation.py
-      - run: python3 scripts/package_acceptance.py
+      - run: python3 scripts/package_acceptance.py --retain
       - run: git show --format= --check HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: aap16-verified-python-distributions
+          path: dist/aap16/
+          if-no-files-found: error
+          retention-days: 14
   supply-chain:
     name: Dependency and secret checks
     runs-on: ubuntu-24.04

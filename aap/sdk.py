@@ -12,6 +12,7 @@ from .verification import (create_inspector, assess_file, assess_identity_file,
 API_VERSION = "1"
 SCHEMA_VERSION = "aap-sdk-result/1"
 Operation = Literal["inspect", "policy", "identity", "approval", "evidence", "replay", "risk"]
+_OPERATIONS = frozenset({"inspect", "policy", "identity", "approval", "evidence", "replay", "risk"})
 
 
 class ExitCode(IntEnum):
@@ -22,12 +23,30 @@ class ExitCode(IntEnum):
     OPERATIONAL_ERROR = 4
 
 
+_STATUS = {ExitCode.FINDINGS: "findings_or_rejected",
+           ExitCode.INVALID_INPUT: "invalid_input",
+           ExitCode.INCOMPLETE_OR_ADVISORY: "advisory",
+           ExitCode.OPERATIONAL_ERROR: "operational_error"}
+
+
 @dataclass(frozen=True, slots=True)
 class Result:
     operation: Operation
     exit_code: ExitCode
     status: str
     _payload: str
+
+    def __post_init__(self):
+        if self.operation not in _OPERATIONS or type(self.exit_code) is not ExitCode or self.exit_code not in _STATUS:
+            raise ValueError("invalid advisory result")
+        if self.status != _STATUS[self.exit_code] or type(self._payload) is not str:
+            raise ValueError("invalid advisory result")
+        report = json.loads(self._payload)
+        if type(report) is not dict or report.get("dispatch_authorized", False) is not False:
+            raise ValueError("invalid advisory result")
+        if "exit_code" in report and (type(report["exit_code"]) is not int or report["exit_code"] != int(self.exit_code)):
+            raise ValueError("inconsistent advisory result")
+        json.dumps(report, allow_nan=False)
 
     @property
     def dispatch_authorized(self) -> Literal[False]:
@@ -62,10 +81,7 @@ def _result(operation, report, code=None):
     code = ExitCode(report["exit_code"] if code is None else code)
     if code is ExitCode.COMPLETED:
         raise ValueError("offline assessment cannot authorize a clean outcome")
-    status = {ExitCode.FINDINGS: "findings_or_rejected",
-              ExitCode.INVALID_INPUT: "invalid_input",
-              ExitCode.INCOMPLETE_OR_ADVISORY: "advisory",
-              ExitCode.OPERATIONAL_ERROR: "operational_error"}[code]
+    status = _STATUS[code]
     if report.get("dispatch_authorized", False) is not False:
         raise ValueError("unexpected authorization")
     return Result(operation, code, status, json.dumps(report, sort_keys=True,
