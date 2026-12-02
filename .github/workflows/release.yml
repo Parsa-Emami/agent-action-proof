@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && !contains(github.ref_name, 'b')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

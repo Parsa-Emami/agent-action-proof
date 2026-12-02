@@ -156,3 +156,7 @@ See [internal assessment and independent acceptance](independent-acceptance.md).
 ## AAP-27A — independent closure and beta readiness
 
 See [beta readiness](beta-readiness27a.md). No AAP-28 release until authentic external review and exact-candidate evidence pass.
+
+## AAP-28 public beta engineering
+
+See [public beta release engineering](public-beta28.md). Candidate draft preflight submitted; no beta publication before authentic exact-main acceptance.
