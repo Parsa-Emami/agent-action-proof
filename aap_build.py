@@ -37,7 +37,7 @@ def _project():
         "license-files": ["LICENSE"], "dependencies": [], "scripts": {"aap": "aap.cli:main"}
     }:
         raise ValueError("unreviewed packaging metadata")
-    if version != "0.1.0.dev17":
+    if version != "0.1.0.dev18":
         raise ValueError("unreviewed version")
     return p
 
@@ -53,7 +53,7 @@ def _metadata():
 
 def _sources():
     return {name: _read(name) for name in
-            [*(f"aap/{module}.py" for module in MODULES), "aap/py.typed"]}
+            [*(f"aap/{module}.py" for module in MODULES), "aap/py.typed", "aap/dashboard.html", "aap/dashboard.css", "aap/dashboard.js"]}
 
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):

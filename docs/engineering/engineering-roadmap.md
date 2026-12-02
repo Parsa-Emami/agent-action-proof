@@ -124,3 +124,7 @@ AAP-15 merged cfb5985. See [public SDK](public-sdk.md); proposed API v1, clean i
 ## AAP-17 opt-in local verification service
 
 AAP-16 merged 0766143. See [local API](local-api.md). HTTP interface is read-only, IPv4 loopback and operator-preconfigured only. Independent API review remains open.
+
+## AAP-18 local evidence workspace
+
+AAP-17 merged 993e5be. See [dashboard](dashboard.md); opt-in only, no tool execution or policy mutation.

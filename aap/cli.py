@@ -19,11 +19,15 @@ class SafeParser(argparse.ArgumentParser):
 def main(argv: list[str] | None = None) -> int:
     parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.")
     from . import sdk
-    parser.add_argument("--version", action="version", version="aap 0.1.0.dev17 (SDK API 1)")
+    parser.add_argument("--version", action="version", version="aap 0.1.0.dev18 (SDK API 1)")
     commands = parser.add_subparsers(dest="command", required=True)
     service = commands.add_parser("serve-api", help="Opt-in local read-only verification service")
     service.add_argument("--config", required=True, type=Path)
     service.add_argument("--port", type=int, default=8765)
+    service.add_argument("--dashboard", action="store_true", help="Enable local read-only browser workspace")
+    trace = commands.add_parser("dashboard-trace", help="Redacted signed journal projection")
+    for flag in ("bundle", "scope", "attestation", "evidence-trust", "anchor"):
+        trace.add_argument("--" + flag, required=True, type=Path)
     report = commands.add_parser("report", help="Versioned advisory SDK reports")
     operations = report.add_subparsers(dest="operation", required=True)
     for name in ("inspect", "policy", "identity", "approval", "evidence", "replay", "risk"):
@@ -111,7 +115,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.command == "serve-api":
         from .optional_interfaces import serve_api
-        return serve_api(args.config, args.port)
+        return serve_api(args.config, args.port, dashboard=args.dashboard)
+    if args.command == "dashboard-trace":
+        from .verification import dashboard_trace_files
+        result = dashboard_trace_files(args.bundle, args.scope, args.attestation, args.evidence_trust, args.anchor)
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+        return result["exit_code"]
     if args.command == "report":
         if args.operation == "inspect":
             result = sdk.inspect(args.input, config=args.config)

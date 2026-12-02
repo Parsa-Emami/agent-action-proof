@@ -513,3 +513,39 @@ def risk_files(bundle_path, scope_path, attestation_path, trust_path, anchor_pat
         return _risk_from_replay(replay_report("operational_error" if exc.code in OPERATIONAL_CODES else "invalid_input"), [])
     except Exception:
         return _risk_from_replay(replay_report("operational_error"), [])
+
+
+def dashboard_trace_files(bundle_path, scope_path, attestation_path, trust_path, anchor_path):
+    from .contracts import parse_object
+    result = {"schema_version": "aap-dashboard-trace/1", "status": "unavailable",
+              "exit_code": 4, "snapshot_integrity_verified": False,
+              "independent_effects_verified": False, "dispatch_authorized": False,
+              "event_count": 0, "events": [], "checkpoints": [], "truncated": False}
+    try:
+        docs = [parse_object(read_regular_file(path)) for path in
+                (bundle_path, scope_path, attestation_path, trust_path, anchor_path)]
+        replay = replay_bundle(*docs)
+        result.update(status=replay["status"], exit_code=replay["exit_code"],
+                      snapshot_integrity_verified=replay["snapshot_integrity_verified"])
+        if not replay["snapshot_integrity_verified"]:
+            return result
+        rows = docs[0]["snapshot"]["events"]
+        ordinals, predecessors = {}, {}
+        for row in rows[:256]:
+            attempt = row["attempt"]
+            ordinal = ordinals.setdefault(attempt, len(ordinals) + 1)
+            result["events"].append({"sequence": row["sequence"], "attempt": ordinal,
+                                     "kind": row["kind"], "detail": row["detail"],
+                                     "predecessor": predecessors.get(attempt)})
+            predecessors[attempt] = row["sequence"]
+        result["event_count"] = len(rows)
+        result["truncated"] = len(rows) > 256
+        result["checkpoints"] = [{"index": pair["checkpoint"]["payload"]["index"],
+                                  "sequence": pair["checkpoint"]["payload"]["sequence"]}
+                                 for pair in docs[2]["chain"]]
+        return result
+    except Exception:
+        return {"schema_version": "aap-dashboard-trace/1", "status": "unavailable",
+                "exit_code": 4, "snapshot_integrity_verified": False,
+                "independent_effects_verified": False, "dispatch_authorized": False,
+                "event_count": 0, "events": [], "checkpoints": [], "truncated": False}
