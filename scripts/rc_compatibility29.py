@@ -19,7 +19,7 @@ from scripts.package_acceptance import run
 BASELINE = "12d8117c163ec832ee07dff290f06a279b6f45f3"
 SCHEMAS = ("spec/aap16/sdk-result.schema.json", "spec/aap17/openapi.json")
 VERSIONS = ("0.1.0b1", "1.0.0rc1", "0.1.0b1")
-FILES = g.PACKAGE_FILES | {"README.md", "LICENSE", "aap_build.py", "pyproject.toml"}
+FILES = g.PACKAGE_FILES | {"README.md", "LICENSE", "NOTICE", "aap_build.py", "pyproject.toml"}
 
 
 def require(condition):
@@ -62,10 +62,12 @@ def build(source, output, version, baseline):
     for name in sorted(FILES):
         target = source / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        raw = git_file(BASELINE, name) if baseline else (ROOT / name).read_bytes()
+        raw = git_file(BASELINE, name) if baseline and name != "aap_build.py" else (ROOT / name).read_bytes()
         if name in ("pyproject.toml", "aap/__init__.py"):
             old_version = "0.1.0.dev26" if baseline else __version__
             raw = raw.replace(old_version.encode(), version.encode())
+        if name == "pyproject.toml" and baseline:
+            raw = raw.replace(b'license-files = ["LICENSE"]', b'license-files = ["LICENSE", "NOTICE"]')
         target.write_bytes(raw)
     with patch.object(aap_build, "ROOT", source):
         wheel = aap_build.build_wheel(output)

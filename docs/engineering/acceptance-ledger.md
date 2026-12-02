@@ -66,3 +66,5 @@ AAP-27A merged as 6281e0c after CI and CodeQL passed. AAP-28A candidate: [final 
 AAP-28 merged as 12d8117 after CI and CodeQL success. AAP-29 [candidate engineering](release-candidate29.md) submitted; actual beta feedback, exact-main evidence and RC publication remain open.
 
 AAP-28A merged as d8eb13b after CI and CodeQL passed. AAP-30 [stable release engineering](stable-release30.md) submitted. Actual beta/RC, independent review and stable release remain open.
+
+AAP-29 merged as ba1b3ec; exact main CI and candidate attestations passed. AAP-30A [blocker closure](final-release30a.md) fixes observed guide failure and distribution notice/metadata defects, consolidates dependency candidates and opens voluntary external review #42. Independent evidence remains open.
