@@ -108,6 +108,38 @@ class PerformanceSecurityTests(unittest.TestCase):
         with self.assertRaises(FoundationError):
             parse_object(b'{"x":"abcd"}',Limits(max_string_chars=3))
 
+    def test_performance_gate_rejects_regression_and_forged_percentiles(self):
+        from runpy import run_path
+        gate=run_path(str(ROOT/"scripts/performance_gate.py"))
+        budget=gate["BUDGET_MS"]
+        report={"schema_version":"aap-performance-report/1","synthetic_only":True,
+                "production_certified":False,"version":"0.1.0.dev20","python":"test","sqlite":"test",
+                "peak_rss_kib":1024,"journal_events":10000,"journal_tamper_rejected":True,
+                "journal_limit_rejected":True,"oversized_file_rejected":True,
+                "workloads":[{"name":name,"samples":1,"units_per_sample":1,"expected":"same",
+                              "wall_ns":[1000000],"cpu_ns":[1000000],"p50_ns":1000000,
+                              "p95_ns":1000000,"p99_ns":1000000} for name in budget]}
+        candidate=copy.deepcopy(report)
+        candidate["version"]="0.1.0.dev21"
+        self.assertTrue(gate["check"](report,candidate)["passed"])
+        bad=copy.deepcopy(candidate)
+        row=bad["workloads"][0]
+        row.update(wall_ns=[1000000000],p50_ns=1000000000,p95_ns=1000000000,p99_ns=1000000000)
+        self.assertFalse(gate["check"](report,bad)["passed"])
+        bad=copy.deepcopy(candidate)
+        bad["workloads"][0]["p95_ns"]=0
+        with self.assertRaises(ValueError):
+            gate["check"](report,bad)
+        bad=copy.deepcopy(candidate)
+        bad["journal_tamper_rejected"]=False
+        self.assertFalse(gate["check"](report,bad)["passed"])
+        bad=copy.deepcopy(candidate)
+        bad["peak_rss_kib"]=513*1024
+        self.assertFalse(gate["check"](report,bad)["passed"])
+        bad=copy.deepcopy(candidate)
+        bad["workloads"][0]["expected"]="different"
+        self.assertFalse(gate["check"](report,bad)["passed"])
+
     def test_utc_strict_calendar(self):
         for value in ("2026-02-30T00:00:00Z","2026-01-01T24:00:00Z","2026-01-01T00:00:60Z",
                       "2026-01-01T00:00:00+00:00","2026-1-01T00:00:00Z"):

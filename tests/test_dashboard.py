@@ -310,6 +310,25 @@ class BrowserAcceptance(unittest.TestCase):
         browser.js("document.getElementById('refresh-telemetry').click()")
         browser.wait("return document.getElementById('telemetry-state').textContent.includes('process lifetime counts')")
         self.assertTrue(browser.js("return document.getElementById('telemetry-rows').textContent.includes('policy')"))
+        render_samples=browser.js("""const durations=[];const source=Array.from({length:256},(_,i)=>["Synthetic row "+i,"Bounded text"]);
+const saved=rows;const query=$("search").value;const sort=$("sort").value;
+try{rows=source;$("search").value="";$("sort").value="original";
+for(let i=0;i<20;i++){const start=performance.now();renderRows();void $("report-rows").offsetHeight;durations.push(performance.now()-start);
+if($("report-rows").rows.length!==256)throw Error("row count");}
+return durations;}finally{rows=saved;$("search").value=query;$("sort").value=sort;renderRows();}
+""")
+        self.assertEqual(len(render_samples),20)
+        self.assertTrue(all(0<=value<1000 for value in render_samples),render_samples)
+        if os.environ.get("AAP_REQUIRE_BROWSER")=="1":
+            output=ROOT/"dist/performance21"
+            output.mkdir(parents=True,exist_ok=True)
+            sorted_samples=sorted(render_samples)
+            report={"schema_version":"aap-browser-performance/1","synthetic_only":True,"rows":256,
+                    "samples_ms":render_samples,"p50_ms":sorted_samples[9],"p95_ms":sorted_samples[18],
+                    "p99_ms":sorted_samples[19],"budget_ms":1000,"passed":True,
+                    "includes_forced_layout":True,"cross_version_comparison":False}
+            (output/"browser.json").write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
+            print("AAP-21 browser render P95 ms:",report["p95_ms"])
         browser.js("document.getElementById('disconnect').click()")
         self.assertEqual(browser.js("return document.getElementById('telemetry-rows').children.length"),0)
         self.assertEqual(browser.js("return document.getElementById('audit-result').children.length"),0)
