@@ -26,3 +26,4 @@
 - Add AAP-18 local browser workspace, scoped job discovery, redacted signed journal projection, risk heatmap and unverified simulation report viewer.
 - Add AAP-19 unified audit findings, fixed remediation catalog, deterministic exports, content manifest, report comparison and scoped API/dashboard view.
 - Add AAP-20 opt-in bounded process-local telemetry, fixed metrics, ephemeral traces, structured logs, Prometheus text export, operational alerts and separately scoped local dashboard.
+- Add AAP-21 bounded performance harness, same-runner pinned baseline, 10,000-event signed journal benchmark, resource gates and scoped optimizations.

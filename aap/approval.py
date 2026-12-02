@@ -40,15 +40,16 @@ class ApprovalInputs:
         deny = ApprovalAssessment
         if not compatible(self.identity, self.human):
             return deny(ApprovalReason.CONFIG)
-        request = next((r for r in self.context.requests if r.request_id == request_id), None)
-        if request is None:
+        selected = next(((index, r) for index, r in enumerate(self.context.requests) if r.request_id == request_id), None)
+        if selected is None:
             return deny(ApprovalReason.REQUEST_NOT_FOUND)
+        index, request = selected
         identity = verify_identity(self.context, request, self.identity, self.chain, now)
         if identity.reason is IdentityReason.PROVIDER:
             return deny(ApprovalReason.PROVIDER)
         if not identity.identity_verified:
             return deny(ApprovalReason.IDENTITY)
-        decision = evaluate(self.context).decisions[self.context.requests.index(request)]
+        decision = evaluate(self.context).decisions[index]
         if not decision.policy_match or not decision.approval_required:
             return deny(ApprovalReason.POLICY)
         g, h = self.grant, self.human
