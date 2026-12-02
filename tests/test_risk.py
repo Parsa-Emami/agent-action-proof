@@ -168,3 +168,59 @@ class RiskIntegrationTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout),risk_bundle(*inputs))
         self.assertEqual(before,[p.read_bytes() for p in paths])
         self.assertFalse(self.f.f.store.exists())
+
+
+    def test_explicit_policy_denial_and_invalid_target(self):
+        f = self.f.f
+        f.bundle["policy"]["rules"][0]["effect"] = "deny"
+        policy = f.bundle["policy"]
+        policy["digest"] = digest("policy", {k:v for k,v in policy.items() if k!="digest"})
+        request = f.bundle["requests"][0]
+        request["policy_digest"] = policy["digest"]
+        request["request_digest"] = digest("request", {k:v for k,v in request.items() if k!="request_digest"})
+        for config in (f.identity, f.human):
+            config["policy_digest"] = policy["digest"]
+        for payload in (f.identity_payload, f.approval_payload):
+            payload.update(request_digest=request["request_digest"], policy_digest=policy["digest"])
+        denied = self.assess([self.f.material()], ["denied"])
+        self.assertEqual(denied["dimensions"]["authorization"],85,denied)
+        self.assertEqual(denied["source_status"],"replayed_consistent")
+        self.assertEqual(denied["confidence"],"limited")
+        contradiction = self.assess([self.f.material()])
+        self.assertEqual(contradiction["score"],100)
+
+    def test_signed_argument_binding_and_duplicate_approval(self):
+        material = self.f.material()
+        material["arguments"] = {"target":"other"}
+        result = self.assess([material])
+        self.assertEqual(result["dimensions"]["capability"],90,result)
+        self.assertEqual(result["score"],100)
+        first = self.f.material()
+        f = self.f.f
+        request = f.bundle["requests"][0]
+        request["request_id"] = "request-2"
+        request["request_digest"] = digest("request",{k:v for k,v in request.items() if k!="request_digest"})
+        f.bundle["scope"]["expected_request_ids"] = ["request-2"]
+        f.identity_payload["request_digest"] = request["request_digest"]
+        f.approval_payload.update(request_id="request-2",request_digest=request["request_digest"])
+        second = self.f.material()
+        second["request_id"] = "request-2"
+        result = self.assess([first,second])
+        self.assertEqual(result["dimensions"]["approval"],100,result)
+        self.assertIn("duplicate_consumption",{r["code"] for r in result["factors"]})
+
+    def test_report_contract_shape_and_missing_proof(self):
+        schema = json.loads((ROOT / "spec/aap14/risk-report.schema.json").read_text())
+        material = self.f.material()
+        material["approval_proof"] = None
+        report = self.assess([material])
+        self.assertEqual(report["dimensions"]["approval"],80)
+        self.assertIn("approval_proof_missing",report["limitations"])
+        inputs = self.f.build()
+        inputs[0]["schema_version"] = "unsupported"
+        invalid = risk_bundle(*inputs)
+        for candidate in (report, invalid, self.assess()):
+            self.assertEqual(set(candidate),set(schema["required"]))
+            self.assertEqual(set(candidate["dimensions"]),set(schema["$defs"]["dimensions"]["required"]))
+            self.assertIn(candidate["status"],schema["properties"]["status"]["enum"])
+            self.assertIn(candidate["confidence"],schema["properties"]["confidence"]["enum"])

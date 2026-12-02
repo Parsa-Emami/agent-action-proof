@@ -483,8 +483,10 @@ def _risk_from_replay(report, contexts):
         codes.add("context_unavailable")
     summary = _risk_summary(codes)
     unknown = any(f["code"] == "unknown_replay_signal" for f in summary["factors"])
+    result["limitations"].extend(code for code in report["limitations"] if code in _risk_catalog())
     if unknown:
         result["limitations"].append("risk_model_signal_unknown")
+    result["limitations"] = sorted(set(result["limitations"]))
     limited = bool(report["limitations"] or unknown or "context_unavailable" in codes
                    or report["findings"] or report["status"] != "replayed_consistent"
                    or any(not ctx for ctx in contexts))
