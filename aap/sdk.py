@@ -42,7 +42,14 @@ class Result:
             raise ValueError("invalid advisory result")
         if self.status != _STATUS[self.exit_code] or type(self._payload) is not str:
             raise ValueError("invalid advisory result")
-        report = json.loads(self._payload)
+        def unique(pairs):
+            result = {}
+            for name, value in pairs:
+                if name in result:
+                    raise ValueError("ambiguous advisory result")
+                result[name] = value
+            return result
+        report = json.loads(self._payload, object_pairs_hook=unique)
         if type(report) is not dict:
             raise ValueError("invalid advisory result")
         pending=[report]

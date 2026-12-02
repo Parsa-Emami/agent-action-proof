@@ -1,0 +1,30 @@
+{
+  "schema_version": "aap-assessment-status/1",
+  "independent_acceptance": false,
+  "production_certified": false,
+  "real_participant_sessions": 0,
+  "reviewer_trust": "not_configured",
+  "defect_register": [
+    {
+      "id": "AAP27-D01",
+      "scope": "SDK caller-created Result duplicate JSON keys",
+      "severity": "medium",
+      "state": "fix_submitted_pending_regression"
+    },
+    {
+      "id": "AAP27-D02",
+      "scope": "AAP-26 performance candidate version mismatch",
+      "severity": "medium",
+      "state": "fix_submitted_pending_regression"
+    }
+  ],
+  "remaining": [
+    "independent_security_review",
+    "authenticated_independent_reviewer_trust",
+    "real_consented_user_sessions",
+    "full_source_branch_coverage",
+    "multi_hour_soak",
+    "reviewed_residual_risk",
+    "release_eligibility"
+  ]
+}
