@@ -42,16 +42,16 @@ class AcceptanceContractTests(unittest.TestCase):
 class IntegratedTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        replay.ReplayTests.setUpClass()
-        cls.addClassCleanup(replay.ReplayTests.doClassCleanups)
         api.LocalAPITests.setUpClass()
         cls.addClassCleanup(api.LocalAPITests.doClassCleanups)
 
     def test_live_gateway_to_signed_replay_and_risk(self):
         from aap.gateway import Gateway
+        replay.ReplayTests.setUpClass()
+        self.addCleanup(replay.ReplayTests.doClassCleanups)
         f=replay.ReplayTests()
-        f.setUp()
         self.addCleanup(f.doCleanups)
+        f.setUp()
         f.f.init()
         material=f.material()
         g=Gateway(f.f.inputs(),f.f.configs()[0],f.f.store,"request-1",clock=lambda:f.f.now)
