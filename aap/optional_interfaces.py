@@ -17,7 +17,7 @@ from pathlib import Path
 from .contracts import Limits, parse_object, read_regular_file, FoundationError
 
 AVAILABLE = True
-IMPLEMENTATION_PHASE = "AAP-18"
+IMPLEMENTATION_PHASE = "AAP-19"
 ASSETS = {"/dashboard": ("dashboard.html", "text/html; charset=utf-8"),
           "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
           "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8")}
@@ -379,8 +379,9 @@ class Handler(socketserver.BaseRequestHandler):
                          "check":"configuration_loaded" if path.endswith("readiness") else "process_alive",
                          "verification_readiness_proven":False, "dispatch_authorized":False}
         operation = path.removeprefix("/v1/")
+        audit = operation == "audit"
         trace = self.server.dashboard and operation == "trace"
-        if path != "/v1/" + operation or (operation not in OPERATIONS and not trace):
+        if path != "/v1/" + operation or (operation not in OPERATIONS and not trace and not audit):
             raise ApiError(404, "route_not_found")
         if headers.get("content-type") != "application/json":
             raise ApiError(415, "json_required")
@@ -403,8 +404,14 @@ class Handler(socketserver.BaseRequestHandler):
         if value["job"] not in credential.jobs:
             raise ApiError(403, "job_not_authorized")
         job = next((j for j in self.server.configuration.jobs if j.identifier == value["job"]), None)
-        if job is None or job.operation != ("replay" if trace else operation):
+        if job is None or (not audit and job.operation != ("replay" if trace else operation)):
             raise ApiError(403, "job_not_authorized")
+        if audit:
+            from .reporting import audit_assessment, report_manifest
+            status, result = execute_job(job)
+            report = audit_assessment(result)
+            return status, {"schema_version":"aap-audit-response/1","dispatch_authorized":False,
+                            "report":report,"manifest":report_manifest(report)}
         return execute_job(job, trace=True) if trace else execute_job(job)
 
     def handle(self):

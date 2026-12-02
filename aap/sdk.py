@@ -4,7 +4,7 @@ from enum import IntEnum
 from pathlib import Path
 from typing import Literal
 
-from .reporting import render, render_policy, render_identity, render_approval
+from .reporting import render, render_policy, render_identity, render_approval, audit_assessment, export_audit
 from .verification import (create_inspector, assess_file, assess_identity_file,
                            load_approval_inputs, assess_approval_at, approval_error,
                            verify_evidence_files, replay_files, risk_files)
@@ -60,6 +60,9 @@ class Result:
 
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+    def to_audit(self, format: str = "audit-json") -> str:
+        return export_audit(audit_assessment(self.to_dict()), format)
 
     def to_text(self) -> str:
         return ("AAP advisory report\nOperation: " + self.operation + "\nStatus: " + self.status

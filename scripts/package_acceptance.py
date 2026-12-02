@@ -67,7 +67,7 @@ def installed_api(executable, work, signed):
             assert response.status == 200 and b"Evidence workspace" in response.read()
         finally:
             connection.close()
-        print("AAP-18 installed dashboard and loopback API policy: PASS")
+        print("AAP-19 installed dashboard and loopback API policy: PASS")
     finally:
         process.terminate()
         try:
@@ -150,18 +150,18 @@ assert not r.dispatch_authorized
             run([python,"-I","-c",code,signed],work)
             assert before == {p.name: p.read_bytes() for p in signed.iterdir()}
             installed_api(executable,work,signed)
-            print("AAP-18 installed signed SDK operations: 6/6 PASS", artifact.name)
-            print("AAP-18 clean offline installation:", artifact.name, "PASS")
-        print("AAP-18 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
+            print("AAP-19 installed signed SDK operations: 6/6 PASS", artifact.name)
+            print("AAP-19 clean offline installation:", artifact.name, "PASS")
+        print("AAP-19 wheel RECORD and deterministic wheel/sdist rebuild: PASS")
         if sys.argv[1:] == ["--retain"]:
-            target = ROOT / "dist" / "aap18"
+            target = ROOT / "dist" / "aap19"
             target.mkdir(parents=True, exist_ok=False)
             hashes = []
             for artifact in (wheel, sdist):
                 shutil.copyfile(artifact, target / artifact.name)
                 digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
                 hashes.append(digest + "  " + artifact.name)
-                print("AAP-18 SHA256:", hashes[-1])
+                print("AAP-19 SHA256:", hashes[-1])
             (target / "SHA256SUMS").write_text("\n".join(hashes) + "\n", encoding="ascii")
 
 

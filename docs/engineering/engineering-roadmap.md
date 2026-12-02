@@ -128,3 +128,7 @@ AAP-16 merged 0766143. See [local API](local-api.md). HTTP interface is read-onl
 ## AAP-18 local evidence workspace
 
 AAP-17 merged 993e5be. See [dashboard](dashboard.md); opt-in only, no tool execution or policy mutation.
+
+## AAP-19 unified audit reporting
+
+AAP-18 merged 3988dff. See [audit reporting](audit-reporting.md); advisory only, independent review remains open.
