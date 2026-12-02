@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add AAP-26 deployment and portability matrix, fresh offline wheel/sdist installation probes, source-bound matrix acceptance, rollback guidance and explicit fail-closed non-Linux runtime boundary. Advance development candidate to 0.1.0.dev26.
+
 - Add AAP-25 developer guides, offline synthetic profile demo, executable documentation regression tests, support guidance and traceable user acceptance protocol; real user discovery and independent acceptance remain open.
 
 - Add an offline proof of concept, synthetic fixtures and tests.

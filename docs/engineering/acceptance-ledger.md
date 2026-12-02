@@ -48,3 +48,7 @@ AAP-22 merged 206dfd0 after 252 tests; AAP-23 supply-chain candidate submitted. 
 AAP-23 merged 409fe46; SBOM contract recovery merged 632b1d3. AAP-24 records bounded test evidence, not independent acceptance. See system-acceptance.md.
 
 AAP-25 candidate: [developer guides](../guides/index.md), [traceability matrix](../../spec/aap25/dx-matrix.json), runnable synthetic demo and documentation tests. CI, merge and real participant discovery are not asserted by this candidate record.
+
+AAP-25: PR [#34](https://github.com/Parsa-Emami/agent-action-proof/pull/34) merged as 043c649 after [CI](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46832397603) and CodeQL success. Real user discovery remains open.
+
+AAP-26 candidate: [deployment and portability](deployment-portability.md), [matrix](../../spec/aap26/platform-matrix.json), package probes and fail-closed acceptance. Hosted matrix results and merge pending; independent production acceptance remains open.

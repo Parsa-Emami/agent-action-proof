@@ -1,0 +1,23 @@
+{
+  "schema_version": "aap-platform-matrix/1",
+  "minimum_python": "3.11",
+  "targets": {
+    "linux": "linux_runtime_candidate",
+    "win32": "package_and_formats_only",
+    "darwin": "package_and_formats_only"
+  },
+  "distributions": [
+    "wheel",
+    "sdist"
+  ],
+  "required_linux_controls": [
+    "procfs_descriptor_reader",
+    "root_controlled_openssl",
+    "private_sqlite",
+    "bounded_local_api_workers",
+    "integrated_regression"
+  ],
+  "docker_supported": false,
+  "cross_host_reproducibility": false,
+  "production_certified": false
+}

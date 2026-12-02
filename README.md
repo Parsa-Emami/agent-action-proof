@@ -84,3 +84,5 @@ AAP-23: [software supply-chain governance](docs/engineering/supply-chain.md). CI
 AAP-24: [system acceptance](docs/engineering/system-acceptance.md). CI records actual per-test outcomes, maps all 26 original criteria, retains synthetic and performance evidence, and explicitly separates bounded regression from independent production acceptance.
 
 AAP-25: [developer documentation](docs/guides/index.md), runnable synthetic profile demo, documentation regression tests and a consent-based user acceptance protocol. Real participant evidence and independent production acceptance remain open.
+
+AAP-26: [deployment and portability](docs/engineering/deployment-portability.md). Cross-platform package and format checks do not imply full non-Linux runtime support; production certification remains open.

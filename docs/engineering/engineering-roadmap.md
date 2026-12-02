@@ -144,3 +144,7 @@ AAP-20 merged 872241b after 239 tests. See [performance](performance.md). Preser
 ## AAP-22 defense in depth
 
 See [security hardening](security-hardening.md). Independent review, durable anchor service, full OS sandbox and real integration remain open.
+
+## AAP-26 deployment and portability
+
+See [deployment and portability](deployment-portability.md). AAP-25 merged 043c649. Candidate platform matrix and packaging checks are submitted; full non-Linux runtime and independent acceptance remain open.

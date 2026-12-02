@@ -24,7 +24,7 @@ def check(baseline,candidate):
         names=[row["name"] for row in report["workloads"]]
         if len(names)!=len(set(names)) or set(names)!=set(BUDGET_MS):
             raise ValueError("unexpected workload inventory")
-    if baseline["version"]!="0.1.0.dev23" or candidate["version"]!="0.1.0.dev24":
+    if baseline["version"]!="0.1.0.dev23" or candidate["version"]!="0.1.0.dev26":
         errors.append("version_mismatch")
     if (baseline["python"],baseline["sqlite"])!=(candidate["python"],candidate["sqlite"]):
         errors.append("environment_mismatch")
