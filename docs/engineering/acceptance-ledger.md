@@ -25,8 +25,9 @@ Use this file as the durable phase status index. Evidence means observed executi
 | AAP-17 | Local API merged; review open | [Local API](local-api.md), scoped jobs and loopback security tests | PR #25 merged 993e5be after 211 tests and package acceptance; independent API review and conformance remain open |
 | AAP-18 | Local dashboard merged; review open | [Workspace](dashboard.md), scoped jobs and signed trace projection | PR #26 merged 3988dff after 219 tests, browser and package acceptance; independent review remains open |
 | AAP-19 | Audit reporting merged; review open | [Audit reporting](audit-reporting.md) | PR #27 merged b794bd5 after 229 tests; independent report/schema review remains open |
-| AAP-20 | Local observability submitted | [Observability](observability.md) | Hosted acceptance and independent review remain open |
-| AAP-21–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
+| AAP-20 | Local observability merged; review open | [Observability](observability.md) | Hosted acceptance and independent review remain open |
+| AAP-21 | Performance candidate submitted | [Performance](performance.md) | Same-runner benchmark and independent scalability acceptance remain open |
+| AAP-22–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
 
 For each later phase record date, baseline SHA, PR URL, accepted commit SHA, affected paths, requirements/finding IDs, exact verification commands and environment, pass/fail/skipped results, hosted run links, outstanding issues and risk acceptance rationale. Independent acceptance must identify consented external testing evidence without exposing personal information. Keep a phase pending while mandatory evidence is missing. Do not count historical CI as validation of new changes.
 

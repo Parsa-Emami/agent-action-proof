@@ -136,3 +136,7 @@ AAP-18 merged 3988dff. See [audit reporting](audit-reporting.md); advisory only,
 ## AAP-20 local observability
 
 AAP-19 merged b794bd5. See [observability](observability.md). No external telemetry transmission; independent production review remains open.
+
+## AAP-21 performance engineering
+
+AAP-20 merged 872241b after 239 tests. See [performance](performance.md). Preserve all security checks and fail-closed boundaries. Independent representative-host and long-duration acceptance remain open.

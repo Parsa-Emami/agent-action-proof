@@ -38,6 +38,7 @@ def verify(context, request, config, chain, reference_time):
         return deny(IdentityReason.SUBJECT)
     keys = {key.key_id: key for key in config.keys}
     prior = None
+    prior_payload = None
     effective = None
     root_issuer = chain[0].issuer
     for link in chain:
@@ -64,13 +65,14 @@ def verify(context, request, config, chain, reference_time):
                 return deny(IdentityReason.DELEGATION)
             effective = key.scopes
         else:
-            if (not prior.may_delegate or link.parent_digest != digest("identity", json.loads(prior.payload_json))
+            if (not prior.may_delegate or link.parent_digest != digest("identity", prior_payload)
                     or link.issued_at < prior.issued_at or link.expires_at > prior.expires_at):
                 return deny(IdentityReason.DELEGATION)
         if not link.scopes <= effective or not link.scopes <= key.scopes:
             return deny(IdentityReason.SCOPE)
         effective = effective & link.scopes & key.scopes
         prior = link
+        prior_payload = payload
     if ActionScope.from_request(request) not in effective:
         return deny(IdentityReason.SCOPE)
     return IdentityAssessment(IdentityReason.VERIFIED)

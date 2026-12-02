@@ -15,16 +15,32 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 -m unittest discover -s tests -v
         env:
           AAP_REQUIRE_BROWSER: "1"
       - run: python3 -I -B security_simulation.py
+      - name: Pinned baseline and candidate performance gate
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/aap21-baseline" 872241b46f67bf86e34e95b8e41d98b210c02222
+          mkdir -p dist/performance21
+          python3 tests/test_performance.py --benchmark --root "$RUNNER_TEMP/aap21-baseline" --output dist/performance21/baseline.json
+          python3 tests/test_performance.py --benchmark --root "$PWD" --output dist/performance21/candidate.json
+          python3 scripts/performance_gate.py dist/performance21/baseline.json dist/performance21/candidate.json > dist/performance21/comparison.json
+          cat dist/performance21/comparison.json
       - run: python3 scripts/package_acceptance.py --retain
       - run: git show --format= --check HEAD
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: aap20-verified-python-distributions
-          path: dist/aap20/
+          name: aap21-verified-python-distributions
+          path: dist/aap21/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: aap21-performance-evidence
+          path: dist/performance21/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

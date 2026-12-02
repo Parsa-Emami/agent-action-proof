@@ -181,7 +181,7 @@ def _indexed(items, keys):
 
 def _historical(material, correlation, now, facts=None):
     import json
-    from .domain import ApprovalReason, parse_identity_chain
+    from .domain import ApprovalReason, parse_identity_chain, parse_approval
     from .approval import ApprovalInputs
     from .canonical import digest
     _shape(material, ("request_id", "bundle", "identity_trust", "approval_trust",
@@ -219,8 +219,8 @@ def _historical(material, correlation, now, facts=None):
         return "tool_binding_rejected", None, None, None
     if material["approval_proof"] is None or material["approval_trust"] is None:
         return "approval_proof_missing", None, None, None
-    inputs = ApprovalInputs.from_bytes(raw(material["bundle"]), raw(material["identity_trust"]),
-                                      raw(material["approval_trust"]), raw(proof), raw(material["approval_proof"]))
+    inputs = ApprovalInputs(context, identity, TrustConfig.from_bytes(raw(material["approval_trust"]), purpose="approval"),
+                            chain, parse_approval(raw(material["approval_proof"])))
     assessment = inputs.assess(request_id, now)
     if assessment.reason is ApprovalReason.PROVIDER:
         return "provider_unavailable", None, None, None

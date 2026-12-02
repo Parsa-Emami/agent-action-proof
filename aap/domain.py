@@ -190,7 +190,7 @@ def _digest(value):
 def utc(value):
     _match(value, TIMESTAMP)
     try:
-        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return datetime.fromisoformat(value[:-1] + "+00:00")
     except ValueError:
         _invalid()
 

@@ -65,8 +65,9 @@ $("job").addEventListener("change",()=>{generation++;if(active)active.abort();ac
 function renderRows(){
   const q=$("search").value.toLowerCase();let list=rows.filter(r=>r.join(" ").toLowerCase().includes(q));
   if($("sort").value!=="original")list=list.slice().sort((a,b)=>($("sort").value==="asc"?1:-1)*a[0].localeCompare(b[0]));
-  $("report-rows").replaceChildren();if(!list.length)tableRow($("report-rows"),["No matching rows.",""]);
-  else for(const row of list)tableRow($("report-rows"),row);
+  const fragment=document.createDocumentFragment();if(!list.length)tableRow(fragment,["No matching rows.",""]);
+  else for(const row of list)tableRow(fragment,row);
+  $("report-rows").replaceChildren(fragment);
 }
 $("search").addEventListener("input",renderRows);$("sort").addEventListener("change",renderRows);
 function codes(value){return Array.isArray(value)?value.slice(0,64).map(code).join(", ")||"None reported":"Unknown";}

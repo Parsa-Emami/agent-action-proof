@@ -278,10 +278,13 @@ def verify_attestation(snapshot, attestation, trust, anchor, reference_time):
             issued = _timestamp(c["issued_at"])
             _require(m["journal_id"] == c["journal_id"] == anchor["journal_id"] and c["index"] == index and c["previous_checkpoint_digest"] == previous and c["manifest_digest"] == evidence_digest("manifest-envelope", pair["manifest"]), "checkpoint_binding_mismatch")
             _require(c["sequence"] == m["sequence"] and c["head"] == m["head"] and c["sequence"] > last_sequence and _prefix(events, c["sequence"]) == c["head"] and m["events_digest"] == evidence_digest("event-list", events[:c["sequence"]]), "prefix_mismatch")
-            prefix_assessment = _assess_events(events[:c["sequence"]], m["legacy_unobserved_count"])
+            prefix_assessment = (assessment if c["sequence"] == len(events)
+                                 and m["legacy_unobserved_count"] == snapshot["legacy_unobserved_count"]
+                                 else _assess_events(events[:c["sequence"]], m["legacy_unobserved_count"]))
             _require(prefix_assessment["status"] == m["local_status"], "manifest_assessment_mismatch")
-            _require(issued >= _timestamp(m["issued_at"]) and (last_time is None or _timestamp(m["issued_at"]) >= last_time), "checkpoint_time_order")
-            _require(all(datetime.fromisoformat(row["occurred_at"]) <= _timestamp(m["issued_at"]) for row in events[:c["sequence"]]), "event_after_manifest")
+            manifest_time = _timestamp(m["issued_at"])
+            _require(issued >= manifest_time and (last_time is None or manifest_time >= last_time), "checkpoint_time_order")
+            _require(all(datetime.fromisoformat(row["occurred_at"]) <= manifest_time for row in events[:c["sequence"]]), "event_after_manifest")
             previous = evidence_digest("checkpoint-envelope", pair["checkpoint"])
             last_sequence, last_time = c["sequence"], issued
         _require(previous == anchor["checkpoint_digest"] and last_sequence == len(events), "anchor_checkpoint_mismatch")

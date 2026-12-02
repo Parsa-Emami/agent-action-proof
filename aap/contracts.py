@@ -165,7 +165,7 @@ def _bounded_tree(value, limits: Limits) -> None:
         if isinstance(item, str):
             if len(item) > limits.max_string_chars:
                 raise FoundationError(ErrorCode.RESOURCE_LIMIT)
-            if any(0xD800 <= ord(char) <= 0xDFFF for char in item):
+            if not item.isascii() and any(0xD800 <= ord(char) <= 0xDFFF for char in item):
                 raise FoundationError(ErrorCode.INVALID_UNICODE)
         elif isinstance(item, dict):
             if len(item) > limits.max_container_items:
