@@ -19,3 +19,5 @@ The legacy checker returns 0 for no findings in its limited fixture, 1 for the f
 Create a private virtual environment using `python3 -m venv .venv`. From a trusted checkout, build and independently test wheel and sdist using `python3 scripts/package_acceptance.py --retain`. See the [packaging contract](../engineering/public-sdk.md) and [supply-chain verification](../engineering/supply-chain.md). Verify the candidate archive, its source-bound integrity and required attestations before installation. Use the environment's pip with --no-index --no-deps and the exact verified wheel path. Do not install from an unreviewed index or use sudo. No stable PyPI release or editable installation is promised. Source fixtures, demo and simulation are checkout-only.
 
 Use `aap --help` after installation. The [interface reference](interfaces.md) distinguishes assessment exit codes from the legacy checker. Use a fresh environment for each version.
+
+For deployment, platform-specific limits, package acceptance and safe rollback, see [AAP-26 deployment and portability](../engineering/deployment-portability.md).

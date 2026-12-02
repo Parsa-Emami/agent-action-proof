@@ -9,6 +9,8 @@ permissions:
 jobs:
   tests:
     name: Local tests
+    needs: [adapter-format-portability]
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -16,6 +18,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Require successful portability jobs
+        if: needs.adapter-format-portability.result != 'success'
+        run: exit 1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: aap26-portability-*
+          path: dist/portability26
+      - run: python3 scripts/portability_acceptance.py --verify-root dist/portability26 --output dist/qa24/portability.json
       - run: python3 scripts/qa_acceptance.py tests --output dist/qa24/tests.json
         env:
           AAP_REQUIRE_BROWSER: "1"
@@ -86,16 +96,26 @@ jobs:
         include:
           - os: ubuntu-24.04
             python: python3
+            target: linux
           - os: windows-latest
             python: python
+            target: win32
           - os: macos-latest
             python: python3
+            target: darwin
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
       - run: ${{ matrix.python }} --version
       - run: ${{ matrix.python }} -m unittest discover -s tests -p test_agent_adapters.py -k AdapterContractTests -v
+      - run: ${{ matrix.python }} scripts/portability_acceptance.py --target ${{ matrix.target }} --output dist/aap26/report.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: aap26-portability-${{ matrix.target }}
+          path: dist/aap26/report.json
+          if-no-files-found: error
+          retention-days: 14
   candidate-provenance:
     name: Main candidate attestation
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false
