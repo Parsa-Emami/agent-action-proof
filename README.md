@@ -52,3 +52,5 @@ AAP-08: [experimental human approval and single-use consumption](docs/engineerin
 AAP-09: [experimental synthetic MCP gateway](docs/engineering/mcp-gateway.md). Pinned 2025-11-25 stdio subset; independently signed prebound requests, atomic claims and inert tools only. No external effects.
 
 AAP-10: [synthetic agent adapters](docs/engineering/agent-adapters.md). Local and owned MCP stdio integration, offline OpenAI/Anthropic/LangChain input profiles, shared gateway and no external effects.
+
+AAP-11: [local execution evidence journal](docs/engineering/evidence-journal.md), transactional claim and receipt evidence, unsigned local checkpoint and conservative completeness assessment.

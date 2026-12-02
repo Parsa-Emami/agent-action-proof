@@ -85,7 +85,8 @@
       "name": "persistence",
       "responsibility": "Transactional repository implementing domain ports",
       "depends_on": [
-        "M02"
+        "M02",
+        "M08"
       ],
       "requirements": [
         "FR-05",

@@ -50,6 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     for flag in ("input", "trust-config", "approval-trust", "proof", "approval", "store"):
         gateway.add_argument("--" + flag, required=True, type=Path)
     gateway.add_argument("--request-id", required=True)
+    audit = commands.add_parser("export-journal", help="Export local audit evidence; never a verified security verdict")
+    audit.add_argument("--store", required=True, type=Path)
+    reconcile = commands.add_parser("reconcile-journal", help="Mark pending local outcomes unknown; operator must stop all gateway processes")
+    reconcile.add_argument("--store", required=True, type=Path)
+    reconcile.add_argument("--confirm-quiescent", required=True, action="store_true")
     commands.add_parser("list-adapters", help="List fixed synthetic adapter capabilities")
     agent = commands.add_parser("run-agent", help="Run one synthetic agent call through the gateway")
     agent.add_argument("--adapter", required=True, choices=("local", "mcp", "openai", "anthropic", "langchain"))
@@ -62,6 +67,27 @@ def main(argv: list[str] | None = None) -> int:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
+    if args.command == "reconcile-journal":
+        try:
+            from .persistence import reconcile_journal
+            count = reconcile_journal(args.store, confirmed_quiescent=args.confirm_quiescent)
+            print(json.dumps({"schema_version": "aap-journal-reconciliation/1", "marked_unknown": count,
+                              "independently_verified": False, "dispatch_authorized": False}, sort_keys=True))
+            return 3
+        except Exception:
+            print('{"status":"operational_error","independently_verified":false}')
+            return 4
+    if args.command == "export-journal":
+        try:
+            from .persistence import export_journal
+            report = export_journal(args.store)
+            if report["assessment"]["status"] == "invalid":
+                report.pop("events", None)
+            print(json.dumps(report, sort_keys=True))
+            return 1 if report["assessment"]["status"] == "invalid" else 3
+        except Exception:
+            print('{"status":"operational_error","independently_verified":false}')
+            return 4
     if args.command == "list-adapters":
         from .adapters import capabilities
         print(json.dumps({"schema_version": "aap-adapter-registry/1", "adapters": capabilities()}, sort_keys=True))
@@ -140,7 +166,7 @@ def run_agent(args):
         else:
             inputs, fingerprint = load_approval_inputs(args.input, args.trust_config, args.approval_trust,
                                                        args.proof, args.approval)
-            transport = LocalTransport(Gateway(inputs, fingerprint, args.store, args.request_id))
+            transport = LocalTransport(Gateway(inputs, fingerprint, args.store, args.request_id, source_adapter=args.adapter))
         receipt = AgentSession(transport).run(call)
     except FoundationError as exc:
         error = approval_error(exc)
