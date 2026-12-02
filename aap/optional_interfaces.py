@@ -201,7 +201,7 @@ def _collect_worker(process):
 def execute_job(job, *, trace=False):
     root = Path(__file__).resolve().parents[1]
     process = subprocess.Popen(
-        [sys.executable, "-E", "-s", "-B", "-m", "aap", * (["dashboard-trace"] if trace else ["report", job.operation]), *job.arguments],
+        [sys.executable, "-E", "-s", "-B", "-m", "aap", *(["dashboard-trace"] if trace else ["report", job.operation]), *job.arguments],
         cwd=root, env={"LANG":"C", "LC_ALL":"C", "PATH":"/usr/bin:/bin"},
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         start_new_session=True, close_fds=True)
@@ -451,6 +451,8 @@ def _validate_trace(raw, returncode):
                 or value["truncated"] != (value["event_count"] > 256)
                 or type(value["checkpoints"]) is not list or len(value["checkpoints"]) > 64):
             raise ValueError()
+        if value["status"] in ("invalid_input","unavailable") and value["snapshot_integrity_verified"]:
+            raise ValueError()
         if not value["snapshot_integrity_verified"] and (value["events"] or value["checkpoints"]):
             raise ValueError()
         kinds = {"adapter_ingress": {"local","mcp","openai","anthropic","langchain","direct"},
@@ -464,6 +466,7 @@ def _validate_trace(raw, returncode):
                     or type(row["sequence"]) is not int or row["sequence"] != index
                     or type(row["attempt"]) is not int or not 1 <= row["attempt"] <= 256
                     or row["kind"] not in kinds or row["detail"] not in kinds[row["kind"]]
+                    or (row["predecessor"] is not None and type(row["predecessor"]) is not int)
                     or row["predecessor"] != prior.get(row["attempt"])):
                 raise ValueError()
             prior[row["attempt"]] = index

@@ -198,7 +198,7 @@
     {
       "id": "M14",
       "name": "optional_interfaces",
-      "responsibility": "Opt-in loopback read-only HTTP service with independently configured jobs; bounded SDK worker",
+      "responsibility": "Opt-in loopback read-only HTTP API and local evidence dashboard; bounded SDK and trace workers",
       "depends_on": [
         "M01",
         "M16"

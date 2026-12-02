@@ -7,7 +7,7 @@ const code = value => typeof value === "string" && /^[a-z][a-z0-9_]{0,79}$/.test
 const num = value => Number.isSafeInteger(value) && value >= 0 ? String(value) : "—";
 const scalar = value => typeof value === "boolean" ? (value ? "Yes" : "No") : value === null ? "Unknown" : typeof value === "number" ? num(value) : code(value);
 const el = (name, text, parent) => { const node=document.createElement(name); node.textContent=text; if(parent) parent.append(node); return node; };
-let token = "", jobs = [], generation = 0, active = null, rows = [];
+let token = "", jobs = [], generation = 0, active = null, rows = [], importGeneration = 0;
 function chip(parent, text) { el("span",text,parent).className="chip"; }
 function tableRow(parent, cells) {const tr=el("tr","",parent);for(const c of cells)el("td",c,tr);}
 function clearReport() {
@@ -17,11 +17,12 @@ function clearReport() {
   $("timeline").replaceChildren(); $("chains").replaceChildren(); $("checkpoints").replaceChildren(); renderRows();
 }
 function reset() {
-  generation++; if(active)active.abort(); active=null; token=""; jobs=[]; $("token").value="";
+  generation++; importGeneration++; if(active)active.abort(); active=null; token=""; jobs=[]; $("token").value="";
   $("connection").textContent="Disconnected"; $("job-count").textContent="—";
   $("session-status").textContent="No session is active."; $("job").replaceChildren(new Option("Connect to list jobs",""));
   $("job").disabled=true; $("run").disabled=true; $("run-trace").disabled=true; $("connect").disabled=false;
   $("search").value=""; $("sort").value="original"; clearReport();
+  $("coverage").replaceChildren(); $("simulation-rows").replaceChildren(); $("simulation-file").value=""; $("simulation-state").textContent="No imported report.";
 }
 function updateButtons() {
   const job=jobs.find(j=>j.id===$("job").value);
@@ -110,9 +111,9 @@ async function run(trace){
 }
 $("run").addEventListener("click",()=>run(false));$("run-trace").addEventListener("click",()=>run(true));
 $("simulation-file").addEventListener("change",async e=>{
-  $("coverage").replaceChildren();$("simulation-rows").replaceChildren();const file=e.target.files[0];e.target.value="";
+  const version=++importGeneration; $("coverage").replaceChildren();$("simulation-rows").replaceChildren();const file=e.target.files[0];e.target.value="";
   if(!file)return;try{
-    if(file.size>131072)throw new Error();const data=JSON.parse(await file.text());
+    if(file.size>131072)throw new Error();const data=JSON.parse(await file.text());if(version!==importGeneration)return;
     if(data.schema_version!=="aap-security-regression/1"||data.synthetic_only!==true||data.dispatch_authorized!==false||!Array.isArray(data.scenarios)||data.scenarios.length>64)throw new Error();
     const seen=new Set(), covered=new Set();for(const row of data.scenarios){
       if(typeof row.id!=="string"||!/^S[0-9]{2}$/.test(row.id)||seen.has(row.id)||!["passed","failed","error","not_executed","timeout"].includes(row.status)||!Array.isArray(row.threat_ids)||row.threat_ids.length>30)throw new Error();
@@ -121,6 +122,6 @@ $("simulation-file").addEventListener("change",async e=>{
     for(const row of data.scenarios)tableRow($("simulation-rows"),[row.id,row.status]);
     for(let i=1;i<=30;i++){const id="T"+String(i).padStart(2,"0");const tile=el("div","",$("coverage"));tile.className="tile";el("strong",id,tile);el("span",covered.has(id)?"Reported exercised":"Not reported",tile);}
     $("simulation-state").textContent="UNVERIFIED IMPORT · "+covered.size+" / 30 threat IDs reportedly exercised; no risk closure inferred.";
-  }catch(_){$("simulation-state").textContent="Invalid simulation report. No data displayed.";$("coverage").replaceChildren();$("simulation-rows").replaceChildren();}
+  }catch(_){if(version!==importGeneration)return;$("simulation-state").textContent="Invalid simulation report. No data displayed.";$("coverage").replaceChildren();$("simulation-rows").replaceChildren();}
 });
 window.addEventListener("pagehide",reset);reset();
