@@ -62,3 +62,5 @@ AAP-13: [offline historical replay](docs/engineering/offline-replay.md). Indepen
 AAP-14: [explainable offline risk assessment](docs/engineering/risk-engine.md), deterministic advisory scoring derived from fresh anchored replay; no dispatch authorization.
 
 AAP-15: [synthetic security regression](docs/engineering/security-simulation.md). Run python3 -m aap simulate --list in a trusted source checkout.
+
+AAP-16: [public Python SDK and package](docs/engineering/public-sdk.md), versioned advisory reports and offline package acceptance. Source checkout simulation remains development-only.

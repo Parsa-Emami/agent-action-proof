@@ -18,7 +18,30 @@ class SafeParser(argparse.ArgumentParser):
 
 def main(argv: list[str] | None = None) -> int:
     parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.")
+    from . import sdk
+    parser.add_argument("--version", action="version", version="aap 0.1.0.dev16 (SDK API 1)")
     commands = parser.add_subparsers(dest="command", required=True)
+    report = commands.add_parser("report", help="Versioned advisory SDK reports")
+    operations = report.add_subparsers(dest="operation", required=True)
+    for name in ("inspect", "policy", "identity", "approval", "evidence", "replay", "risk"):
+        operation = operations.add_parser(name)
+        operation.add_argument("--format", choices=("json", "text"), default="json")
+        flags = {"inspect": ("input",), "policy": ("input",),
+                 "identity": ("input", "trust", "proof"),
+                 "approval": ("input", "trust", "approval-trust", "proof", "grant"),
+                 "evidence": ("snapshot", "attestation", "evidence-trust", "anchor"),
+                 "replay": ("bundle", "scope", "attestation", "evidence-trust", "anchor"),
+                 "risk": ("bundle", "scope", "attestation", "evidence-trust", "anchor")}[name]
+        for flag in flags:
+            operation.add_argument("--" + flag, type=Path, required=True)
+        if name in ("inspect", "policy"):
+            operation.add_argument("--config", type=Path)
+        if name == "policy":
+            operation.add_argument("--expected-revision", required=True)
+            operation.add_argument("--expected-digest", required=True)
+        if name in ("identity", "approval"):
+            operation.add_argument("--request-id", required=True)
+            operation.add_argument("--reference-time", required=True)
     inspect = commands.add_parser("inspect", help="Parse a draft evidence document without verifying it")
     inspect.add_argument("--input", required=True, type=Path)
     inspect.add_argument("--config", type=Path)
@@ -83,6 +106,27 @@ def main(argv: list[str] | None = None) -> int:
         print('{"assurance":"not_evaluated","code":"invalid_argument","coverage":"not_evaluated","exit_code":2,"findings":[],"schema_version":"aap-foundation-inspection/1","status":"invalid_input"}')
         print("aap:invalid_argument", file=sys.stderr)
         return 2
+    if args.command == "report":
+        if args.operation == "inspect":
+            result = sdk.inspect(args.input, config=args.config)
+        elif args.operation == "policy":
+            result = sdk.policy(args.input, expected_revision=args.expected_revision,
+                                expected_digest=args.expected_digest, config=args.config)
+        elif args.operation == "identity":
+            result = sdk.identity(args.input, trust=args.trust, proof=args.proof,
+                                  request_id=args.request_id, reference_time=args.reference_time)
+        elif args.operation == "approval":
+            result = sdk.approval(args.input, trust=args.trust, approval_trust=args.approval_trust,
+                                  proof=args.proof, grant=args.grant, request_id=args.request_id,
+                                  reference_time=args.reference_time)
+        elif args.operation == "evidence":
+            result = sdk.evidence(args.snapshot, attestation=args.attestation,
+                                  evidence_trust=args.evidence_trust, anchor=args.anchor)
+        else:
+            inputs = sdk.ReplayFiles(args.bundle, args.scope, args.attestation, args.evidence_trust, args.anchor)
+            result = sdk.replay(inputs) if args.operation == "replay" else sdk.risk(inputs)
+        print(result.to_json() if args.format == "json" else result.to_text())
+        return int(result.exit_code)
     if args.command == "reconcile-journal":
         try:
             from .persistence import reconcile_journal
@@ -95,7 +139,11 @@ def main(argv: list[str] | None = None) -> int:
             return 4
     if args.command == "simulate":
         import subprocess
-        command = [sys.executable, "-I", "-B", str(Path(__file__).resolve().parents[1] / "security_simulation.py")]
+        root = Path(__file__).resolve().parents[1]
+        if not all((root / path).is_file() for path in ("security_simulation.py", "spec/aap15/scenarios.json", "tests/test_simulation.py")):
+            print('{"status":"source_checkout_required","exit_code":4,"dispatch_authorized":false}')
+            return 4
+        command = [sys.executable, "-I", "-B", str(root / "security_simulation.py")]
         if args.list:
             command.append("--list")
         elif args.scenario is not None:

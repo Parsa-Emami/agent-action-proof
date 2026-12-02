@@ -2,6 +2,7 @@ import ast
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 DEPENDENCY_MANIFESTS = re.compile(
@@ -28,7 +29,13 @@ def main():
                     and path.suffix == ".py"}
     errors = []
     for path in paths:
-        if DEPENDENCY_MANIFESTS.fullmatch(path.name):
+        if path == Path("pyproject.toml"):
+            config = tomllib.loads(path.read_text(encoding="utf-8"))
+            if (config.get("build-system") != {"requires": [], "build-backend": "aap_build", "backend-path": ["."]}
+                    or config.get("project", {}).get("dependencies") != []
+                    or "optional-dependencies" in config.get("project", {})):
+                errors.append("pyproject.toml: unreviewed dependency or build backend")
+        elif DEPENDENCY_MANIFESTS.fullmatch(path.name):
             errors.append(f"{path}: review the dependency and add lockfile-based advisory scanning")
         if path.suffix == ".py":
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):

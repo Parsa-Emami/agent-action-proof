@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "api_version",
+    "operation",
+    "status",
+    "exit_code",
+    "dispatch_authorized",
+    "report"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aap-sdk-result/1"
+    },
+    "api_version": {
+      "const": "1"
+    },
+    "operation": {
+      "enum": [
+        "inspect",
+        "policy",
+        "identity",
+        "approval",
+        "evidence",
+        "replay",
+        "risk"
+      ]
+    },
+    "status": {
+      "enum": [
+        "findings_or_rejected",
+        "invalid_input",
+        "advisory",
+        "operational_error"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "report": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "findings_or_rejected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "invalid_input"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "advisory"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 3
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "operational_error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit_code": {
+            "const": 4
+          }
+        }
+      }
+    }
+  ]
+}
