@@ -14,13 +14,13 @@
   "production_certified": false,
   "requirements": {
     "27A-01": "merged_verified",
-    "27A-02": "pending_recovery_ci",
-    "27A-03": "source_coverage_workflow_pending",
+    "27A-02": "merged_verified",
+    "27A-03": "previous_candidate_source_coverage_passed_exact_main_pending",
     "27A-04": "two_hour_workflow_pending",
     "27A-05": "external_review_required",
     "27A-06": "three_real_users_required",
     "27A-07": "operator_pinned_authority_required",
-    "27A-08": "fixes_submitted_pending_regression",
+    "27A-08": "known_fixes_regression_passed_exact_main_pending",
     "27A-09": "blocked_pending_exact_main_evidence"
   }
 }
