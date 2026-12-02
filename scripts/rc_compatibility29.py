@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import aap_build
+from aap import __version__
 from aap import release_governance as g
 from scripts.package_acceptance import run
 
@@ -63,7 +64,8 @@ def build(source, output, version, baseline):
         target.parent.mkdir(parents=True, exist_ok=True)
         raw = git_file(BASELINE, name) if baseline else (ROOT / name).read_bytes()
         if name in ("pyproject.toml", "aap/__init__.py"):
-            raw = raw.replace(b"0.1.0.dev26", version.encode())
+            old_version = "0.1.0.dev26" if baseline else __version__
+            raw = raw.replace(old_version.encode(), version.encode())
         target.write_bytes(raw)
     with patch.object(aap_build, "ROOT", source):
         wheel = aap_build.build_wheel(output)

@@ -104,7 +104,7 @@ class SupplyChainTests(unittest.TestCase):
         self.assertTrue(check("gh version 2.103.1\n"))
 
     def test_stable_release_rejects_dev_and_malformed_tags(self):
-        for tag in ("v0.1.0","v"+self.version,"v01.1.0"):
+        for tag in ("v0.1.0", "v0.1.0.dev26", "v0.1.0b1", "v1.0.0rc1", "v01.1.0"):
             run=subprocess.run([sys.executable,"-m","scripts.release","generate","--directory",str(self.root),
                                 "--stable-tag",tag],cwd=ROOT,capture_output=True,timeout=15)
             self.assertNotEqual(run.returncode,0)

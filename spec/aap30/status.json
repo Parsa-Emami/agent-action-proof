@@ -1,0 +1,25 @@
+{
+  "schema_version": "aap30-status/1",
+  "active_version": "0.1.0.dev26",
+  "target_version": "1.0.0",
+  "aap28a_main_commit": "d8eb13b9620b32231e1ce3762af52b6057ad7a23",
+  "public_repository": true,
+  "beta_published": false,
+  "rc_published": false,
+  "stable_published": false,
+  "production_certified": false,
+  "requirements": {
+    "AAP-30-01": "aap28a_merged_aap29_pending",
+    "AAP-30-02": "external_beta_rc_acceptance_required",
+    "AAP-30-03": "bounded_checks_independent_review_required",
+    "AAP-30-04": "actual_defect_disposition_required",
+    "AAP-30-05": "dependency_review_open",
+    "AAP-30-06": "exact_main_soak_and_performance_required",
+    "AAP-30-07": "exact_main_compatibility_and_security_required",
+    "AAP-30-08": "release_docs_submitted",
+    "AAP-30-09": "maintenance_policy_submitted",
+    "AAP-30-10": "stable_package_format_supported_not_promoted",
+    "AAP-30-11": "exact_stable_attestations_required",
+    "AAP-30-12": "manual_publication_blocked"
+  }
+}

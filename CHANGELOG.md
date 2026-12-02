@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add AAP-30 stable package format, read-only signed stable preflight, published prerelease artifact verification, promotion-aware regression checks and maintenance checklist. No stable publication.
+
 - Prepare AAP-29 RC format, source-pinned public contracts, offline package transition and signed feedback gate; no RC publication.
 
 - Add AAP-28A coverage gap inventory and minimum floors, remote draft readback, and fail-closed negative tests. No beta publication.

@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import aap_build
+from aap import __version__
 from aap import release_governance as governance
 from scripts import beta_release28 as beta
 
@@ -32,7 +33,7 @@ class BetaReleaseTests(unittest.TestCase):
                 shutil.copyfile(ROOT / name, target)
             for name in ("aap/__init__.py", "pyproject.toml"):
                 path = root / name
-                path.write_text(path.read_text().replace("0.1.0.dev26", "0.1.0b1"))
+                path.write_text(path.read_text().replace(__version__, "0.1.0b1"))
             first, second = Path(temp) / "first", Path(temp) / "second"
             first.mkdir()
             second.mkdir()
