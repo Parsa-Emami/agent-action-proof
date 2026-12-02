@@ -33,6 +33,11 @@ class SupplyChainTests(unittest.TestCase):
         self.assertEqual(first,second)
         cdx=json.loads(first["sbom.cdx.json"])
         spdx=json.loads(first["sbom.spdx.json"])
+        import uuid
+        serial=uuid.UUID(cdx["serialNumber"])
+        self.assertEqual(serial.version,5)
+        self.assertEqual(serial.urn,cdx["serialNumber"])
+        self.assertEqual(serial,uuid.uuid5(uuid.NAMESPACE_URL,"https://github.com/Parsa-Emami/agent-action-proof/sbom/"+self.source[1]+"/"+self.version))
         self.assertEqual(cdx["metadata"]["component"]["purl"],"pkg:pypi/agent-action-proof@"+self.version)
         self.assertEqual(cdx["dependencies"],[{"ref":cdx["metadata"]["component"]["bom-ref"],"dependsOn":[]}])
         self.assertEqual(spdx["documentDescribes"],["SPDXRef-Package"])

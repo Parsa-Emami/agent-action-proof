@@ -121,6 +121,13 @@ jobs:
             dist/aap23/*.whl
             dist/aap23/*.tar.gz
           sbom-path: dist/aap23/sbom.cdx.json
+      - name: Sign SPDX distribution SBOM
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
+        with:
+          subject-path: |
+            dist/aap23/*.whl
+            dist/aap23/*.tar.gz
+          sbom-path: dist/aap23/sbom.spdx.json
       - name: Verify signed provenance and SBOM
         env:
           GH_TOKEN: ${{ github.token }}
@@ -131,4 +138,5 @@ jobs:
           done
           for file in dist/aap23/*.whl dist/aap23/*.tar.gz; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://spdx.dev/Document/v2.3
           done
