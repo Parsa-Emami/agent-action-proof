@@ -53,6 +53,12 @@ class ApprovalInputs:
         if not decision.policy_match or not decision.approval_required:
             return deny(ApprovalReason.POLICY)
         g, h = self.grant, self.human
+        try:
+            if parse_approval(json.dumps({"payload":json.loads(g.payload_json),
+                                         "signature":g.signature.hex()}).encode()) != g:
+                return deny(ApprovalReason.SIGNATURE)
+        except Exception:
+            return deny(ApprovalReason.SIGNATURE)
         if (g.request_id, g.actor_id, g.request_digest, g.policy_digest, g.audience) != (
                 request.request_id, request.actor_id, request.request_digest,
                 request.policy_digest, h.audience):

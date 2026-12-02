@@ -52,6 +52,13 @@ def verify_ed25519(public_key: bytes, message: bytes, signature: bytes) -> bool:
     if len(public_key) != 32 or len(signature) != 64 or not 0 < len(message) <= 65_536:
         return False
     try:
+        provider = Path(PROVIDER)
+        if provider.resolve(strict=True) != provider:
+            raise CryptoUnavailable()
+        for parent in provider.parents:
+            parent_info = parent.stat()
+            if not stat.S_ISDIR(parent_info.st_mode) or parent_info.st_uid != 0 or parent_info.st_mode & 0o022:
+                raise CryptoUnavailable()
         info = os.stat(PROVIDER)
         if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
             raise CryptoUnavailable()

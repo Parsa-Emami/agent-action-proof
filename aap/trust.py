@@ -2,7 +2,7 @@ import json
 from dataclasses import asdict
 
 from .canonical import canonical_bytes, digest, verify_ed25519, CryptoUnavailable
-from .domain import ActionScope, IdentityAssessment, IdentityReason
+from .domain import ActionScope, IdentityAssessment, IdentityReason, parse_identity_chain
 
 AVAILABLE = True
 IMPLEMENTATION_PHASE = "AAP-07"
@@ -34,6 +34,15 @@ def verify(context, request, config, chain, reference_time):
         return deny(IdentityReason.REQUEST_BINDING)
     if context.audience != config.audience or request.audience != config.audience:
         return deny(IdentityReason.AUDIENCE)
+    try:
+        if type(chain) is not tuple or not 1 <= len(chain) <= 8 or parse_identity_chain(json.dumps({
+                "schema_version":"aap-identity-proof/1","chain":[{"payload":json.loads(link.payload_json),
+                "signature":link.signature.hex()} for link in chain]}).encode()) != chain:
+            return deny(IdentityReason.SIGNATURE)
+    except (ValueError, TypeError, AttributeError, RecursionError):
+        return deny(IdentityReason.SIGNATURE)
+    except Exception:
+        return deny(IdentityReason.SIGNATURE)
     if not chain or chain[-1].subject != request.actor_id:
         return deny(IdentityReason.SUBJECT)
     keys = {key.key_id: key for key in config.keys}

@@ -43,8 +43,21 @@ class Result:
         if self.status != _STATUS[self.exit_code] or type(self._payload) is not str:
             raise ValueError("invalid advisory result")
         report = json.loads(self._payload)
-        if type(report) is not dict or report.get("dispatch_authorized", False) is not False:
+        if type(report) is not dict:
             raise ValueError("invalid advisory result")
+        pending=[report]
+        count=0
+        while pending:
+            item=pending.pop()
+            count+=1
+            if count>100000:
+                raise ValueError("advisory result limit")
+            if type(item) is dict:
+                if item.get("dispatch_authorized",False) is not False:
+                    raise ValueError("invalid advisory result")
+                pending.extend(item.values())
+            elif type(item) is list:
+                pending.extend(item)
         if "exit_code" in report and (type(report["exit_code"]) is not int or report["exit_code"] != int(self.exit_code)):
             raise ValueError("inconsistent advisory result")
         json.dumps(report, allow_nan=False)

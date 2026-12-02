@@ -213,7 +213,7 @@ def claim_dispatch(path, fingerprint, claim, validate, clock=wall_time, before_c
     return consume(path, fingerprint, claim, validate, clock, before_commit, dispatch=True, adapter=adapter, journal_pin=journal_pin)
 
 
-def finish_dispatch(path, request_id, state, receipt):
+def finish_dispatch(path, request_id, state, receipt, *, journal_pin=None):
     if state not in {"succeeded", "unknown"} or receipt not in {"synthetic_read", "synthetic_write", "outcome_unknown"}:
         return False
     if (state == "unknown") != (receipt == "outcome_unknown"):
@@ -222,7 +222,8 @@ def finish_dispatch(path, request_id, state, receipt):
         with closing(_connect(_safe_path(path, True))) as connection:
             connection.execute("BEGIN IMMEDIATE")
             _journal_setup(connection)
-            if _journal_snapshot(connection)["assessment"]["status"] == "invalid":
+            report = _journal_snapshot(connection)
+            if report["assessment"]["status"] == "invalid" or (journal_pin is not None and not _pin_matches(report,journal_pin)):
                 return False
             row = connection.execute("SELECT j.attempt,c.request_digest FROM journal_claims j JOIN consumed c ON c.request_id=j.request_id WHERE j.request_id=?", (request_id,)).fetchone()
             if row is None:

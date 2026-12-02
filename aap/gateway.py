@@ -116,9 +116,9 @@ class Gateway:
             if self.monotonic() >= deadline:
                 raise ValueError("execution deadline")
         except Exception:
-            finish_dispatch(self.store, request.request_id, "unknown", "outcome_unknown")
+            finish_dispatch(self.store, request.request_id, "unknown", "outcome_unknown", **({"journal_pin":self.journal_pin} if self.journal_pin is not None else {}))
             return _tool_error("outcome_unknown")
-        if not finish_dispatch(self.store, request.request_id, "succeeded", receipt):
+        if not finish_dispatch(self.store, request.request_id, "succeeded", receipt, **({"journal_pin":self.journal_pin} if self.journal_pin is not None else {})):
             return _tool_error("outcome_unknown")
         return {"content": [{"type": "text", "text": receipt}], "isError": False}
 
