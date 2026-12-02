@@ -152,7 +152,7 @@ class Browser:
             port=sock.getsockname()[1]
         self.url="http://127.0.0.1:"+str(port)
         self.opener=build_opener(ProxyHandler({}))
-        self.process=subprocess.Popen([driver,"--port="+str(port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        self.process=subprocess.Popen([driver,"--port="+str(port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
         self.session=None
         try:
             end=time.monotonic()+10
@@ -208,13 +208,22 @@ class Browser:
                 self.cmd("DELETE","")
         except Exception:
             pass
-        self.process.terminate()
+        import signal
+        try:
+            os.killpg(self.process.pid,signal.SIGTERM)
+        except ProcessLookupError:
+            pass
         try:
             self.process.wait(timeout=5)
         except subprocess.TimeoutExpired:
-            self.process.kill()
-            self.process.wait()
-        self.directory.cleanup()
+            pass
+        finally:
+            try:
+                os.killpg(self.process.pid,signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            self.process.wait(timeout=5)
+            self.directory.cleanup()
 
 
 class BrowserAcceptance(unittest.TestCase):
@@ -230,7 +239,10 @@ class BrowserAcceptance(unittest.TestCase):
         workspace=WorkspaceTests()
         workspace.setUp()
         self.addCleanup(workspace.doCleanups)
-        browser=Browser(driver,chrome)
+        try:
+            browser=Browser(driver,chrome)
+        except TimeoutError:
+            browser=Browser(driver,chrome)
         self.addCleanup(browser.close)
         browser.size(1440,900)
         browser.cmd("POST","/url",{"url":"http://127.0.0.1:"+str(workspace.port)+"/dashboard"})
