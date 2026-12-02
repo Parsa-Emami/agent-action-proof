@@ -224,6 +224,7 @@ CATALOG = {
     "heuristic_not_calibrated": ("risk","limitation","moderate","Calibrate risk weights against reviewed domain evidence."),
     "risk_high": ("risk","risk","high","Review high heuristic risk; the score is not probability."),
     "risk_critical": ("risk","risk","critical","Prioritize investigation of critical heuristic risk."),
+    "replay_observed": ("replay","risk","moderate","Review the repeated attempt and confirm the prior claim."),
     "risk_unassessed": ("risk","unknown","high","Recover evidence required for risk assessment."),
     "simulation_unverified": ("simulation","limitation","moderate","Run trusted synthetic regression and independently review its results."),
     "simulation_failed": ("simulation","finding","high","Reproduce the reported synthetic regression in a trusted checkout."),
@@ -347,6 +348,9 @@ def audit_assessment(envelope):
         decisions = _array(report["decisions"])
         c.metrics["decisions"] = len(decisions)
         c.metrics["missing_requests"] = _integer(report["missing_claimed_requests"])
+        c.metrics["policy_matches"]=0
+        c.metrics["policy_conflicts"]=0
+        c.metrics["policy_approval_required"]=0
         if c.metrics["missing_requests"]:
             c.add("expected_attempt_missing")
         seen=set()
@@ -358,13 +362,19 @@ def audit_assessment(envelope):
                 c.add("unrecognized_signal",ordinal)
             if not _flag(d["policy_match"]):
                 c.add("policy_denial",ordinal)
+            else:
+                c.metrics["policy_matches"]+=1
+            if _flag(d["approval_required"]):
+                c.metrics["policy_approval_required"]+=1
             if _flag(d["conflict"]):
+                c.metrics["policy_conflicts"]+=1
                 c.add("policy_conflict",ordinal)
     elif operation in ("identity","approval"):
         verified=_flag(report[operation+"_verified"])
         _require(verified==(exit_code==3))
         c.metrics[operation+"_verified"]=verified
         reason=_safe_reason(operation,report["reason"])
+        c.metrics["reason"]=reason
         if reason=="unrecognized_signal":
             c.add(reason)
         c.add(operation+"_only" if verified else operation+"_rejected")
@@ -381,7 +391,8 @@ def audit_assessment(envelope):
                 c.add("journal_incomplete")
         else:
             c.add("evidence_rejected")
-        if _safe_reason(operation,report["reason"])=="unrecognized_signal":
+        c.metrics["reason"]=_safe_reason(operation,report["reason"])
+        if c.metrics["reason"]=="unrecognized_signal":
             c.add("unrecognized_signal")
     elif operation in ("replay","risk"):
         verified=_flag(report["snapshot_integrity_verified"])
@@ -422,10 +433,10 @@ def audit_assessment(envelope):
             confidence=report["confidence"]
             _require(confidence in ("unavailable","limited","bounded_historical"))
             c.metrics["confidence"]=confidence
-            _signals(c,report["limitations"])
+            global_limits=_array(report["limitations"],64)
             benign={"verified_identity","synthetic_capability","read_operation","write_operation","synthetic_target",
                     "direct_identity","delegated_identity","extended_delegation","approval_verified","historical_match",
-                    "anchored_integrity","replay_observed","denial_observed"}
+                    "anchored_integrity","denial_observed"}
             aliases={"policy_rejected":"policy_denial",
                      "unknown_replay_signal":"unrecognized_signal"}
             local=set()
@@ -448,6 +459,9 @@ def audit_assessment(envelope):
                     signal=aliases.get(signal,signal)
                     if signal not in local:
                         c.add(signal)
+            for signal in global_limits:
+                if type(signal) is not str or signal not in local:
+                    c.add(signal)
     if exit_code==1 and not any(CATALOG[s][1] in ("finding","rejection","risk") for s in c.items):
         c.add("unrecognized_signal")
     return c.finish()
@@ -481,6 +495,7 @@ def audit_simulation(document):
     expected_status="regression_failed" if counts["failed"] else "incomplete" if counts["passed"]!=len(seen) else "scenarios_passed"
     _require(document["status"]==expected_status and type(document["exit_code"]) is int
              and document["exit_code"]=={"regression_failed":1,"incomplete":4,"scenarios_passed":0}[expected_status])
+    c.code=document["exit_code"]
     if len(seen)<26:
         c.add("simulation_scope_partial")
     c.metrics={"reported_scenarios":len(seen),"reported_passed":counts["passed"],
@@ -503,8 +518,9 @@ def export_audit(report, format="audit-json"):
     if format=="manifest":
         return _json(report_manifest(report))
     if format=="sarif":
-        results=[{"ruleId":r["id"],"level":"error" if r["severity"] in ("high","critical") else
-                  "warning" if r["severity"]=="moderate" else "note",
+        results=[{"ruleId":r["id"],"kind":"fail" if r["classification"]=="finding" and report["provenance"]!="simulation_import_unverified" else "review",
+                  "level":("error" if r["severity"] in ("high","critical") else "warning" if r["severity"]=="moderate" else "note")
+                  if r["classification"]=="finding" and report["provenance"]!="simulation_import_unverified" else "none",
                   "message":{"text":r["recommendation"]},"properties":{"classification":r["classification"],
                   "severity":r["severity"],"sourceOrdinals":r["source_ordinals"],"occurrences":r["occurrences"]}}
                  for r in report["findings"]]
@@ -565,19 +581,21 @@ def validate_audit(report):
              "production_certified","summary","metrics","findings"})
     _require(report["schema_version"]==AUDIT_VERSION and report["model_version"]==MODEL_VERSION
              and type(report["operation"]) is str and report["operation"] in OPERATIONS
-             and type(report["source_exit_code"]) is int and report["source_exit_code"] in SOURCE_STATUS
+             and type(report["source_exit_code"]) is int and report["source_exit_code"] in ((0,1,4) if report["operation"]=="simulation" else SOURCE_STATUS)
              and report["provenance"]==("simulation_import_unverified" if report["operation"]=="simulation"
                                         else "assessment_output_not_attested")
              and report["assurance"] in ("not_established","bounded_assessment","anchored_snapshot_only")
              and all(report[key] is False for key in ("dispatch_authorized","independent_effects_verified","production_certified")))
     metrics=report["metrics"]
     allowed={"decisions","missing_requests","identity_verified","approval_verified","snapshot_integrity_verified",
-             "sequence","attempts","risk_score","confidence","reported_scenarios","reported_passed",
+             "sequence","attempts","risk_score","confidence","reason","policy_matches","policy_conflicts","policy_approval_required","reported_scenarios","reported_passed",
              "reported_threat_ids","threat_inventory"}
     _require(type(metrics) is dict and set(metrics)<=allowed)
     for key,value in metrics.items():
         if key.endswith("_verified"):
             _flag(value)
+        elif key=="reason":
+            _require(type(value) is str and (value=="unrecognized_signal" or value in SAFE_REASONS.get(report["operation"],())))
         elif key=="confidence":
             _require(value in ("unavailable","limited","bounded_historical"))
         elif key=="reported_threat_ids":

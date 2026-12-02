@@ -108,9 +108,14 @@ class AuditTests(unittest.TestCase):
         audit=reporting.audit_simulation(source)
         self.assertEqual(audit["metrics"]["reported_threat_ids"],["T02"])
         self.assertEqual(audit["provenance"],"simulation_import_unverified")
+        self.assertEqual(audit["source_exit_code"],0)
         source["scenarios"][0]["threat_ids"].append("T30")
         with self.assertRaises(ValueError):
             reporting.audit_simulation(source)
+        self.assertEqual(security_simulation.registry_document(),registry)
+        external=security_simulation.registry_document()
+        external["scenarios"][0]["threat_ids"].append("T30")
+        self.assertEqual(security_simulation.registry_document(),registry)
 
     def test_invalid_and_unknown_are_not_clean(self):
         files,docs=self.f.replay_paths()
@@ -141,3 +146,31 @@ class AuditTests(unittest.TestCase):
         diff=run("compare-reports","--before",str(rp),"--after",str(rp))
         self.assertEqual(diff.returncode,3)
         self.assertEqual(json.loads(diff.stdout)["added"],[])
+
+
+    def test_risk_trace_and_sarif_review_semantics(self):
+        paths,docs=self.f.replay_paths()
+        docs[0]["archives"]=[]
+        self.f.write("replay-0.json",docs[0])
+        report=json.loads(sdk.risk(paths).to_audit())
+        row=next(r for r in report["findings"] if r["code"]=="historical_material_missing")
+        self.assertEqual(row["source_ordinals"],[1])
+        sarif=json.loads(reporting.export_audit(report,"sarif"))
+        for row in sarif["runs"][0]["results"]:
+            self.assertEqual(row["kind"],"review")
+            self.assertEqual(row["level"],"none")
+
+    def test_rejection_and_policy_metrics_not_security_success(self):
+        paths,material=self.f.historical_paths()
+        p,t,h,proof,grant=paths
+        trust=material["identity_trust"]
+        report=json.loads(sdk.policy(p,expected_revision="other",expected_digest=trust["policy_digest"]).to_audit())
+        self.assertEqual(report["metrics"]["policy_matches"],0)
+        self.assertEqual(report["summary"]["counts"]["rejection"],1)
+        self.assertEqual(report["summary"]["counts"]["finding"],0)
+        material["identity_proof"]["chain"][0]["signature"]="0"*128
+        self.f.write("identity_proof.json",material["identity_proof"])
+        identity=json.loads(sdk.identity(p,trust=t,proof=proof,request_id="request-1",reference_time=fixtures.fixtures.crypto.NOW).to_audit())
+        self.assertEqual(identity["metrics"]["reason"],"identity_signature_invalid")
+        self.assertFalse(identity["metrics"]["identity_verified"])
+        self.assertEqual(identity["summary"]["counts"]["rejection"],1)

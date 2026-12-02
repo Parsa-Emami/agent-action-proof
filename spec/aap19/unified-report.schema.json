@@ -37,6 +37,7 @@
     },
     "source_exit_code": {
       "enum": [
+        0,
         1,
         2,
         3,
@@ -197,6 +198,25 @@
         },
         "threat_inventory": {
           "const": 30
+        },
+        "policy_matches": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "policy_conflicts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "policy_approval_required": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
         }
       }
     },
@@ -281,5 +301,45 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "simulation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source_exit_code": {
+            "enum": [
+              0,
+              1,
+              4
+            ]
+          },
+          "provenance": {
+            "const": "simulation_import_unverified"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "source_exit_code": {
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "provenance": {
+            "const": "assessment_output_not_attested"
+          }
+        }
+      }
+    }
+  ]
 }
