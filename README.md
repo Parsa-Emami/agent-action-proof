@@ -88,3 +88,5 @@ AAP-25: [developer documentation](docs/guides/index.md), runnable synthetic prof
 AAP-26: [deployment and portability](docs/engineering/deployment-portability.md). Cross-platform package and format checks do not imply full non-Linux runtime support; production certification remains open.
 
 AAP-27: [internal assessment and independent acceptance](docs/engineering/independent-acceptance.md). Bounded coverage, deterministic mutation tests and repeated inspection checks; independent reviewer trust and real user evidence remain open.
+
+AAP-27A: [extended assessment and beta readiness](docs/engineering/beta-readiness27a.md). External authority and real user evidence are required; no beta release authorized.

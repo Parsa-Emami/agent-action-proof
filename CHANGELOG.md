@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add AAP-27A source branch coverage workflow, two-hour synthetic soak, operator-pinned dual-signature reviewer enrollment and candidate evidence gate; real independent acceptance remains open.
+
 - Add AAP-27 bounded coverage and soak evidence, deterministic parser/adapter properties, duplicate-key rejection in SDK Result and an exact-candidate external review signature validator. Independent acceptance remains blocked.
 
 - Add AAP-26 deployment and portability matrix, fresh offline wheel/sdist installation probes, source-bound matrix acceptance, rollback guidance and explicit fail-closed non-Linux runtime boundary. Advance development candidate to 0.1.0.dev26.

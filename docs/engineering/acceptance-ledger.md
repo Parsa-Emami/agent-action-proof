@@ -56,3 +56,5 @@ AAP-26 candidate: [deployment and portability](deployment-portability.md), [matr
 AAP-26 recovery: version mismatch fixed on the portability branch after [271 passing tests and successful platform jobs](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46834445199); recovery CI and merge must be independently confirmed.
 
 AAP-27 candidate: [assessment protocol](independent-acceptance.md), [open status](../../spec/aap27/assessment-status.json), bounded coverage/soak, SDK ambiguity fix and signed external review validator. No real participant or independent reviewer evidence claimed.
+
+AAP-26 merged as 3d633bd after successful recovery CI. AAP-27A candidate: [beta readiness](beta-readiness27a.md) and [status](../../spec/aap27a/status.json); external review, three actual user sessions and final exact-main evidence remain open.

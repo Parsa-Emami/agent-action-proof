@@ -1,0 +1,25 @@
+{
+  "schema_version": "aap27a-status/1",
+  "known_defects": [
+    "AAP27-D01",
+    "AAP27-D02",
+    "AAP27-D03",
+    "AAP27-D04"
+  ],
+  "independent_acceptance": false,
+  "real_consented_sessions": 0,
+  "reviewer_authority_configured": false,
+  "beta_published": false,
+  "production_certified": false,
+  "requirements": {
+    "27A-01": "merged_verified",
+    "27A-02": "pending_recovery_ci",
+    "27A-03": "source_coverage_workflow_pending",
+    "27A-04": "two_hour_workflow_pending",
+    "27A-05": "external_review_required",
+    "27A-06": "three_real_users_required",
+    "27A-07": "operator_pinned_authority_required",
+    "27A-08": "fixes_submitted_pending_regression",
+    "27A-09": "blocked_pending_exact_main_evidence"
+  }
+}

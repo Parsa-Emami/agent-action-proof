@@ -152,3 +152,7 @@ See [deployment and portability](deployment-portability.md). AAP-25 merged 043c6
 ## AAP-27 independent acceptance preparation
 
 See [internal assessment and independent acceptance](independent-acceptance.md). Independent review and real user evidence are mandatory external gates; internal CI cannot close them. Public beta remains gated.
+
+## AAP-27A — independent closure and beta readiness
+
+See [beta readiness](beta-readiness27a.md). No AAP-28 release until authentic external review and exact-candidate evidence pass.

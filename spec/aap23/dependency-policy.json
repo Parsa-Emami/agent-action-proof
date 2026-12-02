@@ -17,7 +17,8 @@
   "external_build_tools": [
     "go1.25.4",
     "github.com/zricethezav/gitleaks/v8@v8.30.0",
-    "GitHub-hosted runner tools"
+    "GitHub-hosted runner tools",
+    "coverage==7.18.0 (optional extended measurement only; exact wheel lock, OSV gate)"
   ],
   "reference_only": [
     "OPA 1.23.0",
