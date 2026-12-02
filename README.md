@@ -60,3 +60,5 @@ AAP-12A: [integrated signed evidence candidate](docs/engineering/cryptographic-e
 AAP-13: [offline historical replay](docs/engineering/offline-replay.md). Independent scope and archived proofs required; no dispatch or clean security verdict.
 
 AAP-14: [explainable offline risk assessment](docs/engineering/risk-engine.md), deterministic advisory scoring derived from fresh anchored replay; no dispatch authorization.
+
+AAP-15: [synthetic security regression](docs/engineering/security-simulation.md). Run python3 -m aap simulate --list in a trusted source checkout.
