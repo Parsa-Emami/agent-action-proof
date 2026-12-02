@@ -7,6 +7,7 @@ import re
 import stat
 import tarfile
 import zipfile
+import uuid
 from datetime import datetime, timezone
 from email.parser import BytesParser
 from pathlib import Path
@@ -130,6 +131,7 @@ def documents(version, commit, tree, epoch, wheel_raw, sdist_raw):
     wheel,sdist=names(version)
     purl="pkg:pypi/"+NAME+"@"+version
     cdx={"bomFormat":"CycloneDX","specVersion":"1.6","version":1,
+         "serialNumber":uuid.uuid5(uuid.NAMESPACE_URL,"https://github.com/Parsa-Emami/agent-action-proof/sbom/"+commit+"/"+version).urn,
          "metadata":{"component":{"type":"application","bom-ref":purl,"name":NAME,"version":version,
                                   "purl":purl,"licenses":[{"license":{"id":"Apache-2.0"}}]},
                      "properties":[{"name":"aap:scope","value":"distributed Python package only"},
