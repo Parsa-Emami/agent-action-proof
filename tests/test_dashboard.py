@@ -302,7 +302,11 @@ class BrowserAcceptance(unittest.TestCase):
             self.assertTrue(browser.js("return document.getElementById('report-rows').textContent.includes('historical_material_missing')"))
         finally:
             replay.write_bytes(original)
+        browser.js("document.getElementById('run-audit').click()")
+        browser.wait("return document.getElementById('audit-result').textContent.includes('Executive summary')")
+        self.assertTrue(browser.js("return document.getElementById('audit-result').textContent.includes('Unsigned integrity manifest')"))
         browser.js("document.getElementById('disconnect').click()")
+        self.assertEqual(browser.js("return document.getElementById('audit-result').children.length"),0)
         self.assertEqual(browser.js("return document.getElementById('connection').textContent"),"Disconnected")
         self.assertEqual(browser.js("return document.getElementById('heatmap').children.length"),0)
         self.assertEqual(browser.js("return document.getElementById('job').disabled"),True)

@@ -11,7 +11,7 @@ let token = "", jobs = [], generation = 0, active = null, rows = [], importGener
 function chip(parent, text) { el("span",text,parent).className="chip"; }
 function tableRow(parent, cells) {const tr=el("tr","",parent);for(const c of cells)el("td",c,tr);}
 function clearReport() {
-  rows=[]; $("report").replaceChildren(); $("report-rows").replaceChildren(); $("last-status").textContent="Not evaluated";
+  rows=[]; $("audit-result").replaceChildren(); $("report").replaceChildren(); $("report-rows").replaceChildren(); $("last-status").textContent="Not evaluated";
   $("report-state").textContent="No report loaded."; $("risk-summary").textContent="No risk assessment loaded.";
   $("heatmap").replaceChildren(); $("factors").replaceChildren(); $("trace-state").textContent="Select an authorized replay job.";
   $("timeline").replaceChildren(); $("chains").replaceChildren(); $("checkpoints").replaceChildren(); renderRows();
@@ -20,13 +20,13 @@ function reset() {
   generation++; importGeneration++; if(active)active.abort(); active=null; token=""; jobs=[]; $("token").value="";
   $("connection").textContent="Disconnected"; $("job-count").textContent="—";
   $("session-status").textContent="No session is active."; $("job").replaceChildren(new Option("Connect to list jobs",""));
-  $("job").disabled=true; $("run").disabled=true; $("run-trace").disabled=true; $("connect").disabled=false;
+  $("job").disabled=true; $("run").disabled=true; $("run-audit").disabled=true; $("run-trace").disabled=true; $("connect").disabled=false;
   $("search").value=""; $("sort").value="original"; clearReport();
   $("coverage").replaceChildren(); $("simulation-rows").replaceChildren(); $("simulation-file").value=""; $("simulation-state").textContent="No imported report.";
 }
 function updateButtons() {
   const job=jobs.find(j=>j.id===$("job").value);
-  $("run").disabled=!job||!!active; $("run-trace").disabled=!job||job.operation!=="replay"||!!active;
+  $("run").disabled=!job||!!active; $("run-audit").disabled=!job||!!active; $("run-trace").disabled=!job||job.operation!=="replay"||!!active;
 }
 async function request(path, body, signal) {
   const headers={Authorization:"Bearer "+token};
@@ -99,17 +99,17 @@ function displayTrace(value){
   }
   for(const [attempt,events] of groups){const chain=el("div","",$("chains"));chain.className="chain";el("strong","Attempt "+num(attempt),chain);for(const row of events){el("b","→",chain).setAttribute("aria-hidden","true");el("span","#"+num(row.sequence)+" "+code(row.kind),chain);}}
 }
-async function run(trace){
+async function run(trace,audit=false){
   const job=jobs.find(j=>j.id===$("job").value);if(!job||active||(trace&&job.operation!=="replay"))return;
   const g=generation;active=new AbortController();updateButtons();const target=trace?"trace-state":"report-state";
   if(!trace)clearReport();else{$("timeline").replaceChildren();$("chains").replaceChildren();$("checkpoints").replaceChildren();}
   $(target).textContent="Validating…";
-  try{const value=await request("/v1/"+(trace?"trace":job.operation),{job:job.id},active.signal);if(g!==generation)return;
-      if(trace)displayTrace(value);else displayReport(value,job.operation);}
+  try{const value=await request("/v1/"+(trace?"trace":audit?"audit":job.operation),{job:job.id},active.signal);if(g!==generation)return;
+      if(trace)displayTrace(value);else if(audit)displayAudit(value,job.operation);else displayReport(value,job.operation);}
   catch(error){if(g===generation){if(error.message==="authentication")reset();$(target).textContent=failure(error);}}
   finally{if(g===generation){active=null;updateButtons();}}
 }
-$("run").addEventListener("click",()=>run(false));$("run-trace").addEventListener("click",()=>run(true));
+$("run").addEventListener("click",()=>run(false));$("run-audit").addEventListener("click",()=>run(false,true));$("run-trace").addEventListener("click",()=>run(true));
 $("simulation-file").addEventListener("change",async e=>{
   const version=++importGeneration; $("coverage").replaceChildren();$("simulation-rows").replaceChildren();const file=e.target.files[0];e.target.value="";
   if(!file)return;try{
@@ -125,3 +125,16 @@ $("simulation-file").addEventListener("change",async e=>{
   }catch(_){if(version!==importGeneration)return;$("simulation-state").textContent="Invalid simulation report. No data displayed.";$("coverage").replaceChildren();$("simulation-rows").replaceChildren();}
 });
 window.addEventListener("pagehide",reset);reset();
+
+
+function displayAudit(value,operation){
+  if(value.schema_version!=="aap-audit-response/1"||value.report?.schema_version!=="aap-unified-report/1"||value.report.operation!==operation||value.report.dispatch_authorized!==false||!Array.isArray(value.report.findings))throw new Error("contract");
+  const r=value.report, parent=$("audit-result");parent.replaceChildren();
+  $("report-state").textContent="Audit report · "+code(r.assurance)+" · source exit "+num(r.source_exit_code);
+  $("last-status").textContent="Audit advisory";
+  el("h3","Executive summary",parent);
+  el("p","Highest severity: "+code(r.summary.highest_severity)+" · "+num(r.summary.distinct_codes)+" distinct codes. No production certification.",parent);
+  const list=el("ul","",parent);
+  for(const row of r.findings.slice(0,64)){el("li",code(row.code)+" · "+code(row.classification)+" · "+code(row.severity)+" · "+num(row.occurrences)+" observations",list);}
+  el("p","Unsigned integrity manifest · content fingerprint only",parent);
+}

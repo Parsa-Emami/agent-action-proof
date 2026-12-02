@@ -1,5 +1,6 @@
 import argparse
 import contextlib
+import copy
 import json
 import os
 import signal
@@ -356,7 +357,7 @@ BY_ID = {row["id"]: row for row in REGISTRY}
 
 
 def registry_document():
-    return {"schema_version": REGISTRY_VERSION, "synthetic_only": True, "scenarios": REGISTRY}
+    return {"schema_version": REGISTRY_VERSION, "synthetic_only": True, "scenarios": copy.deepcopy(REGISTRY)}
 
 
 def _worker(identifier):
@@ -420,7 +421,7 @@ def run(selected=None):
             status = _execute(entry["id"], deadline - time.monotonic()) if sys.platform == "linux" else "not_executed"
         except (OSError, ValueError):
             status = "error"
-        results.append({**entry, "status": status,
+        results.append({**copy.deepcopy(entry), "status": status,
                         "oracle_satisfied": status == "passed"})
     counts = {name: sum(row["status"] == name for row in results)
               for name in ("passed", "failed", "error", "not_executed", "timeout")}

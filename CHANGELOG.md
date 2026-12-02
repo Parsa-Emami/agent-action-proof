@@ -24,3 +24,4 @@
 - Add AAP-16 typed read-only SDK, versioned report CLI and stdlib-only wheel/sdist build and offline installation acceptance.
 - Add AAP-17 experimental loopback verification API, strict job selection, scoped credentials, bounded HTTP and worker execution, OpenAPI draft and security regression.
 - Add AAP-18 local browser workspace, scoped job discovery, redacted signed journal projection, risk heatmap and unverified simulation report viewer.
+- Add AAP-19 unified audit findings, fixed remediation catalog, deterministic exports, content manifest, report comparison and scoped API/dashboard view.

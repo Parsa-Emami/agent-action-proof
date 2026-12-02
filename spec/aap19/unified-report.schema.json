@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_version",
+    "operation",
+    "source_exit_code",
+    "provenance",
+    "assurance",
+    "dispatch_authorized",
+    "independent_effects_verified",
+    "production_certified",
+    "summary",
+    "metrics",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aap-unified-report/1"
+    },
+    "model_version": {
+      "const": "aap-finding-catalog/1"
+    },
+    "operation": {
+      "enum": [
+        "inspect",
+        "policy",
+        "identity",
+        "approval",
+        "evidence",
+        "replay",
+        "risk",
+        "simulation"
+      ]
+    },
+    "source_exit_code": {
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "provenance": {
+      "enum": [
+        "assessment_output_not_attested",
+        "simulation_import_unverified"
+      ]
+    },
+    "assurance": {
+      "enum": [
+        "not_established",
+        "bounded_assessment",
+        "anchored_snapshot_only"
+      ]
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "independent_effects_verified": {
+      "const": false
+    },
+    "production_certified": {
+      "const": false
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "distinct_codes",
+        "counts",
+        "highest_severity"
+      ],
+      "properties": {
+        "distinct_codes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "finding",
+            "rejection",
+            "limitation",
+            "unknown",
+            "risk"
+          ],
+          "properties": {
+            "finding": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10001
+            },
+            "rejection": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10001
+            },
+            "limitation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10001
+            },
+            "unknown": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10001
+            },
+            "risk": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10001
+            }
+          }
+        },
+        "highest_severity": {
+          "enum": [
+            "info",
+            "low",
+            "moderate",
+            "high",
+            "critical"
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decisions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "missing_requests": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "identity_verified": {
+          "type": "boolean"
+        },
+        "approval_verified": {
+          "type": "boolean"
+        },
+        "snapshot_integrity_verified": {
+          "type": "boolean"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "risk_score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "confidence": {
+          "enum": [
+            "unavailable",
+            "limited",
+            "bounded_historical"
+          ]
+        },
+        "reported_scenarios": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "reported_passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10001
+        },
+        "reported_threat_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "pattern": "^T(0[1-9]|[12][0-9]|30)$"
+          }
+        },
+        "threat_inventory": {
+          "const": 30
+        },
+        "policy_matches": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "policy_conflicts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "policy_approval_required": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "code",
+          "category",
+          "classification",
+          "severity",
+          "occurrences",
+          "source_ordinals",
+          "references_truncated",
+          "recommendation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^AAP-[A-Z-]+$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "category": {
+            "enum": [
+              "coverage",
+              "authorization",
+              "identity",
+              "approval",
+              "evidence",
+              "replay",
+              "risk",
+              "simulation"
+            ]
+          },
+          "classification": {
+            "enum": [
+              "finding",
+              "rejection",
+              "limitation",
+              "unknown",
+              "risk"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ]
+          },
+          "occurrences": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10001
+          },
+          "source_ordinals": {
+            "type": "array",
+            "maxItems": 256,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "references_truncated": {
+            "type": "boolean"
+          },
+          "recommendation": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "simulation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source_exit_code": {
+            "enum": [
+              0,
+              1,
+              4
+            ]
+          },
+          "provenance": {
+            "const": "simulation_import_unverified"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "source_exit_code": {
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "provenance": {
+            "const": "assessment_output_not_attested"
+          }
+        }
+      }
+    }
+  ]
+}

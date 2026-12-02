@@ -164,7 +164,7 @@
     {
       "id": "M12",
       "name": "reporting",
-      "responsibility": "Stable safe rendering and local metrics",
+      "responsibility": "Redacted unified audit reports, deterministic exports, advisory findings and comparison",
       "depends_on": [
         "M02"
       ],
@@ -201,7 +201,8 @@
       "responsibility": "Opt-in loopback read-only HTTP API and local evidence dashboard; bounded SDK and trace workers",
       "depends_on": [
         "M01",
-        "M16"
+        "M16",
+        "M12"
       ],
       "requirements": [
         "FR-15"

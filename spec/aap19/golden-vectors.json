@@ -1,0 +1,60 @@
+{
+  "schema_version": "aap-audit-golden/1",
+  "vectors": [
+    {
+      "operation": "inspect",
+      "codes": [
+        "external_effects_not_independently_verified",
+        "inspection_only"
+      ],
+      "highest": "moderate"
+    },
+    {
+      "operation": "policy",
+      "codes": [
+        "external_effects_not_independently_verified",
+        "policy_claim_only"
+      ],
+      "highest": "moderate"
+    },
+    {
+      "operation": "identity",
+      "codes": [
+        "external_effects_not_independently_verified",
+        "identity_only"
+      ],
+      "highest": "info"
+    },
+    {
+      "operation": "approval",
+      "codes": [
+        "approval_only",
+        "external_effects_not_independently_verified"
+      ],
+      "highest": "info"
+    },
+    {
+      "operation": "evidence",
+      "codes": [
+        "external_effects_not_independently_verified"
+      ],
+      "highest": "info"
+    },
+    {
+      "operation": "replay",
+      "codes": [
+        "external_effects_not_independently_verified"
+      ],
+      "highest": "info"
+    },
+    {
+      "operation": "risk",
+      "codes": [
+        "capture_coverage_not_proven",
+        "external_effects_not_independently_verified",
+        "heuristic_not_calibrated"
+      ],
+      "highest": "moderate"
+    }
+  ]
+}

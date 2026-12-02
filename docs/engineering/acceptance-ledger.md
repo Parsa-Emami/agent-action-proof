@@ -23,8 +23,9 @@ Use this file as the durable phase status index. Evidence means observed executi
 | AAP-15 | Synthetic regression merged; review open | [Simulation](security-simulation.md), scenario registry and mutation oracles | PR #23 merged cfb5985, 189 tests and 26 scenarios green; independent review and live rollback coverage remain open |
 | AAP-16 | Public SDK and packaging merged; review open | [SDK](public-sdk.md), contract and clean installation checks | PR #24 merged 0766143 after 196 tests and package acceptance; independent packaging review and stable API acceptance remain open |
 | AAP-17 | Local API merged; review open | [Local API](local-api.md), scoped jobs and loopback security tests | PR #25 merged 993e5be after 211 tests and package acceptance; independent API review and conformance remain open |
-| AAP-18 | Local dashboard submitted | [Workspace](dashboard.md), scoped jobs and signed trace projection | Hosted and browser acceptance, independent accessibility/security review remain open |
-| AAP-19–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
+| AAP-18 | Local dashboard merged; review open | [Workspace](dashboard.md), scoped jobs and signed trace projection | PR #26 merged 3988dff after 219 tests, browser and package acceptance; independent review remains open |
+| AAP-19 | Audit reporting submitted | [Audit reporting](audit-reporting.md) | Hosted acceptance and independent report/schema review remain open |
+| AAP-20–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
 
 For each later phase record date, baseline SHA, PR URL, accepted commit SHA, affected paths, requirements/finding IDs, exact verification commands and environment, pass/fail/skipped results, hosted run links, outstanding issues and risk acceptance rationale. Independent acceptance must identify consented external testing evidence without exposing personal information. Keep a phase pending while mandatory evidence is missing. Do not count historical CI as validation of new changes.
 

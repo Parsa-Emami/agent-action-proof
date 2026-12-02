@@ -19,7 +19,7 @@ class SafeParser(argparse.ArgumentParser):
 def main(argv: list[str] | None = None) -> int:
     parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.")
     from . import sdk
-    parser.add_argument("--version", action="version", version="aap 0.1.0.dev18 (SDK API 1)")
+    parser.add_argument("--version", action="version", version="aap 0.1.0.dev19 (SDK API 1)")
     commands = parser.add_subparsers(dest="command", required=True)
     service = commands.add_parser("serve-api", help="Opt-in local read-only verification service")
     service.add_argument("--config", required=True, type=Path)
@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     operations = report.add_subparsers(dest="operation", required=True)
     for name in ("inspect", "policy", "identity", "approval", "evidence", "replay", "risk"):
         operation = operations.add_parser(name)
-        operation.add_argument("--format", choices=("json", "text"), default="json")
+        operation.add_argument("--format", choices=("json", "text", "audit-json", "markdown", "html", "sarif", "manifest"), default="json")
         flags = {"inspect": ("input",), "policy": ("input",),
                  "identity": ("input", "trust", "proof"),
                  "approval": ("input", "trust", "approval-trust", "proof", "grant"),
@@ -49,6 +49,16 @@ def main(argv: list[str] | None = None) -> int:
         if name in ("identity", "approval"):
             operation.add_argument("--request-id", required=True)
             operation.add_argument("--reference-time", required=True)
+    simreport = commands.add_parser("report-simulation", help="Import unverified synthetic report")
+    simreport.add_argument("--input", required=True, type=Path)
+    simreport.add_argument("--format", choices=("audit-json","markdown","html","sarif","manifest"), default="audit-json")
+    diff = commands.add_parser("compare-reports", help="Compare unverified audit report summaries")
+    diff.add_argument("--before", required=True, type=Path)
+    diff.add_argument("--after", required=True, type=Path)
+    integrity = commands.add_parser("verify-report-manifest", help="Check a report against a separately retained content digest")
+    for flag in ("input","manifest"):
+        integrity.add_argument("--"+flag, required=True, type=Path)
+    integrity.add_argument("--expected-digest", required=True)
     inspect = commands.add_parser("inspect", help="Parse a draft evidence document without verifying it")
     inspect.add_argument("--input", required=True, type=Path)
     inspect.add_argument("--config", type=Path)
@@ -140,8 +150,30 @@ def main(argv: list[str] | None = None) -> int:
         else:
             inputs = sdk.ReplayFiles(args.bundle, args.scope, args.attestation, args.evidence_trust, args.anchor)
             result = sdk.replay(inputs) if args.operation == "replay" else sdk.risk(inputs)
-        print(result.to_json() if args.format == "json" else result.to_text())
+        try:
+            print(result.to_json() if args.format == "json" else result.to_text() if args.format == "text" else result.to_audit(args.format))
+        except (ValueError, TypeError, KeyError):
+            print('{"status":"report_unavailable","exit_code":4,"dispatch_authorized":false}')
+            return 4
         return int(result.exit_code)
+    if args.command in ("report-simulation","compare-reports","verify-report-manifest"):
+        from .contracts import parse_object, read_regular_file, FoundationError
+        from .reporting import audit_simulation, export_audit, compare_audits, verify_report_manifest
+        try:
+            if args.command == "report-simulation":
+                print(export_audit(audit_simulation(parse_object(read_regular_file(args.input))),args.format))
+            elif args.command=="verify-report-manifest":
+                result=verify_report_manifest(parse_object(read_regular_file(args.input)),
+                    parse_object(read_regular_file(args.manifest)),args.expected_digest)
+                print(json.dumps(result,sort_keys=True,separators=(",",":")))
+                return 3 if result["content_matches"] else 1
+            else:
+                print(json.dumps(compare_audits(parse_object(read_regular_file(args.before)),
+                                                parse_object(read_regular_file(args.after))),sort_keys=True,separators=(",",":")))
+            return 3
+        except (ValueError, TypeError, KeyError, FoundationError):
+            print('{"status":"invalid_report","exit_code":2,"dispatch_authorized":false}')
+            return 2
     if args.command == "reconcile-journal":
         try:
             from .persistence import reconcile_journal

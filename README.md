@@ -68,3 +68,5 @@ AAP-16: [public Python SDK and package](docs/engineering/public-sdk.md), version
 AAP-17: [opt-in local verification API](docs/engineering/local-api.md), operator-configured jobs, scoped bearer credentials and no dispatch. Do not expose to the Internet.
 
 AAP-18: [local evidence workspace](docs/engineering/dashboard.md). Opt in with `aap serve-api --config /absolute/private/api.json --dashboard`; open `http://127.0.0.1:8765/dashboard` locally.
+
+AAP-19: [unified audit reporting](docs/engineering/audit-reporting.md). Use `aap report risk ... --format audit-json` or `markdown`, `html`, `sarif`, `manifest`. Reports are advisory and not signed attestations.
