@@ -1,0 +1,49 @@
+{
+  "schema_version": "aap-telemetry-registry/1",
+  "operations": [
+    "inspect",
+    "policy",
+    "identity",
+    "approval",
+    "evidence",
+    "replay",
+    "risk",
+    "gateway_frame",
+    "gateway_call",
+    "api",
+    "api_admission",
+    "audit",
+    "trace",
+    "report_export"
+  ],
+  "outcomes": [
+    "advisory",
+    "verified",
+    "matched",
+    "mixed",
+    "rejected",
+    "invalid",
+    "error",
+    "timeout",
+    "limited",
+    "completed",
+    "unknown"
+  ],
+  "buckets_ms": [
+    1,
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000,
+    5000,
+    15000,
+    45000
+  ],
+  "trace_limit": 128,
+  "trace_ttl_seconds": 300,
+  "max_observations_per_operation": 1000000000
+}

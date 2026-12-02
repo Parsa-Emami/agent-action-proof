@@ -143,7 +143,7 @@ def _id(size):
 
 def observe(operation, function, classify):
     collector = _CURRENT.get()
-    if collector is None or operation not in OPERATIONS:
+    if collector is None or type(operation) is not str or operation not in OPERATIONS:
         return function()
     try:
         parent = _PARENT.get()
@@ -222,6 +222,11 @@ def gateway_outcome(result):
     if result is None:
         return "completed"
     if "error" in result:
+        reason=result["error"].get("message")
+        if reason in ("session_busy","session_limit"):
+            return "limited"
+        if reason in ("invalid_frame","invalid_request","invalid_request_id","invalid_initialize","unsupported_profile"):
+            return "invalid"
         return "rejected"
     value = result.get("result",result)
     if value.get("isError") is False:
@@ -233,5 +238,9 @@ def gateway_outcome(result):
             return "unknown"
         if reason == "rate_limited":
             return "limited"
+        if reason in ("approval_store_unavailable","crypto_provider_unavailable","clock_rollback"):
+            return "error"
+        if reason == "invalid_tool_parameters":
+            return "invalid"
         return "rejected"
     return "completed"

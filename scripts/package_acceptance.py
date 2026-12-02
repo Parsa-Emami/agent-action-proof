@@ -33,11 +33,11 @@ def installed_api(executable, work, signed):
               "jobs":[{"id":"policy","operation":"policy","parameters":{
                   "input":str(signed / "bundle.json"), "expected-revision":trust["policy_revision"],
                   "expected-digest":trust["policy_digest"]}}],
-              "credentials":[{"token_sha256":hashlib.sha256(token.encode()).hexdigest(),"jobs":["policy"]}]}
+              "credentials":[{"token_sha256":hashlib.sha256(token.encode()).hexdigest(),"jobs":["policy"],"telemetry":True}]}
     path = work / "installed-api.json"
     path.write_text(json.dumps(config))
     path.chmod(0o600)
-    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0","--dashboard"],
+    process = subprocess.Popen([str(executable),"serve-api","--config",str(path),"--port","0","--dashboard","--telemetry"],
                                cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, env={"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C"})
     try:
@@ -77,7 +77,16 @@ def installed_api(executable, work, signed):
             assert value["manifest"]["signed"] is False
         finally:
             connection.close()
-        print("AAP-20 installed dashboard, audit and loopback API policy: PASS")
+        connection=http.client.HTTPConnection("127.0.0.1",port,timeout=15)
+        try:
+            connection.request("GET","/v1/telemetry",headers={"Authorization":"Bearer "+token})
+            response=connection.getresponse()
+            value=json.loads(response.read())
+            assert response.status==200 and value["scope"]=="process_local"
+            assert any(r["operation"]=="policy" and r["count"]==2 for r in value["metrics"])
+        finally:
+            connection.close()
+        print("AAP-20 installed dashboard, audit, telemetry and loopback API policy: PASS")
     finally:
         process.terminate()
         try:

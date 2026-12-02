@@ -262,7 +262,7 @@ class LocalServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
                 raise ApiError(503, "service_busy")
         except ApiError as exc:
             with collect(self.telemetry):
-                observe("api_admission",lambda: exc.status,http_outcome)
+                observe("api_admission",lambda: exc.status,lambda value: "limited" if value in (429,503) else http_outcome(value))
             try:
                 request.settimeout(0.2)
                 _send(request, exc.status, _error(exc.code))
@@ -422,12 +422,15 @@ class Handler(socketserver.BaseRequestHandler):
         if job is None or (not audit and job.operation != ("replay" if trace else operation)):
             raise ApiError(403, "job_not_authorized")
         if audit:
-            from .reporting import audit_assessment, report_manifest
-            status, result = self._observed_job(job)
-            report = audit_assessment(result)
-            return status, {"schema_version":"aap-audit-response/1","dispatch_authorized":False,
-                            "report":report,"manifest":report_manifest(report)}
+            return observe("audit",lambda: self._audit_job(job),lambda pair:http_outcome(pair[0]))
         return self._observed_job(job,trace=trace)
+
+    def _audit_job(self, job):
+        from .reporting import audit_assessment, report_manifest
+        status, result = self._observed_job(job)
+        report = audit_assessment(result)
+        return status, {"schema_version":"aap-audit-response/1","dispatch_authorized":False,
+                        "report":report,"manifest":report_manifest(report)}
 
     def _observed_job(self, job, *, trace=False):
         def run():

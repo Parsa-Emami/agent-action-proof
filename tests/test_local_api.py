@@ -228,3 +228,58 @@ class LocalAPITests(unittest.TestCase):
             from aap.reporting import report_manifest
             self.assertEqual(value["manifest"],report_manifest(value["report"]))
         self.assertEqual(self.request("audit",'{"job":"policy","format":"html"}')[0],400)
+
+
+    def test_telemetry_default_off_and_explicit_global_grant(self):
+        self.assertEqual(self.request("telemetry",method="GET")[0],404)
+        self.config["credentials"][0]["telemetry"]=True
+        self.path.write_text(json.dumps(self.config))
+        config=api.load_configuration(self.path)
+        self.assertTrue(config.credentials[0].telemetry)
+        self.assertFalse(config.credentials[1].telemetry)
+        with api.LocalServer(config,0,telemetry=True) as server:
+            thread=threading.Thread(target=server.serve_forever,kwargs={"poll_interval":.02})
+            thread.start()
+            port=self.port
+            self.port=server.server_address[1]
+            try:
+                self.assertEqual(self.request("telemetry",method="GET",token="invalid")[0],401)
+                self.assertEqual(self.request("telemetry",method="GET",token=self.restricted)[0],403)
+                for op in api.OPERATIONS:
+                    self.assertEqual(self.post(op)[0],200)
+                status,value,_=self.request("telemetry",method="GET")
+                self.assertEqual(status,200)
+                self.assertFalse(value["dispatch_authorized"])
+                self.assertFalse(value["verification_readiness_proven"])
+                rows={r["operation"]:r for r in value["metrics"]}
+                self.assertTrue(set(api.OPERATIONS)<=rows.keys())
+                self.assertEqual(rows["policy"]["outcomes"]["matched"],1)
+                self.assertEqual(rows["identity"]["outcomes"]["verified"],1)
+                self.assertEqual(rows["approval"]["outcomes"]["verified"],1)
+                self.assertEqual(rows["evidence"]["outcomes"]["verified"],1)
+                self.assertEqual(rows["replay"]["outcomes"]["advisory"],1)
+                raw=json.dumps(value)
+                for secret in (self.token,self.restricted,str(self.root),"request-1","actor-1","sha256:"):
+                    self.assertNotIn(secret,raw)
+                conn=http.client.HTTPConnection("127.0.0.1",self.port,timeout=10)
+                try:
+                    conn.request("GET","/v1/telemetry/prometheus",headers={"Authorization":"Bearer "+self.token})
+                    response=conn.getresponse()
+                    self.assertEqual(response.status,200)
+                    self.assertIn("text/plain",response.getheader("Content-Type"))
+                    text=response.read().decode("ascii")
+                    self.assertIn('aap_operation_duration_seconds_bucket{operation="policy",le="+Inf"} 1',text)
+                    self.assertNotIn(self.token,text)
+                    self.assertNotIn("trace_id",text)
+                finally:
+                    conn.close()
+            finally:
+                self.port=port
+                server.shutdown()
+                thread.join(timeout=3)
+
+    def test_invalid_telemetry_grant_rejected(self):
+        self.config["credentials"][0]["telemetry"]="true"
+        self.path.write_text(json.dumps(self.config))
+        with self.assertRaises(ValueError):
+            api.load_configuration(self.path)

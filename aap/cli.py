@@ -17,7 +17,7 @@ class SafeParser(argparse.ArgumentParser):
 
 
 def _main(argv: list[str] | None = None) -> int:
-    parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.")
+    parser = SafeParser(prog="aap", description="Experimental bounded input inspection; no security verdict.", epilog="Optional prefix: --telemetry-format json|jsonl|prometheus (stderr; report and local gateway operations). Serve API uses --telemetry.")
     from . import sdk
     parser.add_argument("--version", action="version", version="aap 0.1.0.dev20 (SDK API 1)")
     commands = parser.add_subparsers(dest="command", required=True)

@@ -30,7 +30,9 @@ class WorkspaceTests(unittest.TestCase):
         self.fixture = fixtures.LocalAPITests()
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
-        self.server = api.LocalServer(api.load_configuration(self.fixture.path),0,dashboard=True)
+        self.fixture.config["credentials"][0]["telemetry"]=True
+        self.fixture.path.write_text(json.dumps(self.fixture.config))
+        self.server = api.LocalServer(api.load_configuration(self.fixture.path),0,dashboard=True,telemetry=True)
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever,kwargs={"poll_interval":0.02})
         self.thread.start()
@@ -305,7 +307,11 @@ class BrowserAcceptance(unittest.TestCase):
         browser.js("document.getElementById('run-audit').click()")
         browser.wait("return document.getElementById('audit-result').textContent.includes('Executive summary')")
         self.assertTrue(browser.js("return document.getElementById('audit-result').textContent.includes('Unsigned integrity manifest')"))
+        browser.js("document.getElementById('refresh-telemetry').click()")
+        browser.wait("return document.getElementById('telemetry-state').textContent.includes('process lifetime counts')")
+        self.assertTrue(browser.js("return document.getElementById('telemetry-rows').textContent.includes('policy')"))
         browser.js("document.getElementById('disconnect').click()")
+        self.assertEqual(browser.js("return document.getElementById('telemetry-rows').children.length"),0)
         self.assertEqual(browser.js("return document.getElementById('audit-result').children.length"),0)
         self.assertEqual(browser.js("return document.getElementById('connection').textContent"),"Disconnected")
         self.assertEqual(browser.js("return document.getElementById('heatmap').children.length"),0)

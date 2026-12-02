@@ -17,3 +17,5 @@ Prometheus text format 0.0.4 subset, cumulative buckets, sum in seconds, count i
     python3 -m aap serve-api --config /private/aap/api.json --dashboard --telemetry
 
 Use a separate operator credential with telemetry: true to view process-global metrics. No change to existing job authorization. API-only mode remains local. Health and telemetry are not evidence of production readiness.
+
+The fixed JSON schema and registry are under spec/aap20. Tests check all six real local SDK-backed API jobs with telemetry enabled, explicit global grant and default-off, redaction and Prometheus text, nested local trace links, retention and saturation, concurrent aggregation, failure isolation, CLI stdout/exit invariance, and synthetic gateway rejection/consumption boundaries. Installed-package tests cover actual authenticated telemetry reads; browser acceptance exercises manual refresh and clear-session. No independent Prometheus parser, OTel exporter, OS-wide monitoring, or external production integration is claimed.
