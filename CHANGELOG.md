@@ -21,3 +21,4 @@
 - Add AAP-13 anchored offline replay, independent expected scope and historical archive pins, deterministic lifecycle reconstruction and security regression.
 - Add AAP-14 advisory risk assessment, fixed dimension taxonomy, monotonic max aggregation, explicit unknown confidence, verified historical context and deterministic CLI/tests.
 - Add AAP-15 fixed synthetic scenario registry, isolated bounded development runner, threat coverage report, adversarial and guard-mutation tests, and automatic CI regression.
+- Add AAP-16 typed read-only SDK, versioned report CLI and stdlib-only wheel/sdist build and offline installation acceptance.

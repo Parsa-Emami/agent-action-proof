@@ -116,3 +116,7 @@ See [risk model](risk-engine.md). Fixed risk rules are experimental; independent
 ## AAP-15 synthetic security regression
 
 See [simulation runner](security-simulation.md). AAP-14 merged as 173619d; AAP-15 CI pending, independent review remains open.
+
+## AAP-16 public SDK and packaging
+
+AAP-15 merged cfb5985. See [public SDK](public-sdk.md); proposed API v1, clean installation acceptance and independent review remain gated. AAP-17 optional interface requires separate review.
