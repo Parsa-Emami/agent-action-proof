@@ -36,8 +36,10 @@ jobs:
           mkdir -p dist/performance21
           python3 tests/test_performance.py --benchmark --root "$RUNNER_TEMP/aap24-baseline" --output dist/performance21/baseline.json
           python3 tests/test_performance.py --benchmark --root "$PWD" --output dist/performance21/candidate.json
-          python3 scripts/performance_gate.py dist/performance21/baseline.json dist/performance21/candidate.json > dist/performance21/comparison.json
+          result=0
+          python3 scripts/performance_gate.py dist/performance21/baseline.json dist/performance21/candidate.json > dist/performance21/comparison.json || result=$?
           cat dist/performance21/comparison.json
+          exit "$result"
       - run: python3 scripts/package_acceptance.py --retain
       - run: python3 -m scripts.release generate --directory dist/aap24
       - run: python3 -m scripts.release verify --directory dist/aap24 > dist/qa24/distribution.json
