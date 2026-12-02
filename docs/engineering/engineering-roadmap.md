@@ -104,3 +104,7 @@ See [local evidence journal](evidence-journal.md); independent signed checkpoint
 ## AAP-12A integration
 
 See [cryptographic evidence](cryptographic-evidence.md). External authority, independent observer and backup restore gate remain open.
+
+## AAP-13 offline replay
+
+See [offline replay](offline-replay.md). AAP-14 risk assessment remains planned; unresolved acceptance is not implicitly closed.

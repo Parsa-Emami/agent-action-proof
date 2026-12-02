@@ -56,3 +56,5 @@ AAP-10: [synthetic agent adapters](docs/engineering/agent-adapters.md). Local an
 AAP-11: [local execution evidence journal](docs/engineering/evidence-journal.md), transactional claim and receipt evidence, unsigned local checkpoint and conservative completeness assessment.
 
 AAP-12A: [integrated signed evidence candidate](docs/engineering/cryptographic-evidence.md). External anchor required; no independent effect proof.
+
+AAP-13: [offline historical replay](docs/engineering/offline-replay.md). Independent scope and archived proofs required; no dispatch or clean security verdict.

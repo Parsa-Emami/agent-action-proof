@@ -18,3 +18,4 @@
 - Add AAP-10 fixed adapter registry, versioned offline provider call profiles, shared one-shot MCP client lifecycle, owned stdio child, normalized preliminary receipts and cross-adapter security regression.
 - Add AAP-11 append-only local journal, atomic claim and receipt stages, correlation and chain inspection, legacy gap detection and bounded audit export; independent signatures and external scope remain pending.
 - Integrate AAP-12 candidate canonicalization, signed manifest/checkpoint and external anchor verification on actual AAP-11 baseline.
+- Add AAP-13 anchored offline replay, independent expected scope and historical archive pins, deterministic lifecycle reconstruction and security regression.

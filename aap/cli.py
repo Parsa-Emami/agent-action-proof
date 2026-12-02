@@ -61,6 +61,9 @@ def main(argv: list[str] | None = None) -> int:
     source.add_argument("--store", type=Path)
     for flag in ("attestation", "evidence-trust", "anchor"):
         crypto.add_argument("--" + flag, required=True, type=Path)
+    replay = commands.add_parser("replay", help="Offline reconstruction using separately pinned historical inputs")
+    for flag in ("bundle", "scope", "attestation", "evidence-trust", "anchor"):
+        replay.add_argument("--" + flag, required=True, type=Path)
     commands.add_parser("list-adapters", help="List fixed synthetic adapter capabilities")
     agent = commands.add_parser("run-agent", help="Run one synthetic agent call through the gateway")
     agent.add_argument("--adapter", required=True, choices=("local", "mcp", "openai", "anthropic", "langchain"))
@@ -83,6 +86,11 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             print('{"status":"operational_error","independently_verified":false}')
             return 4
+    if args.command == "replay":
+        from .verification import replay_files
+        report = replay_files(args.bundle, args.scope, args.attestation, args.evidence_trust, args.anchor)
+        print(json.dumps(report, sort_keys=True, separators=(",", ":")))
+        return report["exit_code"]
     if args.command == "verify-evidence":
         try:
             from .verification import verify_evidence_files

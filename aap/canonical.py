@@ -128,7 +128,7 @@ def jcs_bytes(value):
     return encode(value).encode("utf-8")
 
 
-EVIDENCE_DOMAINS = frozenset({"manifest", "checkpoint", "manifest-envelope", "checkpoint-envelope", "event-list"})
+EVIDENCE_DOMAINS = frozenset({"manifest", "checkpoint", "manifest-envelope", "checkpoint-envelope", "event-list", "replay-material"})
 
 
 def evidence_bytes(purpose, payload):
