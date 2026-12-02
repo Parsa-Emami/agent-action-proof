@@ -18,7 +18,7 @@ NAME = "agent-action-proof"
 MAX_ARTIFACT = 16 * 1024 * 1024
 MAX_EXPANDED = 32 * 1024 * 1024
 VERSION = re.compile(r"0|[1-9][0-9]*")
-VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.dev[0-9]+|b[1-9][0-9]*)?"
+VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.dev[0-9]+|b[1-9][0-9]*|rc[1-9][0-9]*)?"
 DOCUMENTS = ("sbom.cdx.json", "sbom.spdx.json", "build-materials.json")
 PACKAGE_MODULES = ("__init__", "__main__", "adapters", "approval", "canonical", "cli",
                    "contracts", "domain", "evidence", "gateway", "optional_interfaces",

@@ -94,3 +94,5 @@ AAP-27A: [extended assessment and beta readiness](docs/engineering/beta-readines
 AAP-28: [public beta release engineering](docs/engineering/public-beta28.md). Draft prerelease preparation is gated; current version remains development-only.
 
 AAP-28A: [final beta acceptance](docs/engineering/final-beta28a.md). Source coverage gap evidence and verified remote draft readback; real external acceptance remains required.
+
+AAP-29: [release candidate engineering](docs/engineering/release-candidate29.md). Contract freeze and synthetic package transition; actual beta feedback and independent RC acceptance remain open.

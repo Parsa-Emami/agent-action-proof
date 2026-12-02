@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prepare AAP-29 RC format, source-pinned public contracts, offline package transition and signed feedback gate; no RC publication.
+
 - Add AAP-28A coverage gap inventory and minimum floors, remote draft readback, and fail-closed negative tests. No beta publication.
 
 - Prepare AAP-28 exact-main beta preflight, candidate packaging support, attested asset verification and opt-in draft prerelease workflow. No beta promotion or publication.

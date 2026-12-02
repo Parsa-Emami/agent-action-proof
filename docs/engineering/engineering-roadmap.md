@@ -164,3 +164,7 @@ See [public beta release engineering](public-beta28.md). Candidate draft preflig
 ## AAP-28A final beta acceptance
 
 See [final beta acceptance](final-beta28a.md). Draft readback and coverage gap controls submitted; no release before the external gates.
+
+## AAP-29 release candidate engineering
+
+See [release candidate engineering](release-candidate29.md). Real beta acceptance remains mandatory.

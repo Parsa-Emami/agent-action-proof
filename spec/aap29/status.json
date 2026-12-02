@@ -1,0 +1,22 @@
+{
+  "schema_version": "aap29-status/1",
+  "version": "1.0.0rc1",
+  "active_version": "0.1.0.dev26",
+  "baseline_commit": "12d8117c163ec832ee07dff290f06a279b6f45f3",
+  "actual_beta_feedback": 0,
+  "independent_acceptance": false,
+  "rc_published": false,
+  "production_certified": false,
+  "requirements": {
+    "AAP-29-01": "real_feedback_required",
+    "AAP-29-02": "actual_defects_pending",
+    "AAP-29-03": "contract_gate_submitted",
+    "AAP-29-04": "compatibility_test_submitted",
+    "AAP-29-05": "synthetic_offline_transition_submitted",
+    "AAP-29-06": "support_policy_documented",
+    "AAP-29-07": "independent_security_review_required",
+    "AAP-29-08": "exact_ci_pending",
+    "AAP-29-09": "rc_packaging_support_submitted",
+    "AAP-29-10": "blocked_pending_external_evidence"
+  }
+}

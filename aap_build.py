@@ -37,7 +37,7 @@ def _project():
         "license-files": ["LICENSE"], "dependencies": [], "scripts": {"aap": "aap.cli:main"}
     }:
         raise ValueError("unreviewed packaging metadata")
-    if version not in ("0.1.0.dev26", "0.1.0b1"):
+    if version not in ("0.1.0.dev26", "0.1.0b1", "1.0.0rc1"):
         raise ValueError("unreviewed version")
     return p
 
