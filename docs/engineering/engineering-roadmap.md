@@ -168,3 +168,7 @@ See [final beta acceptance](final-beta28a.md). Draft readback and coverage gap c
 ## AAP-29 release candidate engineering
 
 See [release candidate engineering](release-candidate29.md). Real beta acceptance remains mandatory.
+
+## AAP-30 stable release engineering
+
+See [stable release](stable-release30.md). All external acceptance requirements remain mandatory; implementation of a gate is not its acceptance.

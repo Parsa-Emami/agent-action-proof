@@ -1,7 +1,11 @@
 import json
 import math
 import sys
+import tomllib
 from pathlib import Path
+
+CANDIDATE_VERSION = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())["project"]["version"]
+REVIEWED_VERSIONS = {"0.1.0.dev26", "0.1.0b1", "1.0.0rc1", "1.0.0"}
 
 BUDGET_MS = {
     "strict_parse":1000,"policy_repeated_scope":1500,"identity":1000,"approval":1500,
@@ -24,7 +28,7 @@ def check(baseline,candidate):
         names=[row["name"] for row in report["workloads"]]
         if len(names)!=len(set(names)) or set(names)!=set(BUDGET_MS):
             raise ValueError("unexpected workload inventory")
-    if baseline["version"]!="0.1.0.dev23" or candidate["version"]!="0.1.0.dev26":
+    if baseline["version"]!="0.1.0.dev23" or candidate["version"]!=CANDIDATE_VERSION or CANDIDATE_VERSION not in REVIEWED_VERSIONS:
         errors.append("version_mismatch")
     if (baseline["python"],baseline["sqlite"])!=(candidate["python"],candidate["sqlite"]):
         errors.append("environment_mismatch")

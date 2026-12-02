@@ -7,3 +7,5 @@ Report suspected vulnerabilities privately through [GitHub private vulnerability
 The [threat model](docs/threat-model.md) covers the current boundary.
 
 Prerelease candidates do not extend the supported-version commitment. Do not attach private review records or signing keys. A real independent security review is required before RC acceptance.
+
+For a future stable release, review security advisories and dependency dispositions before every patch. Do not claim that a successful scan proves absence of vulnerabilities. Confirm the supported release line and response capacity before announcing support dates.

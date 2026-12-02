@@ -64,3 +64,5 @@ AAP-27 merged as 6076f52 after CI and CodeQL success. AAP-28 candidate: [public 
 AAP-27A merged as 6281e0c after CI and CodeQL passed. AAP-28A candidate: [final beta acceptance](final-beta28a.md); exact-main coverage/soak, authentic external review, dependency disposition and beta release remain open.
 
 AAP-28 merged as 12d8117 after CI and CodeQL success. AAP-29 [candidate engineering](release-candidate29.md) submitted; actual beta feedback, exact-main evidence and RC publication remain open.
+
+AAP-28A merged as d8eb13b after CI and CodeQL passed. AAP-30 [stable release engineering](stable-release30.md) submitted. Actual beta/RC, independent review and stable release remain open.

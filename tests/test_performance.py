@@ -120,7 +120,7 @@ class PerformanceSecurityTests(unittest.TestCase):
                               "wall_ns":[1000000],"cpu_ns":[1000000],"p50_ns":1000000,
                               "p95_ns":1000000,"p99_ns":1000000} for name in budget]}
         candidate=copy.deepcopy(report)
-        candidate["version"]="0.1.0.dev26"
+        candidate["version"]=gate["CANDIDATE_VERSION"]
         self.assertTrue(gate["check"](report,candidate)["passed"])
         bad=copy.deepcopy(candidate)
         row=bad["workloads"][0]
