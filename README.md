@@ -92,3 +92,5 @@ AAP-27: [internal assessment and independent acceptance](docs/engineering/indepe
 AAP-27A: [extended assessment and beta readiness](docs/engineering/beta-readiness27a.md). External authority and real user evidence are required; no beta release authorized.
 
 AAP-28: [public beta release engineering](docs/engineering/public-beta28.md). Draft prerelease preparation is gated; current version remains development-only.
+
+AAP-28A: [final beta acceptance](docs/engineering/final-beta28a.md). Source coverage gap evidence and verified remote draft readback; real external acceptance remains required.

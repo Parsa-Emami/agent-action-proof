@@ -25,3 +25,5 @@ Only after a verified preflight, explicitly create the exact annotated or lightw
 Manually inspect the draft, downloadable asset checksums, prerelease flag, notes, signed evidence and support policy; publication is a separate authorized decision. Do not mark as latest stable release or publish to PyPI. The [release notes](beta-release-notes.md) declare runtime limits. See [policy](../../spec/aap28/release-policy.json) and [readiness](beta-readiness27a.md).
 
 No public beta, real independent review or production certification has occurred. AAP-29 remains gated on actual beta feedback, defect disposition and exact RC acceptance.
+
+AAP-28A adds a read-only --verify-draft mode, mandatory post-create download/hash checks and a source coverage gap ledger; see [final beta acceptance](final-beta28a.md).

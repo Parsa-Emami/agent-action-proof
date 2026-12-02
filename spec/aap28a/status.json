@@ -1,0 +1,38 @@
+{
+  "schema_version": "aap28a-status/1",
+  "base_version": "0.1.0.dev26",
+  "target_version": "0.1.0b1",
+  "aap27a_main_commit": "6281e0c63d1b100b44eed16431b350930f4a28a7",
+  "known_defects": [
+    {
+      "id": "AAP28-D01",
+      "description": "first-party scripts imports rejected by dependency guard",
+      "status": "fix_committed_ci_pending"
+    },
+    {
+      "id": "AAP28-D02",
+      "description": "missing remote draft asset readback",
+      "status": "fix_submitted"
+    },
+    {
+      "id": "AAP28-D03",
+      "description": "missing source coverage gap inventory and minimum floors",
+      "status": "fix_submitted"
+    }
+  ],
+  "requirements": {
+    "28A-01": "exact_candidate_soak_pending",
+    "28A-02": "gap_inventory_and_floors_implemented_pending_ci",
+    "28A-03": "real_independent_reviewer_required",
+    "28A-04": "three_real_users_required",
+    "28A-05": "merged_verified",
+    "28A-06": "recovery_ci_pending",
+    "28A-07": "blocked_until_external_acceptance",
+    "28A-08": "exact_beta_main_regression_pending",
+    "28A-09": "exact_beta_attestations_pending",
+    "28A-10": "remote_draft_readback_implemented_no_draft_created",
+    "28A-11": "manual_publication_blocked"
+  },
+  "public_beta_published": false,
+  "production_certified": false
+}

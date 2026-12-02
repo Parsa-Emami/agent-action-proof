@@ -160,3 +160,7 @@ See [beta readiness](beta-readiness27a.md). No AAP-28 release until authentic ex
 ## AAP-28 public beta engineering
 
 See [public beta release engineering](public-beta28.md). Candidate draft preflight submitted; no beta publication before authentic exact-main acceptance.
+
+## AAP-28A final beta acceptance
+
+See [final beta acceptance](final-beta28a.md). Draft readback and coverage gap controls submitted; no release before the external gates.
