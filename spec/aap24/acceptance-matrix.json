@@ -1,0 +1,252 @@
+{
+  "schema_version": "aap-acceptance-matrix/1",
+  "baseline": "632b1d38c6be86446c9934af88d857cbc7f5616f",
+  "minimum_tests": 260,
+  "criteria": [
+    {
+      "id": "AT-01",
+      "tests": [
+        "test_foundation.ParserTests.test_duplicate_keys_in_nested_objects",
+        "test_foundation.ParserTests.test_invalid_encoding_and_unicode",
+        "test_foundation.ParserTests.test_limits_and_exact_boundary"
+      ],
+      "residual": "Bounded parser and versioned contract, not exhaustive input fuzzing",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-02",
+      "tests": [
+        "test_policy.PolicyTests.test_default_deny_and_expected_revision_digest",
+        "test_policy.PolicyTests.test_deny_precedence_all_rule_orders",
+        "test_policy.PolicyTests.test_seeded_exact_match_properties"
+      ],
+      "residual": "Synthetic exact-scope policy",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-03",
+      "tests": [
+        "test_identity.IdentityTests.test_forged_signature",
+        "test_identity.IdentityTests.test_wrong_audience_and_subject",
+        "test_identity.IdentityTests.test_scope_escalation_and_parent_substitution"
+      ],
+      "residual": "Local trust configuration; independent issuance open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-04",
+      "tests": [
+        "test_gateway.GatewayTests.test_signed_arguments_mismatch",
+        "test_gateway.GatewayTests.test_forged_or_revoked_approval_and_wrong_policy",
+        "test_gateway.GatewayTests.test_wrong_actor_signature_denied_before_invocation"
+      ],
+      "residual": "Synthetic approval, real human issuance open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-05",
+      "tests": [
+        "test_approval.ApprovalTests.test_atomic_single_use_restart_and_conflict",
+        "test_approval.ApprovalTests.test_expiry_and_revocation",
+        "test_approval.ApprovalTests.test_concurrent_cli_processes"
+      ],
+      "residual": "Pinned prefix only; full rollback fencing open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-06",
+      "tests": [
+        "test_gateway.GatewayTests.test_claim_failure_never_invokes_adapter",
+        "test_gateway.GatewayTests.test_unauthorized_tool_and_injection_and_token_fields",
+        "test_gateway.GatewayTests.test_adapter_exception_unknown"
+      ],
+      "residual": "Inert counters only",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-07",
+      "tests": [
+        "test_evidence.EvidenceTests.test_success_correlated_atomic_journal",
+        "test_evidence.EvidenceTests.test_unknown_receipt_is_incomplete"
+      ],
+      "residual": "Journal covers observed claims; independent effect observation open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-08",
+      "tests": [
+        "test_evidence.EvidenceTests.test_missing_duplicate_modified_event_detection",
+        "test_evidence.EvidenceTests.test_empty_and_pending_incomplete"
+      ],
+      "residual": "External expected scope remains operator supplied",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-09",
+      "tests": [
+        "test_crypto_evidence.EvidenceCryptoTests.test_two_signatures_and_rotation",
+        "test_crypto_evidence.EvidenceCryptoTests.test_rollback_and_truncation",
+        "test_crypto_evidence.EvidenceCryptoTests.test_tampering",
+        "test_crypto_evidence.EvidenceCryptoTests.test_replacement_anchor"
+      ],
+      "residual": "Synthetic independent key roles; external anchor operation open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-10",
+      "tests": [
+        "test_replay.ReplayTests.test_deterministic_archive_order",
+        "test_replay.ReplayTests.test_cli_uses_no_dispatch_modules_or_database",
+        "test_replay.ReplayTests.test_aap02_legacy_replay_all_16_unverified",
+        "test_system_acceptance.IntegratedTests.test_live_gateway_to_signed_replay_and_risk"
+      ],
+      "residual": "Legacy scenarios cannot establish historical proof",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-11",
+      "tests": [
+        "test_audit_reporting.AuditTests.test_all_seven_real_sdk_operations_golden",
+        "test_audit_reporting.AuditTests.test_invalid_and_unknown_are_not_clean",
+        "test_audit_reporting.AuditTests.test_untrusted_fields_and_report_injection",
+        "test_system_acceptance.IntegratedTests.test_cli_and_api_match_sdk_for_all_six_operations"
+      ],
+      "residual": "Bounded advisory exports",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-12",
+      "tests": [
+        "test_agent_adapters.AdapterIntegrationTests.test_all_inprocess_profiles_pass_real_gateway",
+        "test_agent_adapters.AdapterIntegrationTests.test_transport_failure_after_call_is_not_retried"
+      ],
+      "residual": "Full kernel network sandbox open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-13",
+      "tests": [
+        "test_sdk.SDKTests.test_cli_legacy_json_and_new_envelope_text",
+        "test_sdk.SDKTests.test_schema_shape_and_version"
+      ],
+      "residual": "Migration and expanded installation matrix open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-14",
+      "tests": [
+        "test_risk.RiskIntegrationTests.test_missing_archive_unknown_not_zero",
+        "test_risk.RiskIntegrationTests.test_untrusted_score_and_archive_mutation_cannot_lower_risk"
+      ],
+      "residual": "Heuristic risk, not calibrated probability",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-15",
+      "tests": [
+        "test_dashboard.BrowserAcceptance.test_browser_workspace_desktop_mobile_and_session"
+      ],
+      "residual": "User discovery and independent accessibility review open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-16",
+      "tests": [
+        "test_telemetry.CollectorTests.test_opt_in_preserves_sdk_output_and_schema",
+        "test_telemetry.CollectorTests.test_fixed_labels_no_sensitive_values_or_injection"
+      ],
+      "residual": "No external exporter",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-17",
+      "tests": [
+        "test_foundation.ReaderTests.test_reject_symlink_directory_fifo_and_device",
+        "test_foundation.ReaderTests.test_growth_during_read_is_bounded"
+      ],
+      "residual": "Full resource stress and sandbox open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-18",
+      "tests": [
+        "test_replay.ReplayTests.test_deterministic_archive_order",
+        "test_replay.ReplayTests.test_valid_historical_reconstruction"
+      ],
+      "residual": "Bounded historical scope",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-19",
+      "tests": [
+        "test_telemetry.CollectorTests.test_trace_parentage_ttl_and_capacity",
+        "test_telemetry.CollectorTests.test_fixed_labels_no_sensitive_values_or_injection"
+      ],
+      "residual": "Export disposal and independent privacy review open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-20",
+      "tests": [
+        "test_performance.PerformanceSecurityTests.test_performance_gate_rejects_regression_and_forged_percentiles"
+      ],
+      "residual": "Same runner gate separately required; long soak open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-21",
+      "tests": [
+        "test_supply_chain.SupplyChainTests.test_real_packages_and_repeatable_boms",
+        "test_supply_chain.SupplyChainTests.test_manifest_tampering_and_unexpected_files",
+        "test_supply_chain.SupplyChainTests.test_policy_exact_reviewed_action_inventory"
+      ],
+      "residual": "Independent transitive/advisory/schema review and real attestation separate",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-22",
+      "tests": [
+        "test_agent_adapters.AdapterContractTests.test_all_profiles_normalize_same_request",
+        "test_agent_adapters.AdapterContractTests.test_unknown_fields_and_versions"
+      ],
+      "residual": "Linux runtime; other OS contract only",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-23",
+      "tests": [
+        "test_approval.ApprovalTests.test_actual_process_crash_before_commit_and_restart",
+        "test_approval.ApprovalTests.test_fault_before_commit_rolls_back",
+        "test_system_acceptance.IntegratedTests.test_live_gateway_to_signed_replay_and_risk"
+      ],
+      "residual": "Independent operational restore fencing open",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-24",
+      "tests": [
+        "test_hardening.ClaimTests.test_independent_prefix_rejects_restored_store_before_effect",
+        "test_hardening.ClaimTests.test_typed_proof_divergence_rejected"
+      ],
+      "residual": "Independent security review required",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-25",
+      "tests": [
+        "test_product_spec.ProductSpecTests.test_discovery_not_fabricated"
+      ],
+      "residual": "Three consenting user sessions not performed",
+      "production_status": "open"
+    },
+    {
+      "id": "AT-26",
+      "tests": [
+        "test_supply_chain.SupplyChainTests.test_stable_release_rejects_dev_and_malformed_tags"
+      ],
+      "residual": "Beta/RC/stable release not authorized",
+      "production_status": "open"
+    }
+  ],
+  "production_certified": false
+}

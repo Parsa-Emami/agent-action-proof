@@ -16,26 +16,34 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - run: python3 -m unittest discover -s tests -v
+      - run: python3 scripts/qa_acceptance.py tests --output dist/qa24/tests.json
         env:
           AAP_REQUIRE_BROWSER: "1"
-      - run: python3 -I -B security_simulation.py
+      - run: python3 -I -B security_simulation.py > dist/qa24/simulation.json
       - name: Pinned baseline and candidate performance gate
         run: |
-          git worktree add --detach "$RUNNER_TEMP/aap23-baseline" 206dfd04de804e01cb76635726a7bd6eb1e8f379
+          git worktree add --detach "$RUNNER_TEMP/aap24-baseline" 632b1d38c6be86446c9934af88d857cbc7f5616f
           mkdir -p dist/performance21
-          python3 tests/test_performance.py --benchmark --root "$RUNNER_TEMP/aap23-baseline" --output dist/performance21/baseline.json
+          python3 tests/test_performance.py --benchmark --root "$RUNNER_TEMP/aap24-baseline" --output dist/performance21/baseline.json
           python3 tests/test_performance.py --benchmark --root "$PWD" --output dist/performance21/candidate.json
           python3 scripts/performance_gate.py dist/performance21/baseline.json dist/performance21/candidate.json > dist/performance21/comparison.json
           cat dist/performance21/comparison.json
       - run: python3 scripts/package_acceptance.py --retain
-      - run: python3 -m scripts.release generate --directory dist/aap23
-      - run: python3 -m scripts.release verify --directory dist/aap23
+      - run: python3 -m scripts.release generate --directory dist/aap24
+      - run: python3 -m scripts.release verify --directory dist/aap24 > dist/qa24/distribution.json
+      - run: python3 scripts/qa_acceptance.py seal --output dist/qa24/acceptance.json --inputs dist/qa24/tests.json dist/qa24/simulation.json dist/performance21/comparison.json dist/qa24/distribution.json
       - run: git show --format= --check HEAD
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: aap23-verified-python-distributions
-          path: dist/aap23/
+          name: aap24-verified-python-distributions
+          path: dist/aap24/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: aap24-acceptance-evidence
+          path: dist/qa24/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -106,37 +114,37 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: aap23-verified-python-distributions
-          path: dist/aap23
-      - run: python3 -m scripts.release verify --directory dist/aap23
+          name: aap24-verified-python-distributions
+          path: dist/aap24
+      - run: python3 -m scripts.release verify --directory dist/aap24
       - run: python3 scripts/check_gh_version.py
       - name: Sign build provenance
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
-          subject-path: dist/aap23/*
+          subject-path: dist/aap24/*
       - name: Sign distribution SBOM
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
           subject-path: |
-            dist/aap23/*.whl
-            dist/aap23/*.tar.gz
-          sbom-path: dist/aap23/sbom.cdx.json
+            dist/aap24/*.whl
+            dist/aap24/*.tar.gz
+          sbom-path: dist/aap24/sbom.cdx.json
       - name: Sign SPDX distribution SBOM
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
           subject-path: |
-            dist/aap23/*.whl
-            dist/aap23/*.tar.gz
-          sbom-path: dist/aap23/sbom.spdx.json
+            dist/aap24/*.whl
+            dist/aap24/*.tar.gz
+          sbom-path: dist/aap24/sbom.spdx.json
       - name: Verify signed provenance and SBOM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for file in dist/aap23/*; do
+          for file in dist/aap24/*; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
           done
-          for file in dist/aap23/*.whl dist/aap23/*.tar.gz; do
+          for file in dist/aap24/*.whl dist/aap24/*.tar.gz; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://spdx.dev/Document/v2.3
           done
