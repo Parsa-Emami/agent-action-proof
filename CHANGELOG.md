@@ -19,3 +19,4 @@
 - Add AAP-11 append-only local journal, atomic claim and receipt stages, correlation and chain inspection, legacy gap detection and bounded audit export; independent signatures and external scope remain pending.
 - Integrate AAP-12 candidate canonicalization, signed manifest/checkpoint and external anchor verification on actual AAP-11 baseline.
 - Add AAP-13 anchored offline replay, independent expected scope and historical archive pins, deterministic lifecycle reconstruction and security regression.
+- Add AAP-14 advisory risk assessment, fixed dimension taxonomy, monotonic max aggregation, explicit unknown confidence, verified historical context and deterministic CLI/tests.

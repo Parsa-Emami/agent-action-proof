@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAP-14 advisory risk report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_version",
+    "source_status",
+    "exit_code",
+    "status",
+    "confidence",
+    "review_priority",
+    "snapshot_integrity_verified",
+    "independent_effects_verified",
+    "dispatch_authorized",
+    "score_is_probability",
+    "score",
+    "severity",
+    "dimensions",
+    "factors",
+    "attempts",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aap-risk-assessment/1"
+    },
+    "model_version": {
+      "const": "aap-risk-rules/1"
+    },
+    "source_status": {
+      "enum": [
+        "invalid_input",
+        "operational_error",
+        "findings",
+        "incomplete",
+        "replayed_consistent"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "status": {
+      "enum": [
+        "not_assessed",
+        "assessed_limited",
+        "assessed"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "unavailable",
+        "limited",
+        "bounded_historical"
+      ]
+    },
+    "review_priority": {
+      "enum": [
+        "routine",
+        "high",
+        "urgent"
+      ]
+    },
+    "snapshot_integrity_verified": {
+      "type": "boolean"
+    },
+    "independent_effects_verified": {
+      "const": false
+    },
+    "dispatch_authorized": {
+      "const": false
+    },
+    "score_is_probability": {
+      "const": false
+    },
+    "score": {
+      "$ref": "#/$defs/score"
+    },
+    "severity": {
+      "$ref": "#/$defs/severity"
+    },
+    "dimensions": {
+      "$ref": "#/$defs/dimensions"
+    },
+    "factors": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/factor"
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/attempt"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z_]+$"
+      },
+      "uniqueItems": true,
+      "maxItems": 64
+    }
+  },
+  "$defs": {
+    "score": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "severity": {
+      "enum": [
+        "minimal",
+        "low",
+        "moderate",
+        "high",
+        "critical",
+        "unassessed"
+      ]
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "capability",
+        "operation",
+        "target",
+        "delegation",
+        "approval",
+        "evidence",
+        "replay",
+        "authorization",
+        "coverage"
+      ],
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/score"
+        },
+        "capability": {
+          "$ref": "#/$defs/score"
+        },
+        "operation": {
+          "$ref": "#/$defs/score"
+        },
+        "target": {
+          "$ref": "#/$defs/score"
+        },
+        "delegation": {
+          "$ref": "#/$defs/score"
+        },
+        "approval": {
+          "$ref": "#/$defs/score"
+        },
+        "evidence": {
+          "$ref": "#/$defs/score"
+        },
+        "replay": {
+          "$ref": "#/$defs/score"
+        },
+        "authorization": {
+          "$ref": "#/$defs/score"
+        },
+        "coverage": {
+          "$ref": "#/$defs/score"
+        }
+      }
+    },
+    "factor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "dimension",
+        "score",
+        "explanation"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "dimension": {
+          "enum": [
+            "identity",
+            "capability",
+            "operation",
+            "target",
+            "delegation",
+            "approval",
+            "evidence",
+            "replay",
+            "authorization",
+            "coverage"
+          ]
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "score",
+        "severity",
+        "dimensions",
+        "factors"
+      ],
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "score": {
+          "$ref": "#/$defs/score"
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "dimensions": {
+          "$ref": "#/$defs/dimensions"
+        },
+        "factors": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/factor"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "not_assessed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "score": {
+            "type": "null"
+          },
+          "severity": {
+            "const": "unassessed"
+          },
+          "confidence": {
+            "const": "unavailable"
+          },
+          "factors": {
+            "maxItems": 0
+          },
+          "attempts": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "snapshot_integrity_verified": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}
