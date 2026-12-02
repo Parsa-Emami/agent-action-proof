@@ -148,3 +148,7 @@ See [security hardening](security-hardening.md). Independent review, durable anc
 ## AAP-26 deployment and portability
 
 See [deployment and portability](deployment-portability.md). AAP-25 merged 043c649. Candidate platform matrix and packaging checks are submitted; full non-Linux runtime and independent acceptance remain open.
+
+## AAP-27 independent acceptance preparation
+
+See [internal assessment and independent acceptance](independent-acceptance.md). Independent review and real user evidence are mandatory external gates; internal CI cannot close them. Public beta remains gated.

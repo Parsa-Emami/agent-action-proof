@@ -86,3 +86,5 @@ AAP-24: [system acceptance](docs/engineering/system-acceptance.md). CI records a
 AAP-25: [developer documentation](docs/guides/index.md), runnable synthetic profile demo, documentation regression tests and a consent-based user acceptance protocol. Real participant evidence and independent production acceptance remain open.
 
 AAP-26: [deployment and portability](docs/engineering/deployment-portability.md). Cross-platform package and format checks do not imply full non-Linux runtime support; production certification remains open.
+
+AAP-27: [internal assessment and independent acceptance](docs/engineering/independent-acceptance.md). Bounded coverage, deterministic mutation tests and repeated inspection checks; independent reviewer trust and real user evidence remain open.

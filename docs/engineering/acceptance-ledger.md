@@ -52,3 +52,7 @@ AAP-25 candidate: [developer guides](../guides/index.md), [traceability matrix](
 AAP-25: PR [#34](https://github.com/Parsa-Emami/agent-action-proof/pull/34) merged as 043c649 after [CI](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46832397603) and CodeQL success. Real user discovery remains open.
 
 AAP-26 candidate: [deployment and portability](deployment-portability.md), [matrix](../../spec/aap26/platform-matrix.json), package probes and fail-closed acceptance. Hosted matrix results and merge pending; independent production acceptance remains open.
+
+AAP-26 recovery: version mismatch fixed on the portability branch after [271 passing tests and successful platform jobs](https://github.com/Parsa-Emami/agent-action-proof/actions/runs/46834445199); recovery CI and merge must be independently confirmed.
+
+AAP-27 candidate: [assessment protocol](independent-acceptance.md), [open status](../../spec/aap27/assessment-status.json), bounded coverage/soak, SDK ambiguity fix and signed external review validator. No real participant or independent reviewer evidence claimed.
