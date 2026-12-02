@@ -35,6 +35,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 scripts/coverage_tool_advisory.py
       - name: Install hash-locked measurement-only tool
         run: |
