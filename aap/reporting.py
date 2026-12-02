@@ -182,6 +182,7 @@ CATALOG = {
     "inspection_only": ("coverage","limitation","moderate","Obtain independently trusted verification material."),
     "policy_claim_only": ("authorization","limitation","moderate","Verify identity, policy binding and approval before drawing conclusions."),
     "policy_denial": ("authorization","rejection","moderate","Review the requested scope; preserve deny-by-default."),
+    "tool_binding_rejected": ("authorization","rejection","high","Review exact tool, capability, target and argument binding."),
     "policy_conflict": ("authorization","finding","high","Review overlapping allow and deny rules; preserve deny precedence."),
     "expected_attempt_missing": ("coverage","limitation","high","Reconcile the independently expected scope and recover missing records."),
     "identity_rejected": ("identity","rejection","high","Review trusted identity proof, delegation, scope and revocation."),
@@ -333,6 +334,11 @@ def audit_assessment(envelope):
     c.add("external_effects_not_independently_verified")
     if exit_code in (2,4):
         c.add("assessment_invalid" if exit_code==2 else "assessment_unavailable")
+        if operation=="risk":
+            c.add("risk_unassessed")
+            c.metrics["risk_score"]=None
+        if operation in ("replay","risk") and report.get("schema_version")==SCHEMAS[operation]:
+            _signals(c,report.get("limitations",[]))
         return c.finish()
     if operation=="inspect":
         c.add("inspection_only")
@@ -420,13 +426,28 @@ def audit_assessment(envelope):
             benign={"verified_identity","synthetic_capability","read_operation","write_operation","synthetic_target",
                     "direct_identity","delegated_identity","extended_delegation","approval_verified","historical_match",
                     "anchored_integrity","replay_observed","denial_observed"}
-            aliases={"policy_rejected":"policy_denial","tool_binding_rejected":"policy_denial",
+            aliases={"policy_rejected":"policy_denial",
                      "unknown_replay_signal":"unrecognized_signal"}
+            local=set()
+            seen=set()
+            for attempt in _array(report["attempts"],32):
+                ordinal=_integer(attempt["ordinal"],32)
+                _require(ordinal>0 and ordinal not in seen)
+                seen.add(ordinal)
+                for factor in _array(attempt["factors"],64):
+                    signal=factor["code"]
+                    _require(type(signal) is str)
+                    if signal not in benign:
+                        signal=aliases.get(signal,signal)
+                        local.add(signal)
+                        c.add(signal,ordinal)
             for row in _array(report["factors"],64):
                 signal=row["code"]
                 _require(type(signal) is str)
                 if signal not in benign:
-                    c.add(aliases.get(signal,signal))
+                    signal=aliases.get(signal,signal)
+                    if signal not in local:
+                        c.add(signal)
     if exit_code==1 and not any(CATALOG[s][1] in ("finding","rejection","risk") for s in c.items):
         c.add("unrecognized_signal")
     return c.finish()
@@ -457,6 +478,9 @@ def audit_simulation(document):
     _require(seen and type(document["selected_count"]) is int and document["selected_count"]==len(seen)
              and document["counts"]==counts and all(type(v) is int for v in document["counts"].values())
              and document["threats_exercised"]==sorted(coverage))
+    expected_status="regression_failed" if counts["failed"] else "incomplete" if counts["passed"]!=len(seen) else "scenarios_passed"
+    _require(document["status"]==expected_status and type(document["exit_code"]) is int
+             and document["exit_code"]=={"regression_failed":1,"incomplete":4,"scenarios_passed":0}[expected_status])
     if len(seen)<26:
         c.add("simulation_scope_partial")
     c.metrics={"reported_scenarios":len(seen),"reported_passed":counts["passed"],
@@ -465,6 +489,7 @@ def audit_simulation(document):
 
 
 def report_manifest(report):
+    validate_audit(report)
     raw=_json(report).encode("ascii")
     return {"schema_version":"aap-report-manifest/1","algorithm":"sha256",
             "canonicalization":"aap-ascii-sorted-json/1","report_digest":"sha256:"+hashlib.sha256(
@@ -472,6 +497,7 @@ def report_manifest(report):
 
 
 def export_audit(report, format="audit-json"):
+    validate_audit(report)
     if format=="audit-json":
         return _json(report)
     if format=="manifest":
@@ -510,6 +536,7 @@ def export_audit(report, format="audit-json"):
 
 def compare_audits(before, after):
     def index(report):
+        validate_audit(report)
         _require(type(report) is dict and report.get("schema_version")==AUDIT_VERSION
                  and report.get("model_version")==MODEL_VERSION and report.get("dispatch_authorized") is False
                  and report.get("production_certified") is False and report.get("operation") in OPERATIONS)
@@ -529,3 +556,64 @@ def compare_audits(before, after):
             "added":sorted(right.keys()-left.keys()),"removed":sorted(left.keys()-right.keys()),
             "changed":[{"code":key,"before":left[key],"after":right[key]} for key in sorted(left.keys()&right.keys()) if left[key]!=right[key]],
             "scope_equivalence_proven":False}
+
+
+
+def validate_audit(report):
+    _require(type(report) is dict and set(report)=={"schema_version","model_version","operation",
+             "source_exit_code","provenance","assurance","dispatch_authorized","independent_effects_verified",
+             "production_certified","summary","metrics","findings"})
+    _require(report["schema_version"]==AUDIT_VERSION and report["model_version"]==MODEL_VERSION
+             and type(report["operation"]) is str and report["operation"] in OPERATIONS
+             and type(report["source_exit_code"]) is int and report["source_exit_code"] in SOURCE_STATUS
+             and report["provenance"]==("simulation_import_unverified" if report["operation"]=="simulation"
+                                        else "assessment_output_not_attested")
+             and report["assurance"] in ("not_established","bounded_assessment","anchored_snapshot_only")
+             and all(report[key] is False for key in ("dispatch_authorized","independent_effects_verified","production_certified")))
+    metrics=report["metrics"]
+    allowed={"decisions","missing_requests","identity_verified","approval_verified","snapshot_integrity_verified",
+             "sequence","attempts","risk_score","confidence","reported_scenarios","reported_passed",
+             "reported_threat_ids","threat_inventory"}
+    _require(type(metrics) is dict and set(metrics)<=allowed)
+    for key,value in metrics.items():
+        if key.endswith("_verified"):
+            _flag(value)
+        elif key=="confidence":
+            _require(value in ("unavailable","limited","bounded_historical"))
+        elif key=="reported_threat_ids":
+            _require(type(value) is list and len(value)<=30 and all(type(x) is str and x in
+                     {"T"+str(i).zfill(2) for i in range(1,31)} for x in value) and value==sorted(set(value)))
+        elif key=="risk_score":
+            if value is not None:
+                _integer(value,100)
+        else:
+            _integer(value)
+    counts={label:0 for label in ("finding","rejection","limitation","unknown","risk")}
+    codes=[]
+    highest=0
+    for row in _array(report["findings"],len(CATALOG)):
+        _require(type(row) is dict and set(row)=={"id","code","category","classification","severity",
+                 "occurrences","source_ordinals","references_truncated","recommendation"})
+        signal=row["code"]
+        _require(type(signal) is str and signal in CATALOG and signal not in codes)
+        codes.append(signal)
+        _require(row["id"]=="AAP-"+signal.upper().replace("_","-") and
+                 (row["category"],row["classification"],row["severity"],row["recommendation"])==CATALOG[signal])
+        refs=_array(row["source_ordinals"],256)
+        for ref in refs:
+            _integer(ref)
+        _require(refs==sorted(set(refs)))
+        n=_integer(row["occurrences"],10001)
+        _require(n>0 and len(refs)==min(n,256) and row["references_truncated"] is (n>256))
+        counts[row["classification"]]+=1
+        highest=max(highest,SEVERITIES.index(row["severity"]))
+    _require(codes==sorted(codes))
+    _require(_json(report["summary"])==_json({"distinct_codes":len(codes),"counts":counts,
+                                     "highest_severity":SEVERITIES[highest]}))
+
+
+def verify_report_manifest(report, manifest, expected_digest):
+    actual=report_manifest(report)
+    return {"schema_version":"aap-report-integrity-check/1","content_matches":manifest==actual
+            and type(expected_digest) is str and actual["report_digest"]==expected_digest,
+            "independent_provenance_verified":False,"dispatch_authorized":False}

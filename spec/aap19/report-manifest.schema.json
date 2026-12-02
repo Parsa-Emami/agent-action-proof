@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "algorithm",
+    "canonicalization",
+    "report_digest",
+    "canonical_bytes",
+    "signed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "aap-report-manifest/1"
+    },
+    "algorithm": {
+      "const": "sha256"
+    },
+    "canonicalization": {
+      "const": "aap-ascii-sorted-json/1"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "canonical_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "signed": {
+      "const": false
+    }
+  }
+}

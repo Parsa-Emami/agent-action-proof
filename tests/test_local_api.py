@@ -173,7 +173,7 @@ class LocalAPITests(unittest.TestCase):
 
     def test_configuration_strict_and_openapi(self):
         document = json.loads((ROOT/"spec/aap17/openapi.json").read_text())
-        self.assertEqual(set(document["paths"]),{"/v1/"+op for op in (*api.OPERATIONS,"health","readiness")})
+        self.assertEqual(set(document["paths"]),{"/v1/"+op for op in (*api.OPERATIONS,"health","readiness","audit")})
         self.assertEqual(document["security"],[{"localBearer":[]}])
         self.config["jobs"][0]["parameters"]["input"] = "../../etc/passwd"
         self.path.write_text(json.dumps(self.config))
@@ -215,3 +215,16 @@ class LocalAPITests(unittest.TestCase):
             for _ in range(3):
                 self.assertEqual(self.request("health",token="invalid",method="GET")[0],401)
             self.assertEqual(self.request("health",method="GET")[0],429)
+
+
+    def test_audit_route_all_six_operations_and_scopes(self):
+        self.assertEqual(self.request("audit",'{"job":"risk"}',token=self.restricted)[0],403)
+        for operation in api.OPERATIONS:
+            status, value, _ = self.request("audit",json.dumps({"job":operation}))
+            self.assertEqual(status,200,(operation,value))
+            self.assertEqual(value["report"]["operation"],operation)
+            self.assertFalse(value["report"]["dispatch_authorized"])
+            self.assertFalse(value["manifest"]["signed"])
+            from aap.reporting import report_manifest
+            self.assertEqual(value["manifest"],report_manifest(value["report"]))
+        self.assertEqual(self.request("audit",'{"job":"policy","format":"html"}')[0],400)

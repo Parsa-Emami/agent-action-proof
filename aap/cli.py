@@ -55,6 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     diff = commands.add_parser("compare-reports", help="Compare unverified audit report summaries")
     diff.add_argument("--before", required=True, type=Path)
     diff.add_argument("--after", required=True, type=Path)
+    integrity = commands.add_parser("verify-report-manifest", help="Check a report against a separately retained content digest")
+    for flag in ("input","manifest"):
+        integrity.add_argument("--"+flag, required=True, type=Path)
+    integrity.add_argument("--expected-digest", required=True)
     inspect = commands.add_parser("inspect", help="Parse a draft evidence document without verifying it")
     inspect.add_argument("--input", required=True, type=Path)
     inspect.add_argument("--config", type=Path)
@@ -152,12 +156,17 @@ def main(argv: list[str] | None = None) -> int:
             print('{"status":"report_unavailable","exit_code":4,"dispatch_authorized":false}')
             return 4
         return int(result.exit_code)
-    if args.command in ("report-simulation","compare-reports"):
+    if args.command in ("report-simulation","compare-reports","verify-report-manifest"):
         from .contracts import parse_object, read_regular_file, FoundationError
-        from .reporting import audit_simulation, export_audit, compare_audits
+        from .reporting import audit_simulation, export_audit, compare_audits, verify_report_manifest
         try:
             if args.command == "report-simulation":
                 print(export_audit(audit_simulation(parse_object(read_regular_file(args.input))),args.format))
+            elif args.command=="verify-report-manifest":
+                result=verify_report_manifest(parse_object(read_regular_file(args.input)),
+                    parse_object(read_regular_file(args.manifest)),args.expected_digest)
+                print(json.dumps(result,sort_keys=True,separators=(",",":")))
+                return 3 if result["content_matches"] else 1
             else:
                 print(json.dumps(compare_audits(parse_object(read_regular_file(args.before)),
                                                 parse_object(read_regular_file(args.after))),sort_keys=True,separators=(",",":")))

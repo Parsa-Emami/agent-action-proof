@@ -67,7 +67,17 @@ def installed_api(executable, work, signed):
             assert response.status == 200 and b"Evidence workspace" in response.read()
         finally:
             connection.close()
-        print("AAP-19 installed dashboard and loopback API policy: PASS")
+        connection = http.client.HTTPConnection("127.0.0.1",port,timeout=15)
+        try:
+            connection.request("POST","/v1/audit",json.dumps({"job":"policy"}),
+                               {"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+            response=connection.getresponse()
+            value=json.loads(response.read())
+            assert response.status==200 and value["report"]["operation"]=="policy"
+            assert value["manifest"]["signed"] is False
+        finally:
+            connection.close()
+        print("AAP-19 installed dashboard, audit and loopback API policy: PASS")
     finally:
         process.terminate()
         try:
