@@ -88,3 +88,47 @@ jobs:
           persist-credentials: false
       - run: ${{ matrix.python }} --version
       - run: ${{ matrix.python }} -m unittest discover -s tests -p test_agent_adapters.py -k AdapterContractTests -v
+  candidate-provenance:
+    name: Main candidate attestation
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    needs: [tests, supply-chain, adapter-format-portability]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: aap23-verified-python-distributions
+          path: dist/aap23
+      - run: python3 -m scripts.release verify --directory dist/aap23
+      - run: python3 scripts/check_gh_version.py
+      - name: Sign build provenance
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
+        with:
+          subject-path: dist/aap23/*
+      - name: Sign distribution SBOM
+        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
+        with:
+          subject-path: |
+            dist/aap23/*.whl
+            dist/aap23/*.tar.gz
+          sbom-path: dist/aap23/sbom.cdx.json
+      - name: Verify signed provenance and SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for file in dist/aap23/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
+          done
+          for file in dist/aap23/*.whl dist/aap23/*.tar.gz; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
+          done

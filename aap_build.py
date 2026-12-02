@@ -19,7 +19,7 @@ NAME = "agent_action_proof"
 
 def _read(name):
     path = ROOT / name
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
+    if path.resolve(strict=True) != path or path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024 * 1024:
         raise ValueError("invalid build input")
     return path.read_bytes()
 

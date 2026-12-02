@@ -11,7 +11,8 @@
     "github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066",
     "github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066",
     "github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066",
-    "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5"
+    "ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+    "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
   ],
   "external_build_tools": [
     "go1.25.4",
@@ -24,5 +25,6 @@
     "ContextForge 1.1.2"
   ],
   "transitive_ci_review": "open",
-  "advisory_status": "not_independently_verified"
+  "advisory_status": "not_independently_verified",
+  "minimum_gh_attestation_version": "2.102.0"
 }

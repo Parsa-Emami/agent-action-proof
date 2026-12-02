@@ -76,3 +76,5 @@ AAP-20: [local observability](docs/engineering/observability.md). Opt in with `a
 AAP-21: [performance engineering](docs/engineering/performance.md). CI compares a fixed AAP-20 baseline with the candidate on the same runner; synthetic 10,000-event SQLite and signed in-memory evidence workload. No security limit or cryptographic check is relaxed.
 
 AAP-22: [security hardening](docs/engineering/security-hardening.md). API configuration requires owner-only files in a private directory. Linux verification workers enforce kernel resource limits. Optional `--journal-anchor` checks a previously independently verified nonempty journal prefix before synthetic dispatch; it is not a complete rollback-resistant system.
+
+AAP-23: [software supply-chain governance](docs/engineering/supply-chain.md). CI verifies wheel/sdist, scoped CycloneDX and SPDX SBOMs, source-bound integrity manifests and exact action allowlist. Only main candidates can request development build attestations. No stable release is authorized by this development version.
