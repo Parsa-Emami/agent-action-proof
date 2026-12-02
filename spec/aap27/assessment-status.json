@@ -22,6 +22,18 @@
       "scope": "API saturated admission test client write race",
       "severity": "low",
       "state": "fix_submitted_pending_regression"
+    },
+    {
+      "id": "AAP27-D04",
+      "scope": "ChromeDriver startup timeout",
+      "severity": "low",
+      "state": "fix_submitted_pending_regression"
+    },
+    {
+      "id": "AAP27-D05",
+      "scope": "CPython 3.12 opcode trace activation",
+      "severity": "medium",
+      "state": "fix_submitted_pending_regression"
     }
   ],
   "remaining": [

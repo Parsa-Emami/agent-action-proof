@@ -32,3 +32,5 @@ The tool validates structure, candidate binding and signature; a key supplied by
 Independent full source review, full source branch coverage, multi-hour soak, user discovery, reviewer identity/trust governance and explicit maintainer-approved residual risk remain open. Review the [assessment status](../../spec/aap27/assessment-status.json), [system acceptance](system-acceptance.md), [deployment scope](deployment-portability.md) and [security hardening](security-hardening.md).
 
 Recovery: the first AAP-27 run passed 278 of 279 tests but ChromeDriver session initialization timed out. Retry only a timed-out browser initialization once, terminate its isolated process group and retain every browser assertion. No test skip or required gate relaxation. A fresh successful CI run is required.
+
+The second AAP-27 recovery run passed integrated tests and performance, but CPython 3.12 delivered no opcode events to the bounded coverage tracer. Enable opcode tracing on the active frame before installing the global trace function, then restore its flag on exit. The positive branch-hit requirement is preserved. Exact revision CI must confirm recovery.
