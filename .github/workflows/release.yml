@@ -34,12 +34,12 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          python3 -m scripts.release generate --directory dist/aap23 --stable-tag "$RELEASE_TAG"
-          python3 -m scripts.release verify --directory dist/aap23 --stable-tag "$RELEASE_TAG"
+          python3 -m scripts.release generate --directory dist/aap24 --stable-tag "$RELEASE_TAG"
+          python3 -m scripts.release verify --directory dist/aap24 --stable-tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: aap23-verified-python-distributions
-          path: dist/aap23/
+          name: aap24-verified-python-distributions
+          path: dist/aap24/
           if-no-files-found: error
           retention-days: 14
   attest:
@@ -58,40 +58,40 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: aap23-verified-python-distributions
-          path: dist/aap23
+          name: aap24-verified-python-distributions
+          path: dist/aap24
       - name: Recheck release materials
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: python3 -m scripts.release verify --directory dist/aap23 --stable-tag "$RELEASE_TAG"
+        run: python3 -m scripts.release verify --directory dist/aap24 --stable-tag "$RELEASE_TAG"
       - run: python3 scripts/check_gh_version.py
       - name: Sign build provenance
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
-          subject-path: dist/aap23/*
+          subject-path: dist/aap24/*
       - name: Sign distribution SBOM
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
           subject-path: |
-            dist/aap23/*.whl
-            dist/aap23/*.tar.gz
-          sbom-path: dist/aap23/sbom.cdx.json
+            dist/aap24/*.whl
+            dist/aap24/*.tar.gz
+          sbom-path: dist/aap24/sbom.cdx.json
       - name: Sign SPDX distribution SBOM
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
           subject-path: |
-            dist/aap23/*.whl
-            dist/aap23/*.tar.gz
-          sbom-path: dist/aap23/sbom.spdx.json
+            dist/aap24/*.whl
+            dist/aap24/*.tar.gz
+          sbom-path: dist/aap24/sbom.spdx.json
       - name: Verify signed provenance and SBOM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for file in dist/aap23/*; do
+          for file in dist/aap24/*; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
           done
-          for file in dist/aap23/*.whl dist/aap23/*.tar.gz; do
+          for file in dist/aap24/*.whl dist/aap24/*.tar.gz; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://spdx.dev/Document/v2.3
           done
@@ -110,22 +110,22 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: aap23-verified-python-distributions
-          path: dist/aap23
+          name: aap24-verified-python-distributions
+          path: dist/aap24
       - run: python3 scripts/check_gh_version.py
       - name: Recheck exact stable source and materials
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: python3 -m scripts.release verify --directory dist/aap23 --stable-tag "$RELEASE_TAG"
+        run: python3 -m scripts.release verify --directory dist/aap24 --stable-tag "$RELEASE_TAG"
       - name: Verify signed provenance and SBOM
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for file in dist/aap23/*; do
+          for file in dist/aap24/*; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners
           done
-          for file in dist/aap23/*.whl dist/aap23/*.tar.gz; do
+          for file in dist/aap24/*.whl dist/aap24/*.tar.gz; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF" --deny-self-hosted-runners --predicate-type https://spdx.dev/Document/v2.3
           done
@@ -133,4 +133,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes --title "$RELEASE_TAG" dist/aap23/*
+        run: gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes --title "$RELEASE_TAG" dist/aap24/*

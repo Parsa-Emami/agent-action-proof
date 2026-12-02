@@ -113,14 +113,14 @@ class PerformanceSecurityTests(unittest.TestCase):
         gate=run_path(str(ROOT/"scripts/performance_gate.py"))
         budget=gate["BUDGET_MS"]
         report={"schema_version":"aap-performance-report/1","synthetic_only":True,
-                "production_certified":False,"version":"0.1.0.dev22","python":"test","sqlite":"test",
+                "production_certified":False,"version":"0.1.0.dev23","python":"test","sqlite":"test",
                 "peak_rss_kib":1024,"journal_events":10000,"journal_tamper_rejected":True,
                 "journal_limit_rejected":True,"oversized_file_rejected":True,
                 "workloads":[{"name":name,"samples":1,"units_per_sample":1,"expected":"same",
                               "wall_ns":[1000000],"cpu_ns":[1000000],"p50_ns":1000000,
                               "p95_ns":1000000,"p99_ns":1000000} for name in budget]}
         candidate=copy.deepcopy(report)
-        candidate["version"]="0.1.0.dev23"
+        candidate["version"]="0.1.0.dev24"
         self.assertTrue(gate["check"](report,candidate)["passed"])
         bad=copy.deepcopy(candidate)
         row=bad["workloads"][0]

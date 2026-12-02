@@ -78,3 +78,5 @@ AAP-21: [performance engineering](docs/engineering/performance.md). CI compares 
 AAP-22: [security hardening](docs/engineering/security-hardening.md). API configuration requires owner-only files in a private directory. Linux verification workers enforce kernel resource limits. Optional `--journal-anchor` checks a previously independently verified nonempty journal prefix before synthetic dispatch; it is not a complete rollback-resistant system.
 
 AAP-23: [software supply-chain governance](docs/engineering/supply-chain.md). CI verifies wheel/sdist, scoped CycloneDX and SPDX SBOMs, source-bound integrity manifests and exact action allowlist. Only main candidates can request development build attestations. No stable release is authorized by this development version.
+
+AAP-24: [system acceptance](docs/engineering/system-acceptance.md). CI records actual per-test outcomes, maps all 26 original criteria, retains synthetic and performance evidence, and explicitly separates bounded regression from independent production acceptance.

@@ -44,3 +44,5 @@ AAP-12A/13 PR #21 merged 10c1e6e; all checks passed on final head 24ba05c (164 t
 AAP-21 merged cb455ed after 243 tests and performance/browser gates. AAP-22 hardening candidate submitted; production acceptance remains open.
 
 AAP-22 merged 206dfd0 after 252 tests; AAP-23 supply-chain candidate submitted. Stable release and independent transitive/advisory review remain blocked.
+
+AAP-23 merged 409fe46; SBOM contract recovery merged 632b1d3. AAP-24 records bounded test evidence, not independent acceptance. See system-acceptance.md.
