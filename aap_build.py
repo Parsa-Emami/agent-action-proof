@@ -34,7 +34,7 @@ def _project():
         "name": "agent-action-proof", "version": version,
         "description": "Experimental offline agent action evidence verification",
         "requires-python": ">=3.11", "readme": "README.md", "license": "Apache-2.0",
-        "license-files": ["LICENSE"], "dependencies": [], "scripts": {"aap": "aap.cli:main"}
+        "license-files": ["LICENSE", "NOTICE"], "dependencies": [], "scripts": {"aap": "aap.cli:main"}
     }:
         raise ValueError("unreviewed packaging metadata")
     if version not in ("0.1.0.dev26", "0.1.0b1", "1.0.0rc1", "1.0.0"):
@@ -46,7 +46,7 @@ def _metadata():
     p = _project()
     header = ("Metadata-Version: 2.4\nName: " + p["name"] + "\nVersion: " + p["version"]
               + "\nSummary: " + p["description"] + "\nRequires-Python: " + p["requires-python"]
-              + "\nLicense-Expression: Apache-2.0\nLicense-File: LICENSE\n"
+              + "\nLicense-Expression: Apache-2.0\nLicense-File: LICENSE\nLicense-File: NOTICE\n"
               + "Description-Content-Type: text/markdown\n\n")
     return header.encode() + _read("README.md")
 
@@ -65,7 +65,8 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     files.update({dist + "/METADATA": _metadata(),
                   dist + "/WHEEL": b"Wheel-Version: 1.0\nGenerator: aap-build/1\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
                   dist + "/entry_points.txt": b"[console_scripts]\naap = aap.cli:main\n",
-                  dist + "/licenses/LICENSE": _read("LICENSE")})
+                  dist + "/licenses/LICENSE": _read("LICENSE"),
+                  dist + "/licenses/NOTICE": _read("NOTICE")})
     record = io.StringIO(newline="")
     writer = csv.writer(record, lineterminator="\n")
     for name, data in sorted(files.items()):
@@ -88,7 +89,7 @@ def build_sdist(sdist_directory, config_settings=None):
         raise ValueError("unsupported build settings")
     prefix = NAME + "-" + _project()["version"]
     files = _sources()
-    files.update({name: _read(name) for name in ("pyproject.toml", "aap_build.py", "README.md", "LICENSE")})
+    files.update({name: _read(name) for name in ("pyproject.toml", "aap_build.py", "README.md", "LICENSE", "NOTICE")})
     files["PKG-INFO"] = _metadata()
     filename = prefix + ".tar.gz"
     with (Path(sdist_directory) / filename).open("wb") as raw:

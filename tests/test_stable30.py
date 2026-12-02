@@ -22,7 +22,7 @@ class StableReleaseTests(unittest.TestCase):
             source, first, second = (root / x for x in ("source", "first", "second"))
             for directory in (source, first, second):
                 directory.mkdir()
-            for name in sorted(g.PACKAGE_FILES | {"README.md", "LICENSE", "pyproject.toml", "aap_build.py"}):
+            for name in sorted(g.PACKAGE_FILES | {"README.md", "LICENSE", "NOTICE", "pyproject.toml", "aap_build.py"}):
                 path = source / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, path)

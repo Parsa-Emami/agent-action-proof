@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Correct distribution NOTICE and exact metadata verification; consolidate pinned CI actions for final review and record remaining external acceptance blockers.
+
 - Add AAP-30 stable package format, read-only signed stable preflight, published prerelease artifact verification, promotion-aware regression checks and maintenance checklist. No stable publication.
 
 - Prepare AAP-29 RC format, source-pinned public contracts, offline package transition and signed feedback gate; no RC publication.

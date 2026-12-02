@@ -1,4 +1,7 @@
 import io
+import base64
+import csv
+import hashlib
 import json
 import runpy
 import subprocess
@@ -95,6 +98,35 @@ class SupplyChainTests(unittest.TestCase):
                     archive.writestr(item,raw)
             with self.assertRaises(ValueError):
                 g.verify_packages(stream.getvalue(),self.raw[self.sdist],self.version)
+
+    def test_notice_and_exact_metadata_with_recomputed_record(self):
+        with zipfile.ZipFile(io.BytesIO(self.raw[self.wheel])) as archive:
+            original = {name: archive.read(name) for name in archive.namelist()}
+        dist = "agent_action_proof-" + self.version + ".dist-info/"
+        self.assertEqual(original[dist + "licenses/NOTICE"], (ROOT / "NOTICE").read_bytes())
+        with tarfile.open(fileobj=io.BytesIO(self.raw[self.sdist]), mode="r:gz") as archive:
+            prefix = "agent_action_proof-" + self.version + "/"
+            self.assertEqual(archive.extractfile(prefix + "NOTICE").read(), (ROOT / "NOTICE").read_bytes())
+        for suffix, replacement in (("WHEEL", b"Wheel-Version: 1.0\nTag: py2-none-any\n"),
+                                    ("licenses/NOTICE", b"altered"),
+                                    ("METADATA", original[dist + "METADATA"].replace(b">=3.11", b">=3.0"))):
+            files = dict(original)
+            files[dist + suffix] = replacement
+            record = io.StringIO()
+            writer = csv.writer(record, lineterminator="\n")
+            for name, raw in sorted(files.items()):
+                if name != dist + "RECORD":
+                    writer.writerow((name, "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).decode().rstrip("="), len(raw)))
+            writer.writerow((dist + "RECORD", "", ""))
+            files[dist + "RECORD"] = record.getvalue().encode()
+            stream = io.BytesIO()
+            with zipfile.ZipFile(stream, "w") as archive:
+                for name, raw in files.items():
+                    info = zipfile.ZipInfo(name)
+                    info.external_attr = 0o100644 << 16
+                    archive.writestr(info, raw)
+            with self.assertRaises(ValueError):
+                g.verify_packages(stream.getvalue(), self.raw[self.sdist], self.version)
 
     def test_attestation_cli_version_gate(self):
         check=runpy.run_path(str(ROOT/"scripts/check_gh_version.py"))["accepted"]
