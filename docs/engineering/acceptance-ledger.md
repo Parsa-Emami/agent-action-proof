@@ -16,8 +16,11 @@ Use this file as the durable phase status index. Evidence means observed executi
 | AAP-08 | Experimental approval and local consumption merged; review open | [Approval engine](approval-engine.md), signed proof, SQLite transaction and concurrency/fault tests | [PR #17](https://github.com/Parsa-Emami/agent-action-proof/pull/17) merged 6dc1e9c after 90 tests and green checks; independent review, real human issuance and external restore reconciliation, gateway and evidence journal remain open |
 | AAP-09 | Synthetic MCP gateway merged; review open | [Gateway](mcp-gateway.md), pinned profile, atomic claim, inert adapter and tests | [PR #18](https://github.com/Parsa-Emami/agent-action-proof/pull/18) merged 6d47eab after 108 tests and green checks; full MCP interoperability, async cancellation, external restore reconciliation and signed receipts remain open |
 | AAP-10 | Synthetic adapters merged; review open | [Agent adapters](agent-adapters.md), five fixed profiles, owned MCP child and cross-profile tests | PR #19 merged 3a7a7e8 after 122 tests and three platform contract jobs; actual SDK/platform interoperability, async cancellation, independent review and signed receipts remain open |
-| AAP-11 | Local journal submitted; acceptance pending | [Evidence journal](evidence-journal.md), transactional claim and receipt, local consistency tests | Hosted checks, independent signatures, external scope and restore reconciliation, full audit coverage |
-| AAP-12–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
+| AAP-11 | Local journal merged; review open | [Evidence journal](evidence-journal.md), transactional claim and receipt, local consistency tests | PR #20 merged 2ffbc2b; independent signatures, external scope and restore reconciliation, full audit coverage |
+| AAP-12/12A | Signed evidence candidate merged; review open | [Cryptographic evidence](cryptographic-evidence.md), actual SQLite restore test | PR #21 merged 10c1e6e; independent observer, full JCS acceptance, live restore fencing and external authority remain open |
+| AAP-13 | Offline replay merged; review open | [Replay](offline-replay.md), 164 tests and all CI checks green | Historical archive authority, independent scope service, complete original corpus replay, independent review |
+| AAP-14 | Advisory risk candidate submitted | [Risk model](risk-engine.md), deterministic golden and integration tests | Hosted acceptance, calibration and independent review; no live policy changes |
+| AAP-15–30 | Planned | None | See phase-specific acceptance in engineering roadmap |
 
 For each later phase record date, baseline SHA, PR URL, accepted commit SHA, affected paths, requirements/finding IDs, exact verification commands and environment, pass/fail/skipped results, hosted run links, outstanding issues and risk acceptance rationale. Independent acceptance must identify consented external testing evidence without exposing personal information. Keep a phase pending while mandatory evidence is missing. Do not count historical CI as validation of new changes.
 
@@ -28,3 +31,5 @@ Documentation-only audit and research phase. No runtime, schema, workflow, setti
 AAP-11 PR #20 merged as 2ffbc2b after all checks passed. AAP-12A integrated candidate; hosted checks, independent observer, external restore and provider acceptance remain open.
 
 AAP-13 candidate: [offline replay](offline-replay.md). Historical archive authority, complete legacy replay, independent review and hosted acceptance remain open; no external effect verification.
+
+AAP-12A/13 PR #21 merged 10c1e6e; all checks passed on final head 24ba05c (164 tests, three platform format jobs). AAP-14 submitted on that baseline; new checks pending.

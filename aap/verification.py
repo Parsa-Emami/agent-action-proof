@@ -179,7 +179,7 @@ def _indexed(items, keys):
     return result
 
 
-def _historical(material, correlation, now):
+def _historical(material, correlation, now, facts=None):
     import json
     from .domain import ApprovalReason, parse_identity_chain
     from .approval import ApprovalInputs
@@ -201,7 +201,8 @@ def _historical(material, correlation, now):
     proof = material["identity_proof"]
     if proof is None:
         return "identity_proof_missing", None, None, None
-    result = verify_identity(context, request, identity, parse_identity_chain(raw(proof)), now)
+    chain = parse_identity_chain(raw(proof))
+    result = verify_identity(context, request, identity, chain, now)
     if result.reason is IdentityReason.PROVIDER:
         return "provider_unavailable", None, None, None
     if not result.identity_verified:
@@ -225,10 +226,12 @@ def _historical(material, correlation, now):
         return "provider_unavailable", None, None, None
     if assessment.reason is not ApprovalReason.VERIFIED:
         return "approval_rejected", None, None, None
+    if facts is not None:
+        facts.update(operation=request.operation, delegation_depth=len(chain))
     return "historical_match", inputs.grant.approval_id, request_id, expected_receipt[1]
 
 
-def replay_bundle(bundle, scope, attestation, trust, anchor):
+def replay_bundle(bundle, scope, attestation, trust, anchor, *, _risk_context=None):
     from datetime import datetime
     from .canonical import evidence_digest
     from .evidence import verify_attestation
@@ -277,6 +280,7 @@ def replay_bundle(bundle, scope, attestation, trust, anchor):
             outcome = rows[-1]["detail"] if kinds[-1] == "dispatch_receipt" else "pending" if claimed else "not_claimed"
             local_findings, local_limits = [], []
             observed = "not_evaluated"
+            facts = {}
             entry, archive = expected.get(attempt), archives.get(attempt)
             if any(datetime.fromisoformat(a["occurred_at"]) > datetime.fromisoformat(b["occurred_at"])
                    for a, b in zip(rows, rows[1:])):
@@ -292,7 +296,7 @@ def replay_bundle(bundle, scope, attestation, trust, anchor):
                     now = datetime.fromisoformat(next((r["occurred_at"] for r in rows
                                       if r["kind"] == "dispatch_claimed"), rows[0]["occurred_at"]))
                     observed, grant_id, request_id, receipt = _historical(
-                        archive["material"], rows[0]["correlation"], now)
+                        archive["material"], rows[0]["correlation"], now, facts)
                     if observed == "provider_unavailable":
                         return replay_report("operational_error", limitations=("crypto_provider_unavailable",), integrity=True)
                     if observed.endswith("_missing"):
@@ -328,6 +332,8 @@ def replay_bundle(bundle, scope, attestation, trust, anchor):
                 local_limits.append("execution_outcome_unconfirmed")
             findings.extend(local_findings)
             limitations.extend(local_limits)
+            if _risk_context is not None:
+                _risk_context.append(facts if observed == "historical_match" else {})
             results.append({"ordinal": ordinal, "recorded": recorded, "reconstructed": observed,
                             "outcome": outcome, "findings": sorted(set(local_findings)),
                             "limitations": sorted(set(local_limits))})
@@ -348,3 +354,160 @@ def replay_files(bundle_path, scope_path, attestation_path, trust_path, anchor_p
                              limitations=("replay_input_unavailable",))
     except Exception:
         return replay_report("operational_error", limitations=("replay_internal_error",))
+
+
+RISK_VERSION = "aap-risk-assessment/1"
+RISK_MODEL = "aap-risk-rules/1"
+
+
+def _risk_catalog():
+    return {
+        "verified_identity": ("identity", 5, "Historical identity proof passed the configured verifier."),
+        "identity_rejected": ("identity", 85, "Historical identity proof was rejected."),
+        "synthetic_capability": ("capability", 5, "Only the fixed synthetic tool capability was reconstructed."),
+        "tool_binding_rejected": ("capability", 90, "Exact tool, version, target or argument binding was rejected."),
+        "read_operation": ("operation", 10, "Verified synthetic read operation."),
+        "write_operation": ("operation", 40, "Verified synthetic mutation has higher inherent exposure than read."),
+        "synthetic_target": ("target", 5, "Request targets only the fixed synthetic record."),
+        "direct_identity": ("delegation", 5, "Verified identity chain has one link."),
+        "delegated_identity": ("delegation", 25, "Verified chain has one delegation hop."),
+        "extended_delegation": ("delegation", 45, "Verified chain has multiple delegation hops."),
+        "approval_verified": ("approval", 5, "Bound historical approval passed verification."),
+        "approval_rejected": ("approval", 90, "Historical approval proof was rejected."),
+        "policy_rejected": ("authorization", 85, "Historical policy did not permit this approval-required path."),
+        "historical_match": ("authorization", 5, "Historical checks matched under the archived inputs."),
+        "anchored_integrity": ("evidence", 10, "Snapshot signatures and independent pin matched; effects are not independently proven."),
+        "recorded_claim_contradicted": ("authorization", 100, "A recorded claim contradicts historical authorization checks."),
+        "duplicate_consumption": ("approval", 100, "Multiple recorded claims reuse a grant or request identifier."),
+        "receipt_operation_mismatch": ("evidence", 95, "Recorded receipt does not match the reconstructed operation."),
+        "scope_correlation_mismatch": ("evidence", 95, "Attempt is not bound to the independently expected correlation."),
+        "archive_digest_mismatch": ("evidence", 100, "Historical archive differs from its independent digest."),
+        "archive_binding_mismatch": ("evidence", 95, "Archived request is not bound to the recorded correlation."),
+        "unexpected_attempt": ("coverage", 90, "Journal includes an attempt outside the expected scope."),
+        "unexpected_archive": ("coverage", 85, "Archive includes an attempt outside the expected scope."),
+        "causal_time_reversal": ("evidence", 85, "Recorded times reverse within an attempt."),
+        "recorded_denial_differs": ("authorization", 75, "Recorded denial differs from current historical reconstruction; cause is not established."),
+        "replay_predecessor_missing": ("replay", 85, "Recorded replay has no reconstructed predecessor."),
+        "replay_observed": ("replay", 50, "A recorded repeated attempt merits review even when no new claim occurred."),
+        "denial_observed": ("authorization", 30, "Recorded denial did not claim dispatch."),
+        "journal_incomplete": ("coverage", 70, "Journal is locally incomplete."),
+        "empty_expected_scope": ("coverage", 70, "No independently expected attempts were specified."),
+        "expected_attempt_missing": ("coverage", 75, "Expected attempt is missing."),
+        "replay_attempt_limit": ("coverage", 70, "Attempt count exceeds the supported historical replay bound."),
+        "historical_material_missing": ("coverage", 70, "Historical archive is unavailable or not independently pinned."),
+        "historical_material_invalid": ("coverage", 75, "Historical material could not be interpreted."),
+        "identity_proof_missing": ("identity", 75, "Historical identity proof is absent."),
+        "approval_proof_missing": ("approval", 80, "Historical approval proof or trust snapshot is absent."),
+        "execution_outcome_unconfirmed": ("evidence", 80, "Recorded execution outcome is pending or unknown."),
+        "replay_predecessor_unobserved": ("replay", 70, "History is incomplete, so a replay predecessor cannot be established."),
+        "replay_reason_unconfirmed": ("replay", 70, "Historical reason for a replay rejection is unconfirmed."),
+        "context_unavailable": ("coverage", 70, "Verified operation, target or delegation context is unavailable."),
+        "unknown_replay_signal": ("coverage", 85, "Replay emitted an unrecognized signal; model review is required."),
+    }
+
+
+def _risk_severity(score):
+    if score is None:
+        return "unassessed"
+    if score >= 90:
+        return "critical"
+    if score >= 70:
+        return "high"
+    if score >= 40:
+        return "moderate"
+    if score >= 20:
+        return "low"
+    return "minimal"
+
+
+def _risk_factors(codes):
+    catalog = _risk_catalog()
+    normalized = {code if code in catalog else "unknown_replay_signal" for code in codes}
+    return [{"code": code, "dimension": catalog[code][0], "score": catalog[code][1],
+             "explanation": catalog[code][2]} for code in sorted(normalized)]
+
+
+def _risk_summary(codes):
+    factors = _risk_factors(codes)
+    dimensions = {name: None for name in ("identity", "capability", "operation", "target",
+                   "delegation", "approval", "evidence", "replay", "authorization", "coverage")}
+    for factor in factors:
+        name = factor["dimension"]
+        dimensions[name] = max(dimensions[name] or 0, factor["score"])
+    score = max((factor["score"] for factor in factors), default=None)
+    return {"score": score, "severity": _risk_severity(score), "dimensions": dimensions, "factors": factors}
+
+
+def _risk_from_replay(report, contexts):
+    result = {"schema_version": RISK_VERSION, "model_version": RISK_MODEL,
+              "source_status": report["status"], "exit_code": report["exit_code"],
+              "snapshot_integrity_verified": report["snapshot_integrity_verified"],
+              "independent_effects_verified": False, "dispatch_authorized": False,
+              "score_is_probability": False, "attempts": [],
+              "limitations": ["external_effects_not_independently_verified",
+                              "heuristic_not_calibrated", "capture_coverage_not_proven"]}
+    if report["status"] in ("invalid_input", "operational_error") or not report["snapshot_integrity_verified"]:
+        result.update(status="not_assessed", confidence="unavailable", score=None, severity="unassessed",
+                      dimensions=_risk_summary([])["dimensions"], factors=[],
+                      review_priority="urgent" if report["status"] == "invalid_input" else "high",
+                      limitations=result["limitations"] + ["verified_replay_unavailable"])
+        return result
+    if len(contexts) != len(report["attempts"]):
+        return _risk_from_replay(replay_report("operational_error"), [])
+    codes = {"anchored_integrity", *report["findings"], *report["limitations"]}
+    for row, context in zip(report["attempts"], contexts):
+        local = {"anchored_integrity", *row["findings"], *row["limitations"]}
+        observed = row["reconstructed"]
+        if observed == "historical_match":
+            operation, depth = context.get("operation"), context.get("delegation_depth")
+            if operation in ("read", "write") and type(depth) is int and 1 <= depth <= 8:
+                local.update(("verified_identity", "synthetic_capability", "synthetic_target",
+                              "approval_verified", "historical_match", operation + "_operation",
+                              "direct_identity" if depth == 1 else "delegated_identity" if depth == 2 else "extended_delegation"))
+            else:
+                local.add("context_unavailable")
+        elif observed != "not_evaluated":
+            local.add(observed)
+        else:
+            local.add("context_unavailable")
+        if row["recorded"] == "replayed":
+            local.add("replay_observed")
+        elif row["recorded"] == "denied":
+            local.add("denial_observed")
+        if row["outcome"] in ("pending", "outcome_unknown"):
+            local.add("execution_outcome_unconfirmed")
+        summary = _risk_summary(local)
+        result["attempts"].append({"ordinal": row["ordinal"], **summary})
+        codes.update(local)
+    if not report["attempts"]:
+        codes.add("context_unavailable")
+    summary = _risk_summary(codes)
+    unknown = any(f["code"] == "unknown_replay_signal" for f in summary["factors"])
+    if unknown:
+        result["limitations"].append("risk_model_signal_unknown")
+    limited = bool(report["limitations"] or unknown or "context_unavailable" in codes
+                   or report["findings"] or report["status"] != "replayed_consistent"
+                   or any(not ctx for ctx in contexts))
+    result.update(summary)
+    result.update(status="assessed_limited" if limited else "assessed",
+                  confidence="limited" if limited else "bounded_historical",
+                  review_priority="urgent" if summary["score"] >= 90 else "high" if summary["score"] >= 70 else "routine")
+    return result
+
+
+def risk_bundle(bundle, scope, attestation, trust, anchor):
+    contexts = []
+    report = replay_bundle(bundle, scope, attestation, trust, anchor, _risk_context=contexts)
+    return _risk_from_replay(report, contexts)
+
+
+def risk_files(bundle_path, scope_path, attestation_path, trust_path, anchor_path):
+    from .contracts import parse_object
+    try:
+        documents = [parse_object(read_regular_file(path)) for path in
+                     (bundle_path, scope_path, attestation_path, trust_path, anchor_path)]
+        return risk_bundle(*documents)
+    except FoundationError as exc:
+        return _risk_from_replay(replay_report("operational_error" if exc.code in OPERATIONAL_CODES else "invalid_input"), [])
+    except Exception:
+        return _risk_from_replay(replay_report("operational_error"), [])

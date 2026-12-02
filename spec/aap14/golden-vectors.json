@@ -1,0 +1,64 @@
+{
+  "schema_version": "aap-risk-golden/1",
+  "model_version": "aap-risk-rules/1",
+  "vectors": [
+    {
+      "id": "read",
+      "signals": [
+        "read_operation",
+        "anchored_integrity"
+      ],
+      "score": 10,
+      "severity": "minimal"
+    },
+    {
+      "id": "write",
+      "signals": [
+        "write_operation",
+        "anchored_integrity"
+      ],
+      "score": 40,
+      "severity": "moderate"
+    },
+    {
+      "id": "unknown",
+      "signals": [
+        "historical_material_missing"
+      ],
+      "score": 70,
+      "severity": "high"
+    },
+    {
+      "id": "contradiction",
+      "signals": [
+        "read_operation",
+        "recorded_claim_contradicted"
+      ],
+      "score": 100,
+      "severity": "critical"
+    },
+    {
+      "id": "duplicate",
+      "signals": [
+        "duplicate_consumption",
+        "duplicate_consumption"
+      ],
+      "score": 100,
+      "severity": "critical"
+    },
+    {
+      "id": "unrecognized",
+      "signals": [
+        "future_code"
+      ],
+      "score": 85,
+      "severity": "high"
+    },
+    {
+      "id": "empty",
+      "signals": [],
+      "score": null,
+      "severity": "unassessed"
+    }
+  ]
+}

@@ -58,3 +58,5 @@ AAP-11: [local execution evidence journal](docs/engineering/evidence-journal.md)
 AAP-12A: [integrated signed evidence candidate](docs/engineering/cryptographic-evidence.md). External anchor required; no independent effect proof.
 
 AAP-13: [offline historical replay](docs/engineering/offline-replay.md). Independent scope and archived proofs required; no dispatch or clean security verdict.
+
+AAP-14: [explainable offline risk assessment](docs/engineering/risk-engine.md), deterministic advisory scoring derived from fresh anchored replay; no dispatch authorization.

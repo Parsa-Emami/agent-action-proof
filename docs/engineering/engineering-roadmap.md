@@ -107,4 +107,8 @@ See [cryptographic evidence](cryptographic-evidence.md). External authority, ind
 
 ## AAP-13 offline replay
 
-See [offline replay](offline-replay.md). AAP-14 risk assessment remains planned; unresolved acceptance is not implicitly closed.
+See [offline replay](offline-replay.md). AAP-14 advisory risk assessment is submitted; unresolved acceptance is not implicitly closed.
+
+## AAP-14 advisory risk assessment
+
+See [risk model](risk-engine.md). Fixed risk rules are experimental; independent acceptance and calibration remain open. AAP-15 adversarial simulation remains planned.
