@@ -24,3 +24,5 @@ For each later phase record date, baseline SHA, PR URL, accepted commit SHA, aff
 ## AAP-01 scope decision
 
 Documentation-only audit and research phase. No runtime, schema, workflow, settings, credentials, dependency, tag or release changes. Existing behavior and R01–R18 obligations preserved. Source inspection and official documentation research completed; fresh local execution, competitor runs, interviews, vulnerability certification and release artifact verification were not performed. These are explicitly tracked in later phases.
+
+AAP-11 PR #20 merged as 2ffbc2b after all checks passed. AAP-12A integrated candidate; hosted checks, independent observer, external restore and provider acceptance remain open.

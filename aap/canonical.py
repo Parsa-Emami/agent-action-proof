@@ -72,3 +72,70 @@ def verify_ed25519(public_key: bytes, message: bytes, signature: bytes) -> bool:
         return result.returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         raise CryptoUnavailable() from None
+
+
+def jcs_bytes(value):
+    import math
+
+    def string(item):
+        item.encode("utf-8", errors="strict")
+        return json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+
+    def number(item):
+        if type(item) is int:
+            if abs(item) > 2**53 - 1:
+                raise ValueError("unsafe integer")
+            return str(item)
+        if not math.isfinite(item):
+            raise ValueError("nonfinite number")
+        if item == 0:
+            return "0"
+        sign = "-" if item < 0 else ""
+        mantissa, _, exponent = repr(abs(item)).lower().partition("e")
+        whole, _, fraction = mantissa.partition(".")
+        digits = whole + fraction
+        point = len(whole) + int(exponent or "0")
+        leading = len(digits) - len(digits.lstrip("0"))
+        point -= leading
+        digits = digits.lstrip("0").rstrip("0")
+        if 0 < point <= 21:
+            return sign + (digits[:point] + "." + digits[point:] if point < len(digits) else digits.ljust(point, "0"))
+        if -6 < point <= 0:
+            return sign + "0." + "0" * (-point) + digits
+        exp = point - 1
+        return sign + digits[0] + ("." + digits[1:] if len(digits) > 1 else "") + "e" + ("+" if exp >= 0 else "-") + str(abs(exp))
+
+    def encode(item, depth=0):
+        if depth > 32:
+            raise ValueError("canonical depth exceeded")
+        if item is None:
+            return "null"
+        if type(item) is bool:
+            return "true" if item else "false"
+        if type(item) in (int, float):
+            return number(item)
+        if type(item) is str:
+            return string(item)
+        if type(item) is list:
+            return "[" + ",".join(encode(child, depth+1) for child in item) + "]"
+        if type(item) is dict:
+            if any(type(key) is not str for key in item):
+                raise ValueError("nonstring key")
+            return "{" + ",".join(string(key) + ":" + encode(item[key], depth+1)
+                                  for key in sorted(item, key=lambda k: k.encode("utf-16-be"))) + "}"
+        raise ValueError("unsupported JSON type")
+
+    return encode(value).encode("utf-8")
+
+
+EVIDENCE_DOMAINS = frozenset({"manifest", "checkpoint", "manifest-envelope", "checkpoint-envelope", "event-list"})
+
+
+def evidence_bytes(purpose, payload):
+    if purpose not in EVIDENCE_DOMAINS:
+        raise ValueError("unsupported evidence purpose")
+    return b"AAP/v2/evidence/" + purpose.encode("ascii") + b"\x00" + jcs_bytes(payload)
+
+
+def evidence_digest(purpose, payload):
+    return "sha256:" + hashlib.sha256(evidence_bytes(purpose, payload)).hexdigest()

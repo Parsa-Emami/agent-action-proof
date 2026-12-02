@@ -100,3 +100,7 @@ See [agent adapters](agent-adapters.md). AAP-11 evidence journal and independent
 ## Current phase: AAP-11
 
 See [local evidence journal](evidence-journal.md); independent signed checkpoints and external scope remain AAP-12/13 gates.
+
+## AAP-12A integration
+
+See [cryptographic evidence](cryptographic-evidence.md). External authority, independent observer and backup restore gate remain open.

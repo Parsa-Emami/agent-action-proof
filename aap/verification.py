@@ -123,3 +123,15 @@ def approval_error(exc):
 
 def assess_approval_at(inputs, request_id, reference_time):
     return inputs.assess(request_id, utc(reference_time))
+
+
+def verify_evidence_files(snapshot_path, attestation_path, trust_path, anchor_path, snapshot=None):
+    from datetime import datetime, timezone
+    from .contracts import parse_object
+    from .evidence import verify_attestation
+    def read(path):
+        return parse_object(read_regular_file(path))
+    if snapshot is None:
+        snapshot = read(snapshot_path)
+    return verify_attestation(snapshot, read(attestation_path), read(trust_path), read(anchor_path),
+                              datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))

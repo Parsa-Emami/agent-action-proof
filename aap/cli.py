@@ -55,6 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     reconcile = commands.add_parser("reconcile-journal", help="Mark pending local outcomes unknown; operator must stop all gateway processes")
     reconcile.add_argument("--store", required=True, type=Path)
     reconcile.add_argument("--confirm-quiescent", required=True, action="store_true")
+    crypto = commands.add_parser("verify-evidence", help="Verify externally anchored evidence")
+    source = crypto.add_mutually_exclusive_group(required=True)
+    source.add_argument("--snapshot", type=Path)
+    source.add_argument("--store", type=Path)
+    for flag in ("attestation", "evidence-trust", "anchor"):
+        crypto.add_argument("--" + flag, required=True, type=Path)
     commands.add_parser("list-adapters", help="List fixed synthetic adapter capabilities")
     agent = commands.add_parser("run-agent", help="Run one synthetic agent call through the gateway")
     agent.add_argument("--adapter", required=True, choices=("local", "mcp", "openai", "anthropic", "langchain"))
@@ -76,6 +82,20 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         except Exception:
             print('{"status":"operational_error","independently_verified":false}')
+            return 4
+    if args.command == "verify-evidence":
+        try:
+            from .verification import verify_evidence_files
+            if args.store:
+                from .persistence import export_journal
+                snapshot = export_journal(args.store)
+            else:
+                snapshot = None
+            report = verify_evidence_files(args.snapshot, args.attestation, args.evidence_trust, args.anchor, snapshot)
+            print(json.dumps(report, sort_keys=True))
+            return 3 if report["snapshot_integrity_verified"] else 4 if report["status"] == "operational_error" else 1
+        except Exception:
+            print('{"status":"operational_error","snapshot_integrity_verified":false,"dispatch_authorized":false}')
             return 4
     if args.command == "export-journal":
         try:
