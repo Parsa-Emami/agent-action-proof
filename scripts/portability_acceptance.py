@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import aap_build
 from aap import __version__
-from aap.release_governance import verify_packages
+from aap.release_governance import names, read, verify_packages
 
 TARGETS = {"linux": "linux_runtime_candidate", "win32": "package_and_formats_only",
            "darwin": "package_and_formats_only"}
@@ -139,13 +139,27 @@ def validate(report, target, commit, version):
         require(type(record["reader_exit"]) is int and record["reader_exit"] == (3 if target == "linux" else 4))
 
 
-def verify_reports(directory, commit, version):
+def match_linux_packages(directory, version, distributions):
+    """Compare the retained candidate to the actual Linux installation inputs."""
+    require(directory.is_dir() and not directory.is_symlink())
+    wheel, sdist = (read(directory / name) for name in names(version))
+    verify_packages(wheel, sdist, version)
+    digests = {"wheel": hashlib.sha256(wheel).hexdigest(),
+               "sdist": hashlib.sha256(sdist).hexdigest()}
+    require(all(distributions[kind]["sha256"] == digest for kind, digest in digests.items()))
+    return digests
+
+
+def verify_reports(directory, commit, version, candidate=None):
     expected = {directory / ("aap26-portability-" + target) / "report.json": target for target in TARGETS}
-    require(set(directory.rglob("*.json")) == set(expected))
+    require(directory.is_dir() and not directory.is_symlink())
+    require(set(directory.iterdir()) == {path.parent for path in expected})
+    require(type(commit) is str and re.fullmatch(r"[a-f0-9]{40}", commit) is not None)
     results = {}
     for path, target in expected.items():
-        require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 16384)
-        raw = path.read_bytes()
+        require(path.parent.is_dir() and not path.parent.is_symlink()
+                and set(path.parent.iterdir()) == {path})
+        raw = read(path, 16384)
         def unique(pairs):
             result = {}
             for key, value in pairs:
@@ -155,6 +169,9 @@ def verify_reports(directory, commit, version):
         report = json.loads(raw, object_pairs_hook=unique)
         validate(report, target, commit, version)
         results[target] = {"scope": report["scope"], "sha256": hashlib.sha256(raw).hexdigest()}
+        if target == "linux" and candidate is not None:
+            results[target]["installed_package_sha256"] = match_linux_packages(
+                candidate, version, report["distributions"])
     return {"schema_version": "aap-portability-acceptance/1", "source_commit": commit,
             "version": version, "status": "bounded_matrix_passed", "platforms": results,
             "production_certified": False}
@@ -165,9 +182,13 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--target", choices=TARGETS)
     mode.add_argument("--verify-root", type=Path)
+    parser.add_argument("--match-directory", type=Path, help="Match both Linux installation inputs to this candidate")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    report = execute(args.target) if args.target else verify_reports(args.verify_root, revision(), __version__)
+    if args.target and args.match_directory is not None:
+        parser.error("--match-directory requires --verify-root")
+    report = (execute(args.target) if args.target else
+              verify_reports(args.verify_root, revision(), __version__, args.match_directory))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, sort_keys=True))

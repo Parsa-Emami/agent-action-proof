@@ -25,7 +25,7 @@ jobs:
         with:
           pattern: aap26-portability-*
           path: dist/portability26
-      - run: python3 scripts/portability_acceptance.py --verify-root dist/portability26 --output dist/qa24/portability.json
+      - run: python3 scripts/portability_acceptance.py --verify-root dist/portability26 --output dist/qa24/portability-inputs.json
       - run: python3 scripts/qa_acceptance.py tests --output dist/qa24/tests.json
         env:
           AAP_REQUIRE_BROWSER: "1"
@@ -43,6 +43,8 @@ jobs:
       - run: python3 scripts/package_acceptance.py --retain
       - run: python3 -m scripts.release generate --directory dist/aap24
       - run: python3 -m scripts.release verify --directory dist/aap24 > dist/qa24/distribution.json
+      - name: Match both retained distributions to the Linux installation evidence
+        run: python3 scripts/portability_acceptance.py --verify-root dist/portability26 --match-directory dist/aap24 --output dist/qa24/portability.json
       - run: python3 scripts/qa_acceptance.py seal --output dist/qa24/acceptance.json --inputs dist/qa24/tests.json dist/qa24/simulation.json dist/performance21/comparison.json dist/qa24/distribution.json
       - run: python3 scripts/assessment_coverage.py --output dist/qa27/coverage.json
       - run: python3 scripts/assessment_soak.py --output dist/qa27/soak.json

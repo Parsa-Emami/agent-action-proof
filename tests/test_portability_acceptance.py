@@ -1,8 +1,10 @@
 import copy
+import hashlib
 import json
 import runpy
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +42,49 @@ class PortabilityAcceptanceTests(unittest.TestCase):
         path.unlink()
         with self.assertRaises(ValueError):
             self.module["verify_reports"](self.directory, self.commit, self.version)
+
+    def test_retained_package_binding_and_strict_matrix(self):
+        candidate = self.directory / "dist"
+        matrix = self.directory / "matrix"
+        candidate.mkdir()
+        build = self.module["aap_build"]
+        wheel = candidate / build.build_wheel(candidate)
+        sdist = candidate / build.build_sdist(candidate)
+        digests = {kind: hashlib.sha256(path.read_bytes()).hexdigest()
+                   for kind, path in (("wheel", wheel), ("sdist", sdist))}
+        for target in self.module["TARGETS"]:
+            path = matrix / ("aap26-portability-" + target) / "report.json"
+            path.parent.mkdir(parents=True)
+            report = self.report(target)
+            if target == "linux":
+                for kind, digest in digests.items():
+                    report["distributions"][kind]["sha256"] = digest
+                original, linux = report, path
+            path.write_text(json.dumps(report), encoding="utf-8")
+
+        def verify():
+            return self.module["verify_reports"](matrix, self.commit, self.version, candidate)
+
+        self.assertEqual(verify()["platforms"]["linux"]["installed_package_sha256"], digests)
+        for kind in digests:
+            changed = copy.deepcopy(original)
+            changed["distributions"][kind]["sha256"] = "0" * 64
+            linux.write_text(json.dumps(changed), encoding="utf-8")
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                verify()
+        linux.write_text(json.dumps(original), encoding="utf-8")
+        extra = linux.parent / "orphan"
+        extra.write_bytes(b"partial download")
+        with self.assertRaises(ValueError):
+            verify()
+        extra.unlink()
+        linux.write_text('{"version":"other",' + json.dumps(original)[1:], encoding="utf-8")
+        with self.assertRaises(ValueError):
+            verify()
+        linux.write_text(json.dumps(original), encoding="utf-8")
+        wheel.write_bytes(sdist.read_bytes())
+        with self.assertRaises((ValueError, zipfile.BadZipFile)):
+            verify()
 
     def test_reject_overclaims_and_incomplete_reports(self):
         validate = self.module["validate"]

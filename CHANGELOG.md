@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verify that the candidate wheel and source distribution match the exact artifacts installed by the Linux portability job. Reject incomplete reports and unexpected files before the acceptance step.
+
 - Correct distribution NOTICE and exact metadata verification; consolidate pinned CI actions for final review and record remaining external acceptance blockers.
 
 - Add AAP-30 stable package format, read-only signed stable preflight, published prerelease artifact verification, promotion-aware regression checks and maintenance checklist. No stable publication.
