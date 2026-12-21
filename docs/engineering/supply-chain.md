@@ -13,3 +13,5 @@ Weekly read-only advisory workflow checks four exact selected reference/CI packa
 First main run 46829685348 successfully signed provenance for seven subjects (attestation 75057743) but pinned actions/attest rejected CycloneDX without serialNumber. Its src/sbom.ts format detector requires bomFormat, serialNumber and specVersion. Add deterministic UUIDv5 URN derived from source commit and package version, retain reproducible bytes; regression checks exact derivation. Both CycloneDX and SPDX predicates are now requested and verified separately. Prior run is incomplete and not release acceptance.
 
 AAP-30 supersedes the tag-triggered write path: stable tag verification is read-only. Main CI remains the source of candidate attestations. The stable preflight verifies actual prior published releases, independent signed acceptance and exact-main artifacts before manual review. See [stable release](stable-release30.md).
+
+AAP-30A: [grouped pin disposition and license notice correction](final-release30a.md). The NOTICE now travels in both packages. Direct upstream MIT license observations do not establish full transitive acceptance.

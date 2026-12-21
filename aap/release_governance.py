@@ -96,12 +96,20 @@ def verify_packages(wheel_raw, sdist_raw, version):
     wheel, sdist = _archive(wheel_raw, True), _archive(sdist_raw, False)
     dist="agent_action_proof-"+version+".dist-info/"
     prefix="agent_action_proof-"+version+"/"
-    extras={"METADATA","WHEEL","entry_points.txt","licenses/LICENSE","RECORD"}
+    extras={"METADATA","WHEEL","entry_points.txt","licenses/LICENSE","licenses/NOTICE","RECORD"}
     require(set(wheel)==PACKAGE_FILES|{dist+x for x in extras})
-    require(set(sdist)=={prefix+x for x in PACKAGE_FILES|{"pyproject.toml","aap_build.py","README.md","LICENSE","PKG-INFO"}})
+    require(set(sdist)=={prefix+x for x in PACKAGE_FILES|{"pyproject.toml","aap_build.py","README.md","LICENSE","NOTICE","PKG-INFO"}})
     require(all(wheel[name]==sdist[prefix+name] for name in PACKAGE_FILES))
     require(wheel[dist+"METADATA"]==sdist[prefix+"PKG-INFO"] and
-            wheel[dist+"licenses/LICENSE"]==sdist[prefix+"LICENSE"])
+            wheel[dist+"licenses/LICENSE"]==sdist[prefix+"LICENSE"] and
+            wheel[dist+"licenses/NOTICE"]==sdist[prefix+"NOTICE"])
+    expected_metadata = ("Metadata-Version: 2.4\nName: " + NAME + "\nVersion: " + version
+                         + "\nSummary: Experimental offline agent action evidence verification"
+                         + "\nRequires-Python: >=3.11\nLicense-Expression: Apache-2.0\n"
+                         + "License-File: LICENSE\nLicense-File: NOTICE\n"
+                         + "Description-Content-Type: text/markdown\n\n").encode()
+    require(wheel[dist+"METADATA"] == expected_metadata + sdist[prefix+"README.md"])
+    require(wheel[dist+"WHEEL"] == b"Wheel-Version: 1.0\nGenerator: aap-build/1\nRoot-Is-Purelib: true\nTag: py3-none-any\n")
     metadata=BytesParser().parsebytes(wheel[dist+"METADATA"])
     require(metadata.get_all("Name")==[NAME] and metadata.get_all("Version")==[version]
             and metadata.get_all("License-Expression")==["Apache-2.0"]

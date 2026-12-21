@@ -98,3 +98,5 @@ AAP-28A: [final beta acceptance](docs/engineering/final-beta28a.md). Source cove
 AAP-29: [release candidate engineering](docs/engineering/release-candidate29.md). Contract freeze and synthetic package transition; actual beta feedback and independent RC acceptance remain open.
 
 AAP-30: [stable release engineering](docs/engineering/stable-release30.md) and [maintainer release checklist](docs/guides/release-checklist.md). Public source is available; stable publication and production certification remain gated.
+
+Final release remediation: [AAP-30A](docs/engineering/final-release30a.md). [Independent reviewer and volunteer testing invitation](https://github.com/Parsa-Emami/agent-action-proof/issues/42). No stable certification claimed.

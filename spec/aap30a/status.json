@@ -1,0 +1,35 @@
+{
+  "schema_version": "aap30a-status/1",
+  "active_version": "0.1.0.dev26",
+  "requirements": {
+    "FINAL-01": "docs_regression_fix_committed_recovery_ci_pending",
+    "FINAL-02": "grouped_pin_update_submitted_pending_ci_and_main_attestation",
+    "FINAL-03": "coverage_gap_inventory_retained_notice_and_metadata_regression_added_full_review_open",
+    "FINAL-04": "exact_main_soak_pending",
+    "FINAL-05": "volunteer_review_invitation_open",
+    "FINAL-06": "volunteer_sessions_invitation_open",
+    "FINAL-07": "direct_action_license_review_and_notice_packaging_transitive_review_open",
+    "FINAL-08": "blocked_external_acceptance",
+    "FINAL-09": "blocked_beta_acceptance",
+    "FINAL-10": "documentation_and_notice_defects_fix_submitted",
+    "FINAL-11": "not_promoted",
+    "FINAL-12": "stable_exact_candidate_pending",
+    "FINAL-13": "no_release"
+  },
+  "known_defects": [
+    {
+      "id": "AAP30-D01",
+      "status": "fix_committed_ci_pending",
+      "description": "guide inventory rejected new maintainer release checklist"
+    },
+    {
+      "id": "AAP30-D02",
+      "status": "fix_submitted",
+      "description": "NOTICE missing from distribution; metadata and WHEEL exact-content verification missing"
+    }
+  ],
+  "external_invitation_issue": 42,
+  "real_sessions": 0,
+  "independent_review_complete": false,
+  "production_certified": false
+}

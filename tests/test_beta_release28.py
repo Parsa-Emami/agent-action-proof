@@ -27,7 +27,7 @@ class BetaReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "source"
             root.mkdir()
-            for name in sorted(governance.PACKAGE_FILES | {"README.md", "LICENSE", "aap_build.py", "pyproject.toml"}):
+            for name in sorted(governance.PACKAGE_FILES | {"README.md", "LICENSE", "NOTICE", "aap_build.py", "pyproject.toml"}):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, target)

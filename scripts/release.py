@@ -39,7 +39,7 @@ def verify_source(wheel_raw,sdist_raw,version,commit):
     wheel=governance._archive(wheel_raw,True)
     sdist=governance._archive(sdist_raw,False)
     prefix="agent_action_proof-"+version+"/"
-    for name in sorted(governance.PACKAGE_FILES|{"pyproject.toml","aap_build.py","README.md","LICENSE"}):
+    for name in sorted(governance.PACKAGE_FILES|{"pyproject.toml","aap_build.py","README.md","LICENSE","NOTICE"}):
         raw=subprocess.run(["git","show",commit+":"+name],check=True,capture_output=True,timeout=10).stdout
         governance.require(sdist[prefix+name]==raw)
         if name in governance.PACKAGE_FILES:

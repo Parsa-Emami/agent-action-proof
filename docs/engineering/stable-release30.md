@@ -13,3 +13,5 @@ The tag-triggered workflow is now read-only; it verifies a matching stable tag a
 ## Open-source maintenance
 
 See [support](../../.github/SUPPORT.md), [security](../../SECURITY.md), [contributing](../../CONTRIBUTING.md), [license](../../LICENSE), [notice](../../NOTICE) and [release checklist](../guides/release-checklist.md). The known limitations remain part of release notes. See [status](../../spec/aap30/status.json). Full independent code review, CI transitive advisory inventory, external evidence, actual release transitions and zero known unresolved critical/high findings are not established by this commit.
+
+See [AAP-30A blocker ledger](final-release30a.md) for unresolved review and distribution remediation. Candidate builds use the updated NOTICE-bearing packaging contract.
