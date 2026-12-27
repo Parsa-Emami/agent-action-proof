@@ -2,16 +2,16 @@
   "schema_version": "aap30a-status/1",
   "active_version": "0.1.0.dev26",
   "requirements": {
-    "FINAL-01": "docs_regression_fix_committed_recovery_ci_pending",
-    "FINAL-02": "grouped_pin_update_submitted_pending_ci_and_main_attestation",
+    "FINAL-01": "guide_inventory_fix_verified_on_recorded_revision",
+    "FINAL-02": "main_ci_and_attestations_verified_on_recorded_revision_dependency_review_open",
     "FINAL-03": "coverage_gap_inventory_retained_notice_and_metadata_regression_added_full_review_open",
-    "FINAL-04": "exact_main_soak_pending",
+    "FINAL-04": "two_hour_soak_passed_on_recorded_revision",
     "FINAL-05": "volunteer_review_invitation_open",
     "FINAL-06": "volunteer_sessions_invitation_open",
     "FINAL-07": "direct_action_license_review_and_notice_packaging_transitive_review_open",
     "FINAL-08": "blocked_external_acceptance",
     "FINAL-09": "blocked_beta_acceptance",
-    "FINAL-10": "documentation_and_notice_defects_fix_submitted",
+    "FINAL-10": "notice_and_metadata_fixes_verified_on_recorded_revision",
     "FINAL-11": "not_promoted",
     "FINAL-12": "stable_exact_candidate_pending",
     "FINAL-13": "no_release"
@@ -19,17 +19,36 @@
   "known_defects": [
     {
       "id": "AAP30-D01",
-      "status": "fix_committed_ci_pending",
+      "status": "verified_on_recorded_revision",
       "description": "guide inventory rejected new maintainer release checklist"
     },
     {
       "id": "AAP30-D02",
-      "status": "fix_submitted",
+      "status": "verified_on_recorded_revision",
       "description": "NOTICE missing from distribution; metadata and WHEEL exact-content verification missing"
     }
   ],
   "external_invitation_issue": 42,
   "real_sessions": 0,
   "independent_review_complete": false,
-  "production_certified": false
+  "production_certified": false,
+  "verification": {
+    "source_commit": "2a32aadaf8093d6520c5361530ba72e735661c6a",
+    "test_job": "https://github.com/Parsa-Emami/agent-action-proof/actions/runs/50766713344/job/156659529240",
+    "tests_passed": 304,
+    "attestation_job": "https://github.com/Parsa-Emami/agent-action-proof/actions/runs/50766713344/job/156660500659",
+    "portability": [
+      "ubuntu-24.04",
+      "macos-latest",
+      "windows-latest"
+    ],
+    "soak_job": "https://github.com/Parsa-Emami/agent-action-proof/actions/runs/50766708228/job/156659114650",
+    "soak_seconds": 7200,
+    "cycles": 7169,
+    "adapter_operations": 35845,
+    "inspection_operations": 143380,
+    "scope": "Synthetic fixtures on the recorded source only. Repeat checks for any new candidate.",
+    "independent_review": false,
+    "release_authorized": false
+  }
 }
