@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align CodeQL init, analysis and SARIF upload at 4.39.7. Pin both artifact downloads to 8.0.2 and update the exact workflow allowlist.
+
 - Bind beta and stable preflight to the exact wheel and source archive from the Linux installation test. Require a complete three-platform evidence report, integer QA counts and explicit JSON booleans on the beta, RC and stable checklists.
 
 - Verify that the candidate wheel and source distribution match the exact artifacts installed by the Linux portability job. Reject incomplete reports and unexpected files before the acceptance step.

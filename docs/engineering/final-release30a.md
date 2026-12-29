@@ -45,3 +45,33 @@ review of those exact artifacts. Never edit an approved evidence bundle.
 The independent participant and review requirements in
 [issue #42](https://github.com/Parsa-Emami/agent-action-proof/issues/42)
 remain open.
+
+## Coordinated workflow pins
+
+Reviewed the individual proposals [#45](https://github.com/Parsa-Emami/agent-action-proof/pull/45),
+[#46](https://github.com/Parsa-Emami/agent-action-proof/pull/46),
+[#47](https://github.com/Parsa-Emami/agent-action-proof/pull/47) and
+[#48](https://github.com/Parsa-Emami/agent-action-proof/pull/48) against
+`a95f51d`. Apply the three CodeQL entry points and both download steps
+together with the exact action inventory.
+
+| Action | Reviewed release | Upstream comparison |
+|---|---|---|
+| CodeQL init, analyze, upload-sarif | [4.39.7](https://github.com/github/codeql-action/releases/tag/v4.39.7) | [158 commits ahead, 122 files](https://github.com/github/codeql-action/compare/915412ff23e8b7659517e607487dbeae018f2934...536ab0cf61cdc964bbc218ac93b5274e7c297b2c) |
+| Download artifact | [8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2) | [5 commits ahead, 22 files](https://github.com/actions/download-artifact/compare/3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c...9000827ccba6bdab643e8b6fd33ac0654aef8333) |
+
+GitHub reported verified signatures for both pinned commits. The CodeQL
+annotated tag was unsigned and resolved to the pinned commit. The download
+tag pointed directly at its commit. Both upstream project licenses are MIT
+and all four action descriptors use Node 24. The review covered the proposed
+diffs, release notes, commit and tag metadata, license files and entry points.
+The CodeQL release includes an upstream security correction. The download
+release updates retry handling and its artifact library. Workflow permissions,
+triggers and inputs remain unchanged.
+
+The comparison is a scoped review. Independent advisory disposition,
+transitive dependencies and bundled code remain open. Keep both acceptance
+flags unchanged. Verify the exact inventory using `python3 scripts/check_dependencies.py`
+and `python3 -m unittest discover -s tests -p test_supply_chain.py`. Revert
+the allowlist and workflow changes together if a compatibility failure requires
+rollback.
