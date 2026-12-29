@@ -57,7 +57,7 @@ def validate_approval(raw, signature, root, pin, commit, feedback, compatibility
             and now < trust.instant(value["expires_at"])
             and value["feedback_sha256"] == trust.sha(feedback)
             and value["compatibility_sha256"] == trust.sha(compatibility)
-            and value["checks"] == {name: True for name in CHECKS})
+            and trust.approved_checks(value["checks"], CHECKS))
     validate_feedback(trust.REVIEW["decode"](feedback), commit)
     comp = trust.REVIEW["decode"](compatibility)
     require(comp["source_commit"] == commit and comp["schema_version"] == "aap-rc-compatibility/1"

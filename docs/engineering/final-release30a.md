@@ -26,3 +26,22 @@ python3 scripts/portability_acceptance.py --verify-root dist/portability26 \
 ```
 
 The final report records both Linux package digests only after validating package contents and matching the wheel and sdist to the Linux offline installations. Extra entries, links, incomplete reports and mismatched hashes fail the job. Windows and macOS must each pass their own offline installation and reader checks. Their support remains limited to packaging and formats. The check neither requires identical compression across platforms nor establishes independent provenance.
+
+## Retained installation evidence at promotion
+
+Use the final `portability.json` from the CI job. The earlier
+`portability-inputs.json` omits the link to the retained distributions and
+cannot be submitted for promotion. Beta readiness checks the candidate
+version, commit, three platform scopes and the digest of each platform
+report. The Linux record must contain the SHA-256 values of both installed
+packages. The beta and stable preflights compare those two values with the
+verified release assets before recording success. Windows and macOS retain
+their package and format scope.
+
+The QA counters must be JSON integers. The beta, RC and stable checklists
+must supply exactly the declared keys with JSON `true` for each approval.
+If an older run lacks installation evidence, rerun CI and obtain a fresh
+review of those exact artifacts. Never edit an approved evidence bundle.
+The independent participant and review requirements in
+[issue #42](https://github.com/Parsa-Emami/agent-action-proof/issues/42)
+remain open.

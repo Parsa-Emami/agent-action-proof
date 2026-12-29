@@ -15,6 +15,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class BetaReleaseTests(unittest.TestCase):
+    def test_installed_distributions_match_verified_assets(self):
+        from scripts.portability_acceptance import TARGETS
+        for version in ("0.1.0b1", "1.0.0"):
+            wheel, sdist = governance.names(version)
+            assets = {wheel: "b"*64, sdist: "c"*64}
+            platforms = {name: {"scope": scope, "sha256": "d"*64} for name, scope in TARGETS.items()}
+            platforms["linux"]["installed_package_sha256"] = {"wheel": "b"*64, "sdist": "c"*64}
+            report = {"schema_version": "aap-portability-acceptance/1", "source_commit": "a"*40,
+                      "status": "bounded_matrix_passed", "platforms": platforms, "version": version,
+                      "production_certified": False}
+            raw = json.dumps(report).encode()
+            beta.match_installations(raw, version, "a"*40, assets)
+            with self.assertRaises(ValueError):
+                beta.match_installations(raw, version, "e"*40, assets)
+            for name in (wheel, sdist):
+                with self.subTest(version=version, name=name), self.assertRaises(ValueError):
+                    beta.match_installations(raw, version, "a"*40, {**assets, name: "e"*64})
+
     def test_only_reviewed_beta_version_and_tag(self):
         beta.check_version("0.1.0b1", "v0.1.0b1")
         self.assertTrue(governance.names("0.1.0b1")[0].endswith("0.1.0b1-py3-none-any.whl"))
