@@ -10,7 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from aap import __version__
 from aap.canonical import CryptoUnavailable, verify_ed25519
+from scripts.portability_acceptance import TARGETS
 
 REVIEW = runpy.run_path(str(ROOT / "scripts/independent_acceptance.py"))
 EVIDENCE = ("acceptance.json", "portability.json", "source-coverage.json", "long-soak.json")
@@ -42,21 +44,49 @@ def signed(raw, sig, public, domain):
     return REVIEW["decode"](raw)
 
 
+def approved_checks(value, expected):
+    return (type(value) is dict and set(value) == expected
+            and all(flag is True for flag in value.values()))
+
+
+def installed_packages(report, commit, version):
+    """Require the final three-platform report, including both Linux installs."""
+    require(type(report) is dict and set(report) == {
+        "schema_version", "source_commit", "version", "status", "platforms", "production_certified"})
+    require(report["schema_version"] == "aap-portability-acceptance/1"
+            and report["source_commit"] == commit and report["version"] == version
+            and report["status"] == "bounded_matrix_passed" and report["production_certified"] is False)
+    platforms = report["platforms"]
+    require(type(platforms) is dict and set(platforms) == set(TARGETS))
+    for name, scope in TARGETS.items():
+        row = platforms[name]
+        fields = {"scope", "sha256"}
+        if name == "linux":
+            fields.add("installed_package_sha256")
+        require(type(row) is dict and set(row) == fields
+                and row["scope"] == scope and hex64(row["sha256"]))
+    packages = platforms["linux"]["installed_package_sha256"]
+    require(type(packages) is dict and set(packages) == {"wheel", "sdist"}
+            and all(hex64(digest) for digest in packages.values()))
+    return packages
+
+
 def verify_evidence(items, commit, expected_files):
     require(set(items) == set(EVIDENCE))
     data = {name: REVIEW["decode"](raw) for name, raw in items.items()}
     for row in data.values():
-        require(row["source_commit"] == commit and row["production_certified"] is False)
+        require(type(row) is dict and row["source_commit"] == commit and row["production_certified"] is False)
     qa, ports, coverage, soak = (data[name] for name in EVIDENCE)
     require(qa["schema_version"] == "aap-system-acceptance/1" and qa["status"] == "bounded_regression_passed"
             and type(qa["test_count"]) is int and qa["test_count"] >= 279
-            and qa["synthetic_scenarios"] == 26 and qa["zero_effect_oracles"] == 9
-            and qa["performance_workloads"] == 16 and qa["package_content_verified"] is True)
-    require(ports["schema_version"] == "aap-portability-acceptance/1" and ports["status"] == "bounded_matrix_passed"
-            and set(ports["platforms"]) == {"linux", "win32", "darwin"})
+            and all(type(qa[key]) is int and qa[key] == expected for key, expected in (
+                ("synthetic_scenarios", 26), ("zero_effect_oracles", 9), ("performance_workloads", 16)))
+            and qa["package_content_verified"] is True)
+    installed_packages(ports, commit, __version__)
     require(coverage["schema_version"] == "aap-source-coverage/1" and coverage["passed"] is True
             and coverage["scope"] == "full_suite_parent_process_and_threads"
-            and coverage["tool_version"] == "7.18.0" and coverage["tests_passed"] == qa["test_count"]
+            and coverage["tool_version"] == "7.18.0" and type(coverage["tests_passed"]) is int
+            and coverage["tests_passed"] == qa["test_count"]
             and coverage["files"] == sorted(expected_files) and hex64(coverage["raw_sha256"])
             and coverage["subprocess_coverage_complete"] is False)
     t = coverage["totals"]
@@ -97,7 +127,7 @@ def verify(commit, now, root_key, root_pin, enrollment, enrollment_sig, review, 
             and now < instant(accepted["expires_at"]) <= instant(reg["expires_at"])
             and accepted["enrollment_sha256"] == sha(enrollment) and accepted["review_sha256"] == review_hash
             and accepted["evidence_sha256"] == hashes
-            and accepted["checks"] == {name: True for name in CHECKS}
+            and approved_checks(accepted["checks"], CHECKS)
             and accepted["known_defects"] == {name: "fixed_retested" for name in known_defects})
     return {"schema_version": "aap-beta-readiness-result/1", "source_commit": commit,
             "status": "eligible_for_manual_beta_review", "independent_review_signature_verified": True,

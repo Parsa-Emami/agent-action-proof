@@ -8,6 +8,9 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
+from aap import __version__
+from scripts.portability_acceptance import TARGETS
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -23,7 +26,9 @@ class BetaReadinessTests(unittest.TestCase):
                                 "test_count": 300, "synthetic_scenarios": 26, "zero_effect_oracles": 9,
                                 "performance_workloads": 16, "package_content_verified": True},
             "portability.json": {**base, "schema_version": "aap-portability-acceptance/1", "status": "bounded_matrix_passed",
-                                 "platforms": {k: {} for k in ("linux", "win32", "darwin")}},
+                                 "version": __version__,
+                                 "platforms": {name: {"scope": scope, "sha256": "4" * 64}
+                                               for name, scope in TARGETS.items()}},
             "source-coverage.json": {**base, "schema_version": "aap-source-coverage/1", "passed": True,
                                      "scope": "full_suite_parent_process_and_threads", "tool_version": "7.18.0",
                                      "tests_passed": 300, "files": sorted(self.files), "raw_sha256": "b" * 64,
@@ -35,13 +40,43 @@ class BetaReadinessTests(unittest.TestCase):
                                "elapsed_seconds": 7201, "cycles": 7000, "inspection_operations": 140000,
                                "adapter_operations": 35000, "peak_rss_kib": 50000, "fixture_sha256": "c" * 64}}
 
+        self.rows["portability.json"]["platforms"]["linux"]["installed_package_sha256"] = {
+            "wheel": "5" * 64, "sdist": "6" * 64}
+
+    def test_verified_aggregate_requires_installation_proof(self):
+        validate = self.gate["verify_evidence"]
+        for target, key, value in (
+            ("linux", "installed_package_sha256", None),
+            ("linux", "installed_package_sha256", {"wheel": "5" * 64}),
+            ("linux", "installed_package_sha256", {"wheel": "5" * 64, "sdist": "bad"}),
+            ("darwin", "installed_package_sha256", {}),
+            ("darwin", "scope", "linux_runtime_candidate"),
+            ("win32", "sha256", None),
+        ):
+            rows = copy.deepcopy(self.rows)
+            rows["portability.json"]["platforms"][target][key] = value
+            with self.subTest(target=target, key=key), self.assertRaises(ValueError):
+                validate(self.encoded(rows), self.commit, self.files)
+
+    def test_exact_boolean_checklist(self):
+        accepted = self.gate["approved_checks"]
+        expected = {"qa", "review"}
+        self.assertTrue(accepted({"qa": True, "review": True}, expected))
+        for value in [1, 1.0, "true", False, None]:
+            self.assertFalse(accepted({"qa": True, "review": value}, expected))
+        self.assertFalse(accepted({"qa": True}, expected))
+        self.assertFalse(accepted({"qa": True, "review": True, "extra": True}, expected))
+
     def encoded(self, rows=None):
         return {name: json.dumps(row, sort_keys=True).encode() for name, row in (rows or self.rows).items()}
 
     def test_reject_missing_stale_and_short_evidence(self):
         validate = self.gate["verify_evidence"]
         self.assertEqual(len(validate(self.encoded(), self.commit, self.files)), 4)
-        for name, key, value in (("long-soak.json", "smoke_only", True),
+        for name, key, value in (("portability.json", "version", "other"),
+                                 ("source-coverage.json", "tests_passed", 300.0),
+                                 ("acceptance.json", "synthetic_scenarios", 26.0),
+                                 ("long-soak.json", "smoke_only", True),
                                  ("long-soak.json", "elapsed_seconds", 10),
                                  ("source-coverage.json", "tests_passed", 299),
                                  ("source-coverage.json", "files", []),

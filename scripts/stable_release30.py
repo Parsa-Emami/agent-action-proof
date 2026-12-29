@@ -75,7 +75,7 @@ def validate_approval(raw, sig, root, pin, now, commit, prereleases, evidence, a
             and value["version"] == VERSION and now < trust.instant(value["expires_at"])
             and value["prereleases"] == prereleases and value["evidence_sha256"] == evidence
             and value["artifact_sha256"] == assets and value["review_sha256"] == review_hash
-            and value["checks"] == {key: True for key in CHECKS})
+            and trust.approved_checks(value["checks"], CHECKS))
 
 
 def prepare(args):
@@ -122,6 +122,7 @@ def prepare(args):
                     "coverage-gaps.json": g.sha(g.read(cov / "coverage-gaps.json"))}
         hashes = beta.verify_assets(assets, version, commit, tree, epoch)
         require(set(hashes) == expected_assets(version))
+        beta.match_installations(items["portability.json"], version, commit, hashes)
         read = trust.REVIEW["read"]
         validate_approval(read(args.stable_approval), read(args.stable_signature, 64),
                           read(args.root_key, 32), args.root_pin, datetime.now(timezone.utc), commit,

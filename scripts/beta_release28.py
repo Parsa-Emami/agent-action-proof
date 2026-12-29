@@ -97,6 +97,13 @@ def verify_assets(directory, version, commit, tree, epoch):
     return {path.name: governance.sha(governance.read(path)) for path in sorted(directory.iterdir())}
 
 
+def match_installations(raw, version, commit, hashes):
+    """Bind the reviewed installation record to the exact attested packages."""
+    installed = readiness.installed_packages(readiness.REVIEW["decode"](raw), commit, version)
+    wheel, sdist = governance.names(version)
+    require(installed == {"wheel": hashes.get(wheel), "sdist": hashes.get(sdist)})
+
+
 def live_main(commit):
     require(api("branches/main")["commit"]["sha"] == commit)
 
@@ -193,6 +200,7 @@ def prepare(args):
                 and readiness.REVIEW["decode"](governance.read(cov / "coverage-gaps.json")) == gap_report)
         review = verify_review(args, evidence, commit)
         hashes = verify_assets(assets, version, commit, tree, epoch)
+        match_installations(evidence["portability.json"], version, commit, hashes)
         report = {"schema_version": "aap-beta-release-preflight/1", "source_commit": commit, "version": version,
                   "tag": args.tag, "status": "verified_manual_draft_candidate", "runs": runs,
                   "artifact_sha256": hashes, "review_sha256": review["review_sha256"],

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind beta and stable preflight to the exact wheel and source archive from the Linux installation test. Require a complete three-platform evidence report, integer QA counts and explicit JSON booleans on the beta, RC and stable checklists.
+
 - Verify that the candidate wheel and source distribution match the exact artifacts installed by the Linux portability job. Reject incomplete reports and unexpected files before the acceptance step.
 
 - Correct distribution NOTICE and exact metadata verification; consolidate pinned CI actions for final review and record remaining external acceptance blockers.
